@@ -24,12 +24,15 @@ export default function RangerBuildsPage() {
   return (
     <main className="bg-[#030304] text-zinc-100">
       <article className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-      <h1 className="text-3xl font-black leading-tight text-white md:text-5xl">POE2 Ranger Builds</h1>
+      <Link href="/builds" className="inline-flex text-sm font-bold text-amber-200 hover:text-amber-100">
+        Browse all POE2 builds
+      </Link>
+      <h1 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">POE2 Ranger Builds</h1>
 
       <section className="mt-6 border border-amber-300/20 bg-amber-300/10 p-5">
         <h2 className="text-lg font-black text-white">Quick Answer</h2>
         <p className="mt-2 text-sm leading-6 text-amber-50">
-          Best Build Guide: Ranger is a fast bow route for players who want range, movement, and simple clear.
+          Ranger is a fast class route for players who want range, movement, and simple clear.
           It is strong because Lightning Arrow and escape tools make campaign leveling direct.
         </p>
       </section>

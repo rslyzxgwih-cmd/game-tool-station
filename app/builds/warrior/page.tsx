@@ -24,12 +24,15 @@ export default function WarriorBuildsPage() {
   return (
     <main className="bg-[#030304] text-zinc-100">
       <article className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-      <h1 className="text-3xl font-black leading-tight text-white md:text-5xl">POE2 Warrior Builds</h1>
+      <Link href="/builds" className="inline-flex text-sm font-bold text-amber-200 hover:text-amber-100">
+        Browse all POE2 builds
+      </Link>
+      <h1 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">POE2 Warrior Builds</h1>
 
       <section className="mt-6 border border-amber-300/20 bg-amber-300/10 p-5">
         <h2 className="text-lg font-black text-white">Quick Answer</h2>
         <p className="mt-2 text-sm leading-6 text-amber-50">
-          Best Build Guide: Warrior is a durable melee route for players who want slam skills and simple leveling.
+          Warrior is a durable class route for players who want slam skills and simple leveling.
           It is strong because armor, heavy hits, and early defenses keep the campaign stable.
         </p>
       </section>

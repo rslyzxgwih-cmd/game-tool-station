@@ -64,6 +64,14 @@ type BuildDetailV2Props = {
   content?: BuildDetailV2Content;
 };
 
+const classHubByClass: Record<string, { href: string; label: string }> = {
+  mercenary: { href: "/builds/mercenary", label: "Mercenary Builds" },
+  witch: { href: "/builds/witch", label: "Witch Builds" },
+  warrior: { href: "/builds/warrior", label: "Warrior Builds" },
+  ranger: { href: "/builds/ranger", label: "Ranger Builds" },
+  monk: { href: "/builds/monk", label: "Monk Builds" },
+};
+
 const badges = ["Mercenary", "Crossbow", "Easy", "Fast Farming"];
 
 const snapshot = [
@@ -211,15 +219,36 @@ const mercenaryRapidShotContent: BuildDetailV2Content = {
 };
 
 export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidShotContent }: BuildDetailV2Props) {
+  const classHub = classHubByClass[build.class.toLowerCase()];
+  const isBeginnerRoute = /beginner|starter/i.test(build.title) || build.difficulty.toLowerCase() === "easy";
+
   return (
     <main className="bg-[#030304] text-zinc-100">
       <article className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
-        <Link
-          href="/builds"
-          className="inline-flex text-sm font-bold text-amber-200 transition hover:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
-        >
-          Back to POE2 Builds
-        </Link>
+        <nav aria-label="Build hierarchy" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-bold">
+          <Link
+            href="/builds"
+            className="text-amber-200 transition hover:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+          >
+            Browse all POE2 builds
+          </Link>
+          {classHub ? (
+            <Link
+              href={classHub.href}
+              className="text-cyan-200 transition hover:text-cyan-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200"
+            >
+              {classHub.label}
+            </Link>
+          ) : null}
+          {isBeginnerRoute ? (
+            <Link
+              href="/builds/beginner"
+              className="text-emerald-200 transition hover:text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200"
+            >
+              Compare beginner routes
+            </Link>
+          ) : null}
+        </nav>
 
         <header className="mt-5 grid gap-6 border border-cyan-400/20 bg-[linear-gradient(135deg,rgba(10,14,20,0.96),rgba(11,19,32,0.9)_50%,rgba(31,22,8,0.82))] p-5 shadow-[0_0_50px_rgba(14,165,233,0.08)] md:grid-cols-[1.4fr_0.8fr] md:p-7">
           <div>

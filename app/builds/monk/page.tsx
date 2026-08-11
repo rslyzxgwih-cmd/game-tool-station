@@ -171,7 +171,10 @@ export default function MonkBuildsPage() {
       />
 
       <article className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
-        <header className="border border-cyan-400/20 bg-[linear-gradient(135deg,rgba(10,14,20,0.98),rgba(12,21,34,0.92)_55%,rgba(31,22,8,0.82))] p-5 shadow-[0_0_50px_rgba(14,165,233,0.08)] sm:p-7">
+        <Link href="/builds" className="inline-flex text-sm font-bold text-amber-200 hover:text-amber-100">
+          Browse all POE2 builds
+        </Link>
+        <header className="mt-5 border border-cyan-400/20 bg-[linear-gradient(135deg,rgba(10,14,20,0.98),rgba(12,21,34,0.92)_55%,rgba(31,22,8,0.82))] p-5 shadow-[0_0_50px_rgba(14,165,233,0.08)] sm:p-7">
           <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-200">Monk Topic Hub</p>
           <h1 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">Best POE2 Monk Builds</h1>
           <div className="mt-4 grid max-w-4xl gap-3 text-sm leading-7 text-zinc-300">

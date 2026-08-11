@@ -208,7 +208,10 @@ export default function BeginnerBuildsPage() {
     <main className="bg-[#030304] text-white">
       <section className="relative overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_18%_18%,rgba(245,158,11,0.16),transparent_28%),radial-gradient(circle_at_80%_22%,rgba(14,165,233,0.14),transparent_30%),linear-gradient(135deg,#030304,#07100d_48%,#030304)]">
         <div className="mx-auto max-w-7xl px-4 py-10 md:py-12">
-          <div className="max-w-4xl">
+          <Link href="/builds" className="inline-flex text-sm font-bold text-amber-200 hover:text-amber-100">
+            Browse all POE2 builds
+          </Link>
+          <div className="mt-3 max-w-4xl">
             <p className="text-xs font-black uppercase tracking-[0.24em] text-amber-200">POE2 BEGINNER BUILDS</p>
             <h1 className="mt-3 text-4xl font-black leading-[0.98] tracking-tight text-white md:text-6xl">
               Find the Right POE2 Beginner Build

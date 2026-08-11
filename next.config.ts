@@ -5,6 +5,26 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/builds/poe2-ranger-lightning-bow-build-3",
+        destination: "/builds/poe2-ranger-lightning-arrow-starter-build",
+        permanent: true,
+      },
+      {
+        source: "/builds/poe2-huntress-spear-leveling-build-2",
+        destination: "/builds/poe2-huntress-spear-leveling-build",
+        permanent: true,
+      },
+      {
+        source: "/builds/ranger-2",
+        destination: "/builds/ranger",
+        permanent: true,
+      },
+      {
+        source: "/skills/explosive-shot-2",
+        destination: "/skills/explosive-shot",
+        permanent: true,
+      },
+      {
         source: "/builds/crossbow-monk",
         destination: "/builds/monk-crossbow-build",
         permanent: true,

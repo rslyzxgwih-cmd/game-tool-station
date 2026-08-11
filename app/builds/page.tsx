@@ -159,6 +159,14 @@ const comparisonConfig: Record<
 
 const popularSkillSlugs = ["stormcaller-arrow", "rain-of-arrows", "glacial-lance", "shield-charge"];
 
+const classHubLinks = [
+  { href: "/builds/mercenary", label: "Mercenary Builds", note: "Crossbow, grenade, and ranged weapon routes." },
+  { href: "/builds/witch", label: "Witch Builds", note: "Minion, corpse, fire, and chaos routes." },
+  { href: "/builds/warrior", label: "Warrior Builds", note: "Slam, shield, stun, and durable melee routes." },
+  { href: "/builds/ranger", label: "Ranger Builds", note: "Bow, ranged clear, and mobility routes." },
+  { href: "/builds/monk", label: "Monk Builds", note: "Tempest Bell, staff, lightning, and hybrid routes." },
+];
+
 const skillDisplayConfig: Record<
   string,
   {
@@ -364,6 +372,21 @@ export default function BuildsPage() {
 
           <div className="mt-8">
             <BuildHubFinder builds={finderBuilds} />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-white/10 bg-[#030304]">
+        <div className="mx-auto max-w-7xl px-4 py-9">
+          <p className="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">Browse by Class</p>
+          <h2 className="mt-2 text-2xl font-black text-white md:text-3xl">Move from the Build Hub to a class-specific route.</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {classHubLinks.map((item) => (
+              <Link key={item.href} href={item.href} className="border border-cyan-300/15 bg-white/[0.035] p-4 transition hover:border-cyan-300/40 hover:bg-cyan-300/[0.06]">
+                <span className="font-black text-white">{item.label}</span>
+                <span className="mt-2 block text-sm leading-6 text-white/56">{item.note}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

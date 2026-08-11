@@ -40,6 +40,21 @@ export default function ClassPickerPage() {
         </header>
         <ClassPicker />
 
+        <section className="mt-5 border border-amber-300/20 bg-amber-300/10 p-5">
+          <h2 className="text-base font-black text-white">Turn the class choice into a build route</h2>
+          <p className="mt-2 text-sm leading-6 text-amber-50">
+            Compare the full build hub after choosing a class, or use the beginner hub when this is your first character.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Link href="/builds" className="inline-flex border border-amber-300/50 bg-amber-300 px-3 py-2 text-xs font-black uppercase text-zinc-950 hover:bg-amber-200">
+              POE2 Build Finder
+            </Link>
+            <Link href="/builds/beginner" className="inline-flex border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-xs font-black uppercase text-emerald-100 hover:bg-emerald-300/15">
+              First-character builds
+            </Link>
+          </div>
+        </section>
+
         <section className="mt-5 border border-cyan-300/20 bg-zinc-950/80 p-5">
           <h2 className="text-base font-black text-white">Improve gameplay stability</h2>
           <p className="mt-2 text-sm leading-6 text-zinc-300">

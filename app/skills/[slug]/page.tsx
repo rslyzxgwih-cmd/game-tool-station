@@ -1,3 +1,4 @@
+import { GemGuide } from "@/components/GemGuide";
 import { skillNotes } from "@/lib/skillNotes";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -841,7 +842,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: `POE2 ${skill.name} Skill Guide`,
-    description: `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`,
+    description: skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`,
     alternates: {
       canonical: `/skills/${skill.slug}`,
     },
@@ -855,6 +856,8 @@ export default async function SkillDetailPage({ params }: PageProps) {
   if (!skill) {
     notFound();
   }
+
+  if (skill.gem) return <GemGuide skill={skill} />;
 
   const skillDetailV2Content = skillNotes(skill) ?? skillDetailV2ContentBySlug[skill.slug] ?? makeGenericSkillV2Content(skill);
   const relatedBuilds = buildsForSkill(skill);

@@ -1,0 +1,1213 @@
+{
+  "ball-lightning": {
+    "name": "Ball Lightning",
+    "slug": "ball-lightning",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Multishot I",
+      "Projectile Acceleration"
+    ],
+    "source": "https://poe2db.tw/us/Ball_Lightning",
+    "compare": "ball-lightning",
+    "related": [
+      "lightning-warp",
+      "lightning-conduit"
+    ],
+    "summary": "The travelling orb does no contact damage. Its repeated lightning discharges hit enemies near the path.",
+    "campaign": "Start with Spark while building Intelligence. Send the orb along a corridor so enemies stay beside it through several pulses.",
+    "boss": "Fire along a boss's recovery path. Compare pulse counts before adding projectile speed. A fast orb can leave the arena early.",
+    "test": "Count pulses beside a slow enemy as well as the number of lanes covered.",
+    "keywords": [
+      "spell",
+      "projectile",
+      "aoe",
+      "sustained",
+      "lightning",
+      "duration",
+      "chaining",
+      "repeatable"
+    ]
+  },
+  "barrage": {
+    "name": "Barrage",
+    "slug": "barrage",
+    "group": "Bow",
+    "weapon": "Bow or spear",
+    "tier": 5,
+    "level": 14,
+    "attributes": "28 Dex",
+    "supports": [
+      "Perpetual Charge",
+      "Lifetap"
+    ],
+    "source": "https://poe2db.tw/us/Barrage",
+    "compare": "spiral-volley",
+    "related": [
+      "sniper-s-mark",
+      "ice-shot"
+    ],
+    "summary": "Barrage stores repeats for the next eligible bow or projectile spear attack and spends Frenzy Charges for extra repeats.",
+    "campaign": "Practice with Ice Shot on a straight lane. Ready Barrage just before firing so a stray utility attack cannot spend the repeats.",
+    "boss": "Use a long stationary opening. Save your charges for Spiral Volley instead when the next wave will surround you.",
+    "test": "Count repeats across several attacks and check the Life cost before using Lifetap.",
+    "keywords": [
+      "spell",
+      "buff"
+    ]
+  },
+  "cluster-grenade": {
+    "name": "Cluster Grenade",
+    "slug": "cluster-grenade",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Cluster_Grenade",
+    "compare": "cluster-grenade",
+    "related": [
+      "oil-grenade",
+      "explosive-shot"
+    ],
+    "summary": "A timed blast throws smaller grenades outward. The second set explodes where it settles.",
+    "campaign": "Begin with Explosive Grenade. Land the parent grenade just inside a doorway to spread the smaller blasts behind the front line.",
+    "boss": "Lead the target toward the outer ring. Compare an open floor with a narrow corner before increasing area.",
+    "test": "Compare how many secondary blasts reach enemies outside the first ring.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "grenade",
+      "fire"
+    ]
+  },
+  "comet": {
+    "name": "Comet",
+    "slug": "comet",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Unleash",
+      "Hourglass"
+    ],
+    "source": "https://poe2db.tw/us/Comet",
+    "compare": "comet",
+    "related": [
+      "frost-wall",
+      "frost-bomb"
+    ],
+    "summary": "A delayed impact punishes a stationary target. A short-range cast moves you backward and a Fire Infusion adds a second damage type.",
+    "campaign": "Practice with Frost Bomb and Frostbolt until Comet is available. Aim at where enemies stop rather than where they first appear.",
+    "boss": "Cast into recovery after a slam. Check the floor behind you before a close cast so the retreat cannot carry you into danger.",
+    "test": "Count impacts during a single boss opening and include the wait before casting again.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "cold",
+      "repeatable"
+    ]
+  },
+  "detonating-arrow": {
+    "name": "Detonating Arrow",
+    "slug": "detonating-arrow",
+    "group": "Bow",
+    "weapon": "Bow",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Dex",
+    "supports": [
+      "Fire Attunement",
+      "Ignite I"
+    ],
+    "source": "https://poe2db.tw/us/Detonating_Arrow",
+    "compare": "tornado-shot",
+    "related": [
+      "gas-arrow",
+      "escape-shot"
+    ],
+    "summary": "This burning arrow gains its detonating explosion at full charge. A short release is a different attack pattern.",
+    "campaign": "Use Gas Arrow to mark the landing area. Practice full releases from outside the pack and watch where the flight ends.",
+    "boss": "Place the cloud during a wind-up and release when the boss commits. Move if there is no time to finish the channel.",
+    "test": "Compare damage after the burn has finished, using the same charge stage.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "fire",
+      "channelling",
+      "detonator",
+      "staged",
+      "repeatable"
+    ]
+  },
+  "emergency-reload": {
+    "name": "Emergency Reload",
+    "slug": "emergency-reload",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Efficiency I",
+      "Lifetap"
+    ],
+    "source": "https://poe2db.tw/us/Emergency_Reload",
+    "compare": "plasma-blast",
+    "related": [
+      "plasma-blast",
+      "hailstorm-rounds"
+    ],
+    "summary": "One activation refills crossbow ammunition clips and briefly empowers their contents.",
+    "campaign": "Run two ammunition types and track which clip runs dry first. Trigger the reload after spending a useful round.",
+    "boss": "Keep the instant refill for the window after a boss moves. It saves reload time but does not remove the charge on Plasma Blast.",
+    "test": "Record how much of your resource pool remains after two clip changes.",
+    "keywords": [
+      "buff"
+    ]
+  },
+  "eye-of-winter": {
+    "name": "Eye of Winter",
+    "slug": "eye-of-winter",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Cold Attunement",
+      "Heavy Projectiles I"
+    ],
+    "source": "https://poe2db.tw/us/Eye_of_Winter",
+    "compare": "comet",
+    "related": [
+      "frostbolt",
+      "frost-bomb"
+    ],
+    "summary": "The moving eye releases spiralling shards. Passing through an elemental ground effect or orb can add damage of that element.",
+    "campaign": "Send the eye through a Frost Bomb before it bursts. Compare the shard pattern at the far edge of the group with a direct centre shot.",
+    "boss": "Aim slightly beside a large target to expose it to passing shards. The eye itself cannot score a contact hit.",
+    "test": "Compare shard contact on the same large target from a fixed distance.",
+    "keywords": [
+      "spell",
+      "projectile",
+      "cold"
+    ]
+  },
+  "firestorm": {
+    "name": "Firestorm",
+    "slug": "firestorm",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Controlled Destruction",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Firestorm",
+    "compare": "comet",
+    "related": [
+      "flame-wall",
+      "incinerate"
+    ],
+    "summary": "Bolts rain onto a chosen patch. Fire expands the storm, while Cold and Lightning Infusions add matching bolts.",
+    "campaign": "Use Flame Wall early. Once Firestorm unlocks, cast past the leading enemy and pull the rest through the impact zone.",
+    "boss": "Reserve the storm for a long animation. Check which Infusions other spells spent before comparing two casts.",
+    "test": "Watch how many bolts land before the pack leaves the storm.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration",
+      "repeatable",
+      "storm"
+    ]
+  },
+  "flameblast": {
+    "name": "Flameblast",
+    "slug": "flameblast",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Ignite I",
+      "Eternal Flame I"
+    ],
+    "source": "https://poe2db.tw/us/Flameblast",
+    "compare": "comet",
+    "related": [
+      "firestorm",
+      "flame-wall"
+    ],
+    "summary": "A channel around your character grows in radius and damage until release.",
+    "campaign": "Keep a quick fire spell available while learning the radius. Release early against a fast pack instead of letting it close from all sides.",
+    "boss": "Begin beside a stationary boss after it attacks. Test short channels first and lengthen only when you can still dodge.",
+    "test": "Keep channel time constant and compare the burn after release.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "fire",
+      "channelling",
+      "nova",
+      "staged"
+    ]
+  },
+  "flicker-strike": {
+    "name": "Flicker Strike",
+    "slug": "flicker-strike",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Brutality I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Flicker_Strike",
+    "compare": "flicker-strike",
+    "related": [
+      "killing-palm",
+      "ice-strike"
+    ],
+    "summary": "Power Charges buy extra teleporting strikes. The sequence cannot generate fresh Power Charges while it runs.",
+    "campaign": "Use Ice Strike to lower a small target into cull range. Finish with Killing Palm and confirm the charge before teleporting.",
+    "boss": "Keep Ice Strike on a separate key for isolated fights. Check the landing area when nearby adds can redirect the sequence.",
+    "test": "Track charges remaining after each group. Check elemental damage restrictions before using Brutality.",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe"
+    ]
+  },
+  "freezing-mark": {
+    "name": "Freezing Mark",
+    "slug": "freezing-mark",
+    "group": "Bow",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Efficiency I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Freezing_Mark",
+    "compare": "flicker-strike",
+    "related": [
+      "ice-strike",
+      "wave-of-frost"
+    ],
+    "summary": "Freezing the marked enemy converts the mark into a temporary cold damage bonus. Applying another mark removes the bonus.",
+    "campaign": "Mark a durable enemy, build Freeze with Ice Strike and watch the buff icon as the target freezes.",
+    "boss": "Save your strongest cold hits for the buff. Reapplying the mark on every attack wastes the active window.",
+    "test": "Count casts wasted on enemies that die before freezing.",
+    "keywords": [
+      "mark",
+      "buff",
+      "cold",
+      "duration"
+    ]
+  },
+  "frost-wall": {
+    "name": "Frost Wall",
+    "slug": "frost-wall",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Int",
+    "supports": [
+      "Fortress I",
+      "Spell Cascade"
+    ],
+    "source": "https://poe2db.tw/us/Frost_Wall",
+    "compare": "comet",
+    "related": [
+      "comet",
+      "frost-bomb"
+    ],
+    "summary": "Ice crystals block movement and can explode under damage or pressure. A Lightning Infusion adds a second blast on destruction.",
+    "campaign": "Build a diagonal barrier across an approach. Leave an exit on your side before casting a delayed area spell.",
+    "boss": "Place the wall beside a large target, then break crystals near its feet. Avoid cutting off the route needed to dodge the next attack.",
+    "test": "Compare the space left for movement after each wall formation.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "cold",
+      "duration"
+    ]
+  },
+  "gathering-storm": {
+    "name": "Gathering Storm",
+    "slug": "gathering-storm",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Innervate",
+      "Window of Opportunity I"
+    ],
+    "source": "https://poe2db.tw/us/Gathering_Storm",
+    "compare": "gathering-storm",
+    "related": [
+      "tempest-bell",
+      "tempest-flurry"
+    ],
+    "summary": "A backward flip sets up a charged dash. A well-timed release sends shockwaves from enemies along the line and can burst a Tempest Bell.",
+    "campaign": "Start with Tempest Flurry to practice lining up enemies. Test the release cue in open space before working near a wall.",
+    "boss": "Drop a bell on the dash line during a recovery window. Choose a safe endpoint before starting the backward flip.",
+    "test": "Count perfectly timed releases in ten attempts before comparing damage.",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "lightning",
+      "duration",
+      "channelling",
+      "travel"
+    ]
+  },
+  "hailstorm-rounds": {
+    "name": "Hailstorm Rounds",
+    "slug": "hailstorm-rounds",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I"
+    ],
+    "source": "https://poe2db.tw/us/Hailstorm_Rounds",
+    "compare": "plasma-blast",
+    "related": [
+      "permafrost-bolts",
+      "emergency-reload"
+    ],
+    "summary": "Ice bolts accumulate in reserve at a rate tied to reload time. Loading transfers the stored volley for one area attack.",
+    "campaign": "Clear with Permafrost Bolts as the reserve grows. Compare a partial volley with a full one on two similar groups.",
+    "boss": "Load the reserve before a long boss animation. Repeatedly firing a nearly empty reserve gives a misleading damage comparison.",
+    "test": "Build the same number of stored rounds before firing each volley.",
+    "keywords": [
+      "attack",
+      "ammunition",
+      "projectile",
+      "aoe",
+      "sustained",
+      "cold"
+    ]
+  },
+  "hand-of-chayula": {
+    "name": "Hand of Chayula",
+    "slug": "hand-of-chayula",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Rage I"
+    ],
+    "source": "https://poe2db.tw/us/Hand_of_Chayula",
+    "compare": "flicker-strike",
+    "related": [
+      "freezing-mark",
+      "ice-strike"
+    ],
+    "summary": "A closing strike delivers socketed marks and curses. The skill improves mark effect and extends curse duration.",
+    "campaign": "Socket one compatible mark first. Check the target icon after the hit before adding a curse to the setup.",
+    "boss": "Use the dash after a boss commits to an attack. Avoid refreshing a mark that would cancel a damage buff you just earned.",
+    "test": "Check whether a quicker strike actually delivers your mark before the enemy moves.",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe",
+      "chaos",
+      "meta"
+    ]
+  },
+  "ice-tipped-arrows": {
+    "name": "Ice-Tipped Arrows",
+    "slug": "ice-tipped-arrows",
+    "group": "Bow",
+    "weapon": "Bow or spear",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Dex",
+    "supports": [
+      "Cold Attunement",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Ice-Tipped_Arrows",
+    "compare": "tornado-shot",
+    "related": [
+      "ice-shot",
+      "barrage"
+    ],
+    "summary": "This preparation converts physical damage to cold and adds fragments to eligible attacks. Sustained skills cannot use it.",
+    "campaign": "Equip a bow or spear and test one repeatable shot. Look for fragments on separate targets rather than expecting multiple bursts per target.",
+    "boss": "Decide whether bypassing the cooldown deserves a Frenzy Charge. Keep it for Barrage when a longer opening is coming.",
+    "test": "Compare the same eligible attack against a row of equally spaced targets.",
+    "keywords": [
+      "spell",
+      "attack",
+      "buff",
+      "trigger",
+      "projectile",
+      "aoe",
+      "cold",
+      "duration",
+      "fragment"
+    ]
+  },
+  "incinerate": {
+    "name": "Incinerate",
+    "slug": "incinerate",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Int",
+    "supports": [
+      "Ignite I",
+      "Eternal Flame I"
+    ],
+    "source": "https://poe2db.tw/us/Incinerate",
+    "compare": "comet",
+    "related": [
+      "firestorm",
+      "flame-wall"
+    ],
+    "summary": "Spending mana on other skills builds fuel for a growing cone of fire. Incinerate cannot refill its own fuel during the channel.",
+    "campaign": "Clear with another mana spell until the fuel gauge rises. Sweep a short cone across a doorway and release before enemies reach your flank.",
+    "boss": "Enter the damage window with fuel already stored. Break the channel to dodge, then refill using a spell you would cast anyway.",
+    "test": "Begin with the same fuel level and time the burn after you stop casting.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration",
+      "channelling"
+    ]
+  },
+  "lightning-conduit": {
+    "name": "Lightning Conduit",
+    "slug": "lightning-conduit",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Rapid Casting I",
+      "Concentrated Area"
+    ],
+    "source": "https://poe2db.tw/us/Lightning_Conduit",
+    "compare": "ball-lightning",
+    "related": [
+      "ball-lightning",
+      "arc"
+    ],
+    "summary": "Shock one enemy inside the cone to unlock extra bolts. Shocked targets also take a stronger hit.",
+    "campaign": "Test with Arc and confirm a Shock icon before casting. Place the affected enemy near the centre of the group.",
+    "boss": "Use a fresh Shock during recovery. Leave room behind you because targeting nearby can move the caster backward.",
+    "test": "Compare cone coverage and casts per opening with Shock already active.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "lightning",
+      "payoff"
+    ]
+  },
+  "lightning-warp": {
+    "name": "Lightning Warp",
+    "slug": "lightning-warp",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Int",
+    "supports": [
+      "Arcane Surge",
+      "Innervate"
+    ],
+    "source": "https://poe2db.tw/us/Lightning_Warp",
+    "compare": "ball-lightning",
+    "related": [
+      "ball-lightning",
+      "spark"
+    ],
+    "summary": "Warp targets a cullable enemy, marks a healthier one for later execution or uses a travelling Ball Lightning orb as a destination.",
+    "campaign": "Practice the cull on a weak enemy near the edge of the group. Check the destination before taking the teleport.",
+    "boss": "Use the orb when the boss is far above cull range. Keep the orb on a safe path and remember that teleporting consumes it.",
+    "test": "Use the same cull threshold and compare how much mana remains after landing.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "lightning",
+      "duration",
+      "remnant",
+      "repeatable"
+    ]
+  },
+  "magnetic-salvo": {
+    "name": "Magnetic Salvo",
+    "slug": "magnetic-salvo",
+    "group": "Bow",
+    "weapon": "Bow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Dex",
+    "supports": [
+      "Lightning Attunement",
+      "Innervate"
+    ],
+    "source": "https://poe2db.tw/us/Magnetic_Salvo",
+    "compare": "magnetic-salvo",
+    "related": [
+      "lightning-rod",
+      "shockchain-arrow"
+    ],
+    "summary": "Missiles seek lingering lightning arrows or bolts ahead of you. A close impact destroys the anchor for a larger explosion.",
+    "campaign": "Lay Lightning Rods near the point where enemies stop. Face the rods and cast once before placing another group.",
+    "boss": "Refresh anchors after a teleport. Repeated salvos at an empty floor lose the explosion that makes this setup worth using.",
+    "test": "Plant the same number of rods at the same distance for every attempt.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "lightning"
+    ]
+  },
+  "mana-tempest": {
+    "name": "Mana Tempest",
+    "slug": "mana-tempest",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Int",
+    "supports": [
+      "Efficiency I",
+      "Arcane Surge"
+    ],
+    "source": "https://poe2db.tw/us/Mana_Tempest",
+    "compare": "ball-lightning",
+    "related": [
+      "arc",
+      "ball-lightning"
+    ],
+    "summary": "A stationary storm strengthens mana-costing spells. Spending mana inside it increases the ongoing drain.",
+    "campaign": "Choose a safe patch and test a single cast before extending the sequence. Step out on purpose to learn how quickly the storm ends.",
+    "boss": "Set a mana reserve for your next defensive action. Exit the circle before the boss forces you out or the drain empties your pool.",
+    "test": "Count spells cast before you must leave to preserve mana.",
+    "keywords": [
+      "spell",
+      "buff",
+      "lightning",
+      "storm"
+    ]
+  },
+  "mantra-of-destruction": {
+    "name": "Mantra of Destruction",
+    "slug": "mantra-of-destruction",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [
+      "Lifetap",
+      "Delayed Gratification"
+    ],
+    "source": "https://poe2db.tw/us/Mantra_of_Destruction",
+    "compare": "gathering-storm",
+    "related": [
+      "tempest-flurry",
+      "whirling-assault"
+    ],
+    "summary": "Other strikes build Combo. The mantra spends a full bar to add chaos damage to the next quarterstaff attack and rewards kills with purple flames.",
+    "campaign": "Build Combo on the frontline with Tempest Flurry. Activate only when you have a clear target for the empowered swing.",
+    "boss": "Save the attack for a predictable opening. Against an isolated target, judge the hit independently of the kill reward.",
+    "test": "Check your Life after activating the mantra and compare a full Combo cycle.",
+    "keywords": [
+      "spell",
+      "buff",
+      "chaos",
+      "conditional"
+    ]
+  },
+  "mortar-cannon": {
+    "name": "Mortar Cannon",
+    "slug": "mortar-cannon",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Font of Anger",
+      "Urgent Totems I"
+    ],
+    "source": "https://poe2db.tw/us/Mortar_Cannon",
+    "compare": "cluster-grenade",
+    "related": [
+      "cluster-grenade",
+      "oil-grenade"
+    ],
+    "summary": "This ballista fires the grenade skills you socket into it and recovers their cooldowns faster.",
+    "campaign": "Start with one grenade. Put the cannon behind the point where you intend to fight and check where its first volley lands.",
+    "boss": "Place it after the boss settles. Moving the fight across the room too soon can waste the totem's limited lifetime.",
+    "test": "Count successful volleys before you have to move the cannon.",
+    "keywords": [
+      "totem",
+      "grenade",
+      "duration",
+      "meta"
+    ]
+  },
+  "oil-grenade": {
+    "name": "Oil Grenade",
+    "slug": "oil-grenade",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Oil_Grenade",
+    "compare": "cluster-grenade",
+    "related": [
+      "explosive-shot",
+      "explosive-grenade"
+    ],
+    "summary": "The grenade coats enemies and terrain with oil on contact or at the end of its fuse. A detonator or burning ground can ignite the patch.",
+    "campaign": "Fire at the first pursuer and follow with Explosive Shot across the coated area. Look for the burning patch before adding grenades.",
+    "boss": "Aim for the recovery spot rather than a moving target. Judge damage after ignition because the oil impact alone is weak.",
+    "test": "Compare the burning area after ignition separately from the first impact.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "grenade",
+      "fire",
+      "duration"
+    ]
+  },
+  "plasma-blast": {
+    "name": "Plasma Blast",
+    "slug": "plasma-blast",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Innervate"
+    ],
+    "source": "https://poe2db.tw/us/Plasma_Blast",
+    "compare": "plasma-blast",
+    "related": [
+      "emergency-reload",
+      "galvanic-rounds"
+    ],
+    "summary": "A long charge launches a piercing bolt that explodes against terrain. Extra projectiles fan outward.",
+    "campaign": "Keep Galvanic Rounds for rushed encounters. Line up two targets with a nearby wall and inspect the blast behind the second enemy.",
+    "boss": "Choose a shooting lane that ends just behind the boss. Cancel the plan if the boss turns toward you before the charge is ready.",
+    "test": "Keep the target the same distance from the wall for each charged shot.",
+    "keywords": [
+      "attack",
+      "ammunition",
+      "projectile",
+      "aoe",
+      "lightning",
+      "channelling"
+    ]
+  },
+  "shattering-palm": {
+    "name": "Shattering Palm",
+    "slug": "shattering-palm",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Dex, 41 Int",
+    "supports": [
+      "Deep Freeze",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Shattering_Palm",
+    "compare": "flicker-strike",
+    "related": [
+      "ice-strike",
+      "wave-of-frost"
+    ],
+    "summary": "A dash coats nearby enemies with ice shards. Further damage breaks the coating for an attack-based explosion.",
+    "campaign": "Enter at the edge of a group and follow with a broad Ice Strike. Check how many coated enemies actually shatter.",
+    "boss": "Follow the opening hit promptly. A lone boss gives fewer nearby shards to break, so compare with uninterrupted direct strikes.",
+    "test": "Count how many coated monsters shatter before the pack disperses.",
+    "keywords": [
+      "attack",
+      "trigger",
+      "melee",
+      "strike",
+      "aoe",
+      "cold"
+    ]
+  },
+  "shockburst-shards": {
+    "name": "Shockburst Shards",
+    "slug": "shockburst-shards",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Lightning Attunement"
+    ],
+    "source": "https://poe2db.tw/us/Shockburst_Shards",
+    "compare": "shockburst-shards",
+    "related": [
+      "galvanic-rounds",
+      "voltaic-grenade"
+    ],
+    "summary": "The loaded bolts split in flight. Fragments release pulses when they hit a target suffering a lightning ailment.",
+    "campaign": "Apply a lightning ailment before switching ammunition. Compare pulses against the same enemy with and without its ailment icon.",
+    "boss": "Start firing while the icon is still active. If you lose the window to a reload, prepare the clip earlier or refresh the ailment.",
+    "test": "Measure the pulses landed during one ailment window, including reload time.",
+    "keywords": [
+      "attack",
+      "ammunition",
+      "projectile",
+      "lightning",
+      "chaining",
+      "payoff",
+      "merging"
+    ]
+  },
+  "shockchain-arrow": {
+    "name": "Shockchain Arrow",
+    "slug": "shockchain-arrow",
+    "group": "Bow",
+    "weapon": "Bow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Dex",
+    "supports": [
+      "Lightning Attunement",
+      "Innervate"
+    ],
+    "source": "https://poe2db.tw/us/Shockchain_Arrow",
+    "compare": "magnetic-salvo",
+    "related": [
+      "stormcaller-arrow",
+      "lightning-rod"
+    ],
+    "summary": "This arrow seeks lightning-afflicted targets and releases shockwaves as it chains. It consumes Shock and leaves a rod at the last stop.",
+    "campaign": "Open with Stormcaller Arrow. Wait for the delayed bolt, then fire into the affected group and watch the final landing point.",
+    "boss": "Look for a new Shock before repeating. A lone boss offers fewer chain targets, but the remaining rod can anchor a salvo.",
+    "test": "Apply the same lightning ailment and count successful chains.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "lightning",
+      "duration",
+      "chaining",
+      "payoff",
+      "repeatable"
+    ]
+  },
+  "siege-ballista": {
+    "name": "Siege Ballista",
+    "slug": "siege-ballista",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Fire Attunement",
+      "Overabundance I"
+    ],
+    "source": "https://poe2db.tw/us/Siege_Ballista",
+    "compare": "cluster-grenade",
+    "related": [
+      "siege-cascade",
+      "mortar-cannon"
+    ],
+    "summary": "The totem lobs bolts that settle before exploding. Its firing position and the enemy's final position both matter.",
+    "campaign": "Deploy off the main lane and draw enemies through the landing zone. Compare how many bolts land before replacing the totem.",
+    "boss": "Drop it near a committed target so you can move during the delay. Save another placement for the next phase.",
+    "test": "Compare explosions that connect before the pack reaches your firing position.",
+    "keywords": [
+      "attack",
+      "totem",
+      "projectile",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration",
+      "repeatable"
+    ]
+  },
+  "siege-cascade": {
+    "name": "Siege Cascade",
+    "slug": "siege-cascade",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Siege_Cascade",
+    "compare": "plasma-blast",
+    "related": [
+      "siege-ballista",
+      "hailstorm-rounds"
+    ],
+    "summary": "The payload assigns a delayed ground bolt to each enemy in the selected area.",
+    "campaign": "Let separate groups converge before aiming. Test on a crowded doorway and on scattered targets to see how density affects overlap.",
+    "boss": "Target a stationary phase or a wave of adds. One isolated enemy provides far fewer bolt locations than a full pack.",
+    "test": "Test a crowd and a lone enemy separately. Check the damage restriction on Brutality.",
+    "keywords": [
+      "attack",
+      "ammunition",
+      "projectile",
+      "aoe",
+      "sustained"
+    ]
+  },
+  "snap": {
+    "name": "Snap",
+    "slug": "snap",
+    "group": "Elemental",
+    "weapon": "No specific weapon",
+    "tier": 3,
+    "level": 6,
+    "attributes": "14 Int",
+    "supports": [
+      "Magnified Area I",
+      "Rapid Casting I"
+    ],
+    "source": "https://poe2db.tw/us/Snap",
+    "compare": "comet",
+    "related": [
+      "frostbolt",
+      "ice-nova"
+    ],
+    "summary": "Snap converts Freeze, Shock or Ignite into a blast and an Infusion Remnant. Nearby enemies with the same ailment can echo the blast once.",
+    "campaign": "Try the Frostbolt interaction in an empty lane, then compare it with a cast on a frozen pack. Look for the dropped remnant.",
+    "boss": "Decide whether you still need the ailment for another payoff. Spending it too early can weaken the next spell.",
+    "test": "Count secondary blasts on packs affected by the same ailment.",
+    "keywords": [
+      "spell",
+      "aoe",
+      "lightning",
+      "cold",
+      "fire",
+      "payoff",
+      "remnant",
+      "repeatable"
+    ]
+  },
+  "sniper-s-mark": {
+    "name": "Sniper's Mark",
+    "slug": "sniper-s-mark",
+    "group": "Bow",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Dex",
+    "supports": [
+      "Efficiency I",
+      "Charge Profusion I"
+    ],
+    "source": "https://poe2db.tw/us/Snipers_Mark",
+    "compare": "spiral-volley",
+    "related": [
+      "snipe",
+      "barrage"
+    ],
+    "summary": "The next critical hit on a marked enemy spends the mark for bonus damage and Frenzy Charges. Higher rarity can yield more charges.",
+    "campaign": "Mark a durable target before a sequence of accurate hits. Watch the charge counter instead of assuming the mark grants one immediately.",
+    "boss": "Apply the mark before the burst window. A weak incidental critical hit can spend it before your intended heavy shot.",
+    "test": "Track charges gained per mark across targets of equal rarity.",
+    "keywords": [
+      "mark",
+      "duration"
+    ]
+  },
+  "spiral-volley": {
+    "name": "Spiral Volley",
+    "slug": "spiral-volley",
+    "group": "Bow",
+    "weapon": "Bow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Dex",
+    "supports": [
+      "Brutality I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Spiral_Volley",
+    "compare": "spiral-volley",
+    "related": [
+      "sniper-s-mark",
+      "snipe"
+    ],
+    "summary": "Spin forward and fan arrows around you. Frenzy Charges add damage and chains, while each enemy can only take one hit per volley.",
+    "campaign": "Practice moving across the front of a pack. Compare a charged volley with an uncharged pass through the same formation.",
+    "boss": "Save the spin for adds and use a direct shot for the lone boss. Extra arrows cannot all strike one target.",
+    "test": "Start with equal Frenzy Charges and check how many remain after each pass.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "sustained"
+    ]
+  },
+  "storm-wave": {
+    "name": "Storm Wave",
+    "slug": "storm-wave",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Innervate",
+      "Upheaval"
+    ],
+    "source": "https://poe2db.tw/us/Storm_Wave",
+    "compare": "gathering-storm",
+    "related": [
+      "tempest-flurry",
+      "gathering-storm"
+    ],
+    "summary": "A quarterstaff sweep sends a long lightning fissure along the ground in front of you.",
+    "campaign": "Back up until pursuers form a line, then aim through the furthest one. A sideways step can align a second row.",
+    "boss": "Use it to maintain pressure outside melee range. Aim along a boss's approach rather than across a dash.",
+    "test": "Compare narrow lanes and wide groups using the same starting distance.",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "lightning"
+    ]
+  },
+  "stormblast-bolts": {
+    "name": "Stormblast Bolts",
+    "slug": "stormblast-bolts",
+    "group": "Crossbow",
+    "weapon": "Crossbow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Lightning Attunement",
+      "Concentrated Area"
+    ],
+    "source": "https://poe2db.tw/us/Stormblast_Bolts",
+    "compare": "shockburst-shards",
+    "related": [
+      "explosive-shot",
+      "galvanic-rounds"
+    ],
+    "summary": "Charged bolts remain at the landing point until struck by a detonator or a chaining lightning beam. Reactivating reloads the clip.",
+    "campaign": "Scatter one group of bolts and hit the patch with Explosive Shot. Watch the secondary explosions before testing a chaining beam.",
+    "boss": "Plant during an approach and trigger as the target stops. Pressing the same skill again reloads instead of detonating.",
+    "test": "Trigger an equal number of bolts with the same detonator.",
+    "keywords": [
+      "attack",
+      "ammunition",
+      "projectile",
+      "aoe",
+      "lightning",
+      "duration"
+    ]
+  },
+  "tornado-shot": {
+    "name": "Tornado Shot",
+    "slug": "tornado-shot",
+    "group": "Bow",
+    "weapon": "Bow",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Dex",
+    "supports": [
+      "Prolonged Duration I",
+      "Overabundance I"
+    ],
+    "source": "https://poe2db.tw/us/Tornado_Shot",
+    "compare": "tornado-shot",
+    "related": [
+      "ice-shot",
+      "lightning-arrow"
+    ],
+    "summary": "A tornado slows enemies and deals physical damage over time. Projectiles fired into it can emerge as a ring of copies.",
+    "campaign": "Place the vortex just ahead of the pack and shoot into its centre. Compare a direct arrow with a shot routed through the vortex.",
+    "boss": "Use the slow zone to control adds. Returning projectiles and previously copied arrows cannot feed another round of copies.",
+    "test": "Count useful shots fired into each vortex before it expires.",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "physical",
+      "duration",
+      "repeatable",
+      "wind"
+    ]
+  },
+  "toxic-domain": {
+    "name": "Toxic Domain",
+    "slug": "toxic-domain",
+    "group": "Bow",
+    "weapon": "Bow, spear or crossbow",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Dex",
+    "supports": [
+      "Prolonged Duration I",
+      "Corrosion"
+    ],
+    "source": "https://poe2db.tw/us/Toxic_Domain",
+    "compare": "tornado-shot",
+    "related": [
+      "poisonburst-arrow",
+      "toxic-growth"
+    ],
+    "summary": "Standing in the bloom restores life and makes projectile attack hits trigger pustules at a higher skill cost.",
+    "campaign": "Choose a safe firing patch and compare mana after several shots inside and outside it. A bow, spear or crossbow can use the domain.",
+    "boss": "Set the bloom where you can stay through a full opening. Leave immediately if the boss targets the area, even with regeneration active.",
+    "test": "Measure time inside the bloom and mana spent for the same number of hits.",
+    "keywords": [
+      "buff",
+      "attack",
+      "aoe",
+      "physical",
+      "chaos",
+      "duration",
+      "plant"
+    ]
+  },
+  "voltaic-mark": {
+    "name": "Voltaic Mark",
+    "slug": "voltaic-mark",
+    "group": "Bow",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Dex",
+    "supports": [
+      "Efficiency I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Voltaic_Mark",
+    "compare": "shockburst-shards",
+    "related": [
+      "voltaic-grenade",
+      "galvanic-rounds"
+    ],
+    "summary": "The mark makes Electrocution easier and grants a lightning damage buff when that ailment takes hold. Another mark cancels the buff.",
+    "campaign": "Mark a durable enemy and use Voltaic Grenade followed by lightning hits. Check for Electrocution specifically, since Shock alone is insufficient.",
+    "boss": "Avoid refreshing during the damage bonus. Time your loaded bolts to use the buff while the enemy is still affected.",
+    "test": "Record successful Electrocutions before the mark expires.",
+    "keywords": [
+      "mark",
+      "buff",
+      "lightning",
+      "duration"
+    ]
+  },
+  "wave-of-frost": {
+    "name": "Wave of Frost",
+    "slug": "wave-of-frost",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I"
+    ],
+    "source": "https://poe2db.tw/us/Wave_of_Frost",
+    "compare": "flicker-strike",
+    "related": [
+      "ice-strike",
+      "shattering-palm"
+    ],
+    "summary": "A backward flip sends a cold wave forward. Enemies already primed for Freeze freeze immediately.",
+    "campaign": "Build cold pressure with Ice Strike, then retreat through a clear lane as the primed indicator appears.",
+    "boss": "Use the flip to leave a telegraphed hit. Check the landing tile before relying on it near arena walls.",
+    "test": "Keep the initial Freeze buildup constant before comparing the retreat.",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "cold"
+    ]
+  },
+  "whirling-assault": {
+    "name": "Whirling Assault",
+    "slug": "whirling-assault",
+    "group": "Quarterstaff",
+    "weapon": "Quarterstaff",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Dex, 41 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Whirling_Assault",
+    "compare": "gathering-storm",
+    "related": [
+      "mantra-of-destruction",
+      "tempest-flurry"
+    ],
+    "summary": "A series of spinning quarterstaff strikes carries you forward through nearby enemies.",
+    "campaign": "Enter the edge of a pack at an angle and follow a path with open ground at the end. Compare hits across short and long passes.",
+    "boss": "Pass along the side of the target during recovery. Steering directly through the centre can leave you outside follow-up range.",
+    "test": "Check hits during a single pass as well as the safety of the landing point.",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe"
+    ]
+  }
+}

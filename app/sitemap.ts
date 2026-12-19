@@ -66,7 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const skillRoutes = skills.map((skill) => ({
     url: absoluteUrl(`/skills/${skill.slug}`),
-    lastModified: updated[`/skills/${skill.slug}`],
+    lastModified: skill.gem ? "2026-12-19" : updated[`/skills/${skill.slug}`],
     changeFrequency: "weekly" as const,
     priority: 0.65,
   }));

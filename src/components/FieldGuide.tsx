@@ -15,7 +15,7 @@ export function FieldGuide({ build, route }: { build: Build; route: Route }) {
       <section><h2 className="text-xl font-bold">How {route.skills[0]} works</h2>
         <p className="mt-3 leading-7 text-zinc-300">{route.mechanic}</p>
         <div className="mt-4 grid gap-2 sm:grid-cols-3">{route.skills.map((name,i) => {
-          const skill = getSkillBySlug(name.toLowerCase().replaceAll(" ", "-"))!;
+          const skill = getSkillBySlug(name.toLowerCase().replace(/[^a-z0-9]+/g, "-"))!;
           return <Link key={name} href={`/skills/${skill.slug}`} className="border border-cyan-300/20 bg-cyan-950/20 p-4 font-bold text-cyan-100 hover:border-cyan-300">
             <span className="mb-1 block text-xs font-normal text-zinc-400">{i ? "Companion skill" : "Main skill"}</span>{name} ↗</Link>;
         })}</div>

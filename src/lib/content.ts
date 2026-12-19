@@ -1,3 +1,4 @@
+import gemIndex from "./gemIndex.json";
 import { routes, asBuild, type Route } from "./fieldGuides";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
@@ -14,6 +15,7 @@ export type PoeClass = {
 };
 
 export type Skill = {
+  gem?: (typeof gemIndex)[keyof typeof gemIndex];
   id: number;
   name: string;
   slug: string;
@@ -1068,6 +1070,12 @@ export const skills: Skill[] = [
     bestFor: "Spear users who want a ranged option while moving between melee openings.",
     decisionRule: "Check your Frenzy Charges before throwing if another skill needs them.",
   },
+  ...Object.values(gemIndex).map((gem, index): Skill => ({
+    id: 105 + index, name: gem.name, slug: gem.slug, gem,
+    tags: [gem.group.toLowerCase(), ...gem.keywords],
+    description: gem.summary, level_requirement: gem.level,
+    bestFor: gem.campaign, decisionRule: gem.boss,
+  })),
 ];
 
 export const builds: Build[] = [

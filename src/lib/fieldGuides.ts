@@ -1,3 +1,4 @@
+import { combatRoutes } from "./combatRoutes";
 import type { Build } from "./content";
 
 export type Route = {
@@ -74,7 +75,8 @@ export const routes: Route[] = [
     upgrades: ["Test cast speed by counting how many novas you can place before Frostbolt leaves the pack.", "Compare cold spell damage and gem levels after confirming you can afford repeated casts.", "Keep enough defense to survive a missed remote cast. Cold control is less reliable against some bosses."],
     mistake: "If every nova appears at your feet, aim closer to the moving Frostbolt. If the projectile has already passed the pack, reposition instead of spending mana on an empty blast.",
     alternative: "poe2-sorceress-frostbolt-build"
-  }
+  },
+  ...combatRoutes,
 ];
 
 export function asBuild(route: Route, id: number): Build {

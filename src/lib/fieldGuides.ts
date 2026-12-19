@@ -1,3 +1,4 @@
+import { advancedRoutes } from "./advancedRoutes";
 import { combatRoutes } from "./combatRoutes";
 import type { Build } from "./content";
 
@@ -77,6 +78,7 @@ export const routes: Route[] = [
     alternative: "poe2-sorceress-frostbolt-build"
   },
   ...combatRoutes,
+  ...advancedRoutes,
 ];
 
 export function asBuild(route: Route, id: number): Build {

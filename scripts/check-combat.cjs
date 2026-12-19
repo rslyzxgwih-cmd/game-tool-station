@@ -1,7 +1,11 @@
 // 运行生产构建后，核对技能详情、流派入口与双向导航。
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
-const gems = require("../src/lib/gemIndex.json");
+const first = require("../src/lib/gemIndex.json");
+const second = require("../src/lib/gemWaveTwo.json");
+const gems = {...first,...second};
+assert.equal(Object.keys(first).length,40);
+assert.equal(Object.keys(second).length,43);
 const load = key => fs.readFileSync(".next/server/app/" + key, "utf8");
 const paths = [...load("sitemap.xml.body").matchAll(/<loc>https:\/\/poe2startertools.com\/([^<]*)<\/loc>/g)].map(x=>x[1]);
 const builds = paths.filter(x=>x.startsWith("builds/poe2-"));
@@ -37,6 +41,6 @@ for (const [slug, gem] of Object.entries(gems)) {
   }
   report.push([gem.group,gem.name,path,guide,core.includes(path)?"直接使用":"玩法对照",gem.source]);
 }
-assert.equal(set.size,10);
-assert.equal(report.length,40);
+assert.equal(set.size,25);
+assert.equal(report.length,83);
 console.log({pages:paths.length,skills:skills.length,builds:builds.length,reviewed:report.length,guides:set.size});

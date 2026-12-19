@@ -841,7 +841,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `POE2 ${skill.name} Skill Guide`,
+    title: skill.name.length >= 19
+      ? `POE2 ${skill.name} Guide`
+      : `POE2 ${skill.name} Skill Guide`,
     description: skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`,
     alternates: {
       canonical: `/skills/${skill.slug}`,

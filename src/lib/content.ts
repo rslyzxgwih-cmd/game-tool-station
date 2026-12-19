@@ -1,5 +1,8 @@
-import gemIndex from "./gemIndex.json";
+import firstGems from "./gemIndex.json";
+import secondGems from "./gemWaveTwo.json";
 import { routes, asBuild, type Route } from "./fieldGuides";
+
+const gemIndex = { ...firstGems, ...secondGems };
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type PlayerStyle = "Melee" | "Ranged" | "Summoner" | "Spell";

@@ -1,0 +1,1352 @@
+{
+  "ancestral-cry": {
+    "name": "Ancestral Cry",
+    "slug": "ancestral-cry",
+    "group": "Mace",
+    "weapon": "Melee weapon or unarmed",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Str",
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Ancestral_Cry",
+    "keywords": [
+      "warcry",
+      "attack",
+      "buff",
+      "trigger",
+      "melee",
+      "slam",
+      "projectile",
+      "aoe",
+      "fire",
+      "duration",
+      "nova",
+      "conditional"
+    ],
+    "compare": "volcanic-fissure",
+    "related": [
+      "molten-forge",
+      "forge-hammer"
+    ],
+    "summary": "Igniting enemies fills Glory for a temporary Kaom form. Movement and melee strikes can trigger separate volcanic effects during the transformation.",
+    "campaign": "Practice building Glory with your existing fire setup. Verify actual Ignites before committing a socket to the cry.",
+    "boss": "Enter the form when the boss stops moving. Alternate a short approach with melee attacks to see which effects connect.",
+    "test": "Compare the time to fill Glory separately from the number of enemies reached during the transformation."
+  },
+  "ancestral-warrior-totem": {
+    "name": "Ancestral Warrior Totem",
+    "slug": "ancestral-warrior-totem",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Str",
+    "supports": [
+      "Efficiency I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Ancestral_Warrior_Totem",
+    "keywords": [
+      "totem",
+      "attack",
+      "melee",
+      "aoe",
+      "duration",
+      "conditional",
+      "meta"
+    ],
+    "compare": "sunder",
+    "related": [
+      "sunder",
+      "earthshatter"
+    ],
+    "summary": "Three Endurance Charges summon a totem whose warriors each use a socketed mace skill once. Channelled and cooldown skills are excluded.",
+    "campaign": "First verify you can repeatedly gain three charges. Socket a compatible slam and check that the warriors actually perform it.",
+    "boss": "Drop the totem near the next recovery spot. Keep a manual attack available if the boss leaves its reach.",
+    "test": "Count completed warrior attacks per placement and the time needed to replace spent charges."
+  },
+  "arctic-howl": {
+    "name": "Arctic Howl",
+    "slug": "arctic-howl",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Str, 17 Int",
+    "supports": [
+      "Ice Bite I",
+      "Deep Freeze"
+    ],
+    "source": "https://poe2db.tw/us/Arctic_Howl",
+    "keywords": [
+      "warcry",
+      "shapeshift",
+      "buff",
+      "werewolf",
+      "aoe",
+      "cold",
+      "duration",
+      "nova"
+    ],
+    "compare": "lunar-blessing",
+    "related": [
+      "lunar-assault",
+      "pounce"
+    ],
+    "summary": "The wolf howl freezes primed targets. Freezing a target or hitting an already frozen one empowers subsequent attacks with cold damage.",
+    "campaign": "Build cold pressure with Lunar Assault and watch for the primed indicator. Howl at close range and check the resulting buff.",
+    "boss": "Hold the howl until a freeze is plausible. If buildup stalls, keep attacking rather than waiting beside the boss.",
+    "test": "Compare the number of empowered hits landed before the target recovers."
+  },
+  "blood-rage": {
+    "name": "Blood Rage",
+    "slug": "blood-rage",
+    "group": "Spear",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "supports": [
+      "Charge Profusion I",
+      "Second Wind I"
+    ],
+    "source": "https://poe2db.tw/us/Blood_Rage",
+    "keywords": [
+      "buff",
+      "conditional"
+    ],
+    "compare": "whirlwind-lance",
+    "related": [
+      "wind-serpent-s-fury",
+      "whirlwind-lance"
+    ],
+    "summary": "Convert your entire Rage pool into a chance to gain Frenzy Charges. The starting pool determines how reliable the conversion is.",
+    "campaign": "Check that your setup generates Rage before equipping this skill. Compare conversions from small and large pools.",
+    "boss": "Convert before a safe spear opening. Check the charge counter before using a finisher that needs those charges.",
+    "test": "Track charges gained per activation over several attempts with the same starting Rage."
+  },
+  "bone-offering": {
+    "name": "Bone Offering",
+    "slug": "bone-offering",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Efficiency I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Bone_Offering",
+    "keywords": [
+      "minion",
+      "buff",
+      "aoe",
+      "physical",
+      "duration",
+      "bone"
+    ],
+    "compare": "skeletal-reaver",
+    "related": [
+      "skeletal-cleric",
+      "pain-offering"
+    ],
+    "summary": "A sacrificed skeleton becomes a spike that shields minions against hits. A large enough hit can break the shield in an explosion.",
+    "campaign": "Keep a spare skeleton and place the spike behind the melee line. Watch whether the shield survives through the first rush.",
+    "boss": "Cast before a predictable heavy hit. If the spike dies in a ground hazard, change the placement rather than repeatedly sacrificing skeletons.",
+    "test": "Measure surviving minions after a large hit and the cost of rebuilding the shield."
+  },
+  "despair": {
+    "name": "Despair",
+    "slug": "despair",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Int",
+    "supports": [
+      "Efficiency I",
+      "Impending Doom"
+    ],
+    "source": "https://poe2db.tw/us/Despair",
+    "keywords": [
+      "spell",
+      "aoe",
+      "chaos",
+      "duration",
+      "curse",
+      "repeatable"
+    ],
+    "compare": "hexblast",
+    "related": [
+      "hexblast",
+      "essence-drain"
+    ],
+    "summary": "A delayed area curse lowers chaos resistance. The delay matters when enemies move across the edge of the circle.",
+    "campaign": "Lead approaching packs with the curse. Wait for the icon before comparing Essence Drain damage.",
+    "boss": "Refresh after a boss returns to the arena. If using Hexblast, remember that detonating the curse ends the resistance reduction.",
+    "test": "Compare sustained damage while the curse remains with the result of spending it early."
+  },
+  "earthshatter": {
+    "name": "Earthshatter",
+    "slug": "earthshatter",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Str",
+    "supports": [
+      "Magnified Area I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Earthshatter",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "duration"
+    ],
+    "compare": "earthshatter",
+    "related": [
+      "infernal-cry",
+      "seismic-cry"
+    ],
+    "summary": "A mace slam draws a damaging fissure and leaves a pillar at its far end. A nearby warcry detonates that pillar.",
+    "campaign": "Aim through the front row so the pillar appears near the back. Walk into cry range before triggering it.",
+    "boss": "Choose the endpoint during a stationary animation. Cry while the boss is beside the pillar, even if that means placing fewer fissures.",
+    "test": "Count pillar explosions that actually overlap the target. Check elemental restrictions before choosing physical-only supports."
+  },
+  "elemental-sundering": {
+    "name": "Elemental Sundering",
+    "slug": "elemental-sundering",
+    "group": "Spear",
+    "weapon": "Spear",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Elemental_Sundering",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "lightning",
+      "cold",
+      "fire",
+      "nova",
+      "payoff"
+    ],
+    "compare": "spear-of-solaris",
+    "related": [
+      "storm-lance",
+      "lightning-spear"
+    ],
+    "summary": "The spear pulse consumes nearby Freeze, Shock and Ignite to create matching explosions. Without an ailment the pulse itself has no damage.",
+    "campaign": "Apply one visible ailment and move into range. Repeat on a group with several affected enemies to compare blast overlap.",
+    "boss": "Keep an ailment active if another attack needs it. Use the pulse only when you are prepared to rebuild that condition.",
+    "test": "Test the same number of affected targets at different distances from the spear."
+  },
+  "entangle": {
+    "name": "Entangle",
+    "slug": "entangle",
+    "group": "Primal",
+    "weapon": "No specific weapon",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str, 4 Int",
+    "supports": [
+      "Prolonged Duration I",
+      "Slow Potency"
+    ],
+    "source": "https://poe2db.tw/us/Entangle",
+    "keywords": [
+      "spell",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "repeatable",
+      "plant"
+    ],
+    "compare": "entangle",
+    "related": [
+      "thrashing-vines",
+      "tornado"
+    ],
+    "summary": "A travelling root fissure leaves vines that latch onto nearby enemies, slow them and keep dealing damage.",
+    "campaign": "Cast down a narrow approach. Move along the fissure so pursuers spend more time within reach of the vines.",
+    "boss": "Aim along a predictable movement path. Against a stationary target, watch how long the vines stay attached before recasting.",
+    "test": "Compare time attached with time spent slowed. Extra duration helps only while enemies remain in reach."
+  },
+  "ferocious-roar": {
+    "name": "Ferocious Roar",
+    "slug": "ferocious-roar",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Int",
+    "supports": [
+      "Battershout",
+      "Tireless"
+    ],
+    "source": "https://poe2db.tw/us/Ferocious_Roar",
+    "keywords": [
+      "warcry",
+      "shapeshift",
+      "bear",
+      "aoe",
+      "nova",
+      "meta"
+    ],
+    "compare": "rampage",
+    "related": [
+      "furious-slam",
+      "rampage"
+    ],
+    "summary": "In bear form the roar gains Rage near enemies and empowers armour-breaking attacks. Socketing a human warcry changes what the roar triggers.",
+    "campaign": "Try the unsocketed roar in a pack and check your Rage. Follow with a bear attack before changing the socket setup.",
+    "boss": "Use it after closing distance. Roaring from an empty corner can leave you short of Rage for the next channel.",
+    "test": "Compare the Rage gauge and armour break after the same follow-up sequence."
+  },
+  "flame-breath": {
+    "name": "Flame Breath",
+    "slug": "flame-breath",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Int",
+    "supports": [
+      "Fire Attunement",
+      "Ignite I"
+    ],
+    "source": "https://poe2db.tw/us/Flame_Breath",
+    "keywords": [
+      "attack",
+      "shapeshift",
+      "wyvern",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration",
+      "channelling",
+      "detonator"
+    ],
+    "compare": "flame-breath",
+    "related": [
+      "oil-barrage",
+      "wing-blast"
+    ],
+    "summary": "The wyvern channels fire from above. Rage extends the channel and an available Power Charge can add lightning damage and reduce Rage drain.",
+    "campaign": "Practice short passes on a straight lane. Check how long an uncharged breath lasts before adding resource generation.",
+    "boss": "Start after the boss commits to an animation. Keep a safe landing zone and stop early if the target leaves the flame path.",
+    "test": "Use equal starting Rage and compare ignition frequency separately from hit damage."
+  },
+  "forge-hammer": {
+    "name": "Forge Hammer",
+    "slug": "forge-hammer",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Str",
+    "supports": [
+      "Fire Attunement",
+      "Rage I"
+    ],
+    "source": "https://poe2db.tw/us/Forge_Hammer",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "fire",
+      "duration"
+    ],
+    "compare": "volcanic-fissure",
+    "related": [
+      "infernal-cry",
+      "volcanic-fissure"
+    ],
+    "summary": "A thrown hammer lodges where it slams. Recall it to refresh the skill or shatter it with a nearby warcry to spread molten fissures.",
+    "campaign": "Throw past the first enemy. Recall after a miss and use the cry when a group gathers around the hammer.",
+    "boss": "Wait for the boss to settle near the landing spot. Recall instead of spending a cry when it teleports away.",
+    "test": "Compare the impact and the later fissures as separate sources of damage."
+  },
+  "fortifying-cry": {
+    "name": "Fortifying Cry",
+    "slug": "fortifying-cry",
+    "group": "Mace",
+    "weapon": "Armoured shield",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Str",
+    "supports": [
+      "Brutality I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Fortifying_Cry",
+    "keywords": [
+      "warcry",
+      "attack",
+      "trigger",
+      "melee",
+      "aoe",
+      "physical",
+      "duration",
+      "nova"
+    ],
+    "compare": "shield-wall",
+    "related": [
+      "shield-charge",
+      "shield-wall"
+    ],
+    "summary": "The cry grants Guard and prepares Shield Waves when damaging shield attacks connect. An Endurance Charge can bypass its cooldown.",
+    "campaign": "Equip an armoured shield, use the cry and connect with Shield Charge. Watch for a wave before adding another shield attack.",
+    "boss": "Save Guard for a committed approach. Check your Endurance Charges before bypassing the cooldown a second time.",
+    "test": "Count successful wave triggers while Guard is available and compare their coverage."
+  },
+  "hammer-of-the-gods": {
+    "name": "Hammer of the Gods",
+    "slug": "hammer-of-the-gods",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Str",
+    "supports": [
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "source": "https://poe2db.tw/us/Hammer_of_the_Gods",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "duration",
+      "conditional"
+    ],
+    "compare": "hammer-of-the-gods",
+    "related": [
+      "boneshatter",
+      "rolling-slam"
+    ],
+    "summary": "Heavy Stuns build Glory. At full Glory you can call down a delayed hammer whose damage depends on your weapon.",
+    "campaign": "Prime a target with a slam and trigger a Heavy Stun. Watch the Glory gauge rather than counting ordinary staggers.",
+    "boss": "Drop the hammer early in a long recovery. Save it when a phase transition or leap is imminent.",
+    "test": "Compare successful impacts on the same boss phase before changing your mace."
+  },
+  "hexblast": {
+    "name": "Hexblast",
+    "slug": "hexblast",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Magnified Area I",
+      "Controlled Destruction"
+    ],
+    "source": "https://poe2db.tw/us/Hexblast",
+    "keywords": [
+      "spell",
+      "aoe",
+      "chaos",
+      "payoff",
+      "repeatable"
+    ],
+    "compare": "hexblast",
+    "related": [
+      "despair",
+      "temporal-chains"
+    ],
+    "summary": "A curse becomes a chaos explosion and is removed. Once at least half its duration has elapsed, the blast grows stronger and larger.",
+    "campaign": "Apply a curse across a group and compare an immediate cast with a delayed one. Count from application, not from the first button press.",
+    "boss": "Shorten the wait when the target is about to leave. Reapply Despair before returning to sustained chaos damage.",
+    "test": "Use the same curse age and target spacing when testing area against spell damage."
+  },
+  "leap-slam": {
+    "name": "Leap Slam",
+    "slug": "leap-slam",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Str",
+    "supports": [
+      "Magnified Area I",
+      "Brink I"
+    ],
+    "source": "https://poe2db.tw/us/Leap_Slam",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "travel",
+      "payoff"
+    ],
+    "compare": "earthshatter",
+    "related": [
+      "earthshatter",
+      "rolling-slam"
+    ],
+    "summary": "Jump to a location with a mace and push enemies away from the landing point. Landing position determines where the pack ends up.",
+    "campaign": "Land behind the first row to push enemies toward a prepared area. Leave an escape route rather than jumping into a blind corner.",
+    "boss": "Jump across a ground attack to a clear flank. Avoid landing where knockback would scatter enemies away from your pillars.",
+    "test": "Compare how many targets remain inside follow-up range after each landing."
+  },
+  "lunar-blessing": {
+    "name": "Lunar Blessing",
+    "slug": "lunar-blessing",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Int",
+    "supports": [
+      "Concentrated Area",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Lunar_Blessing",
+    "keywords": [
+      "warcry",
+      "attack",
+      "shapeshift",
+      "buff",
+      "werewolf",
+      "trigger",
+      "aoe",
+      "cold",
+      "duration"
+    ],
+    "compare": "lunar-blessing",
+    "related": [
+      "arctic-howl",
+      "lunar-assault"
+    ],
+    "summary": "The wolf blessing spends Rage to extend its duration. It adds cold damage and calls down moonbeams during werewolf melee attacks.",
+    "campaign": "Test one activation with little Rage and another after building a reserve. Stay in melee long enough to see the beams land.",
+    "boss": "Activate just before a sustained opening and save movement for the next forced retreat. A long buff can be wasted during immunity.",
+    "test": "Count attacks and moonbeam impacts during the active time rather than comparing tooltip duration alone."
+  },
+  "molten-forge": {
+    "name": "Molten Forge",
+    "slug": "molten-forge",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str",
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Molten_Forge",
+    "keywords": [
+      "attack",
+      "trigger",
+      "melee",
+      "slam",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration"
+    ],
+    "compare": "volcanic-fissure",
+    "related": [
+      "rolling-slam",
+      "volcanic-fissure"
+    ],
+    "summary": "An anvil falls after a delay. Striking it creates shockwaves and builds a weapon buff that adds fire damage to slams.",
+    "campaign": "Drop the anvil where enemies will gather. Hit it deliberately and check for the weapon buff before following with a slam.",
+    "boss": "Use a short preparation window to set the anvil beside the boss. Reposition if hitting it would leave you exposed.",
+    "test": "Compare equal buff stacks and count enemies reached by the anvil shockwave."
+  },
+  "oil-barrage": {
+    "name": "Oil Barrage",
+    "slug": "oil-barrage",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Oil_Barrage",
+    "keywords": [
+      "attack",
+      "shapeshift",
+      "wyvern",
+      "projectile",
+      "aoe",
+      "sustained",
+      "duration",
+      "channelling"
+    ],
+    "compare": "flame-breath",
+    "related": [
+      "flame-breath",
+      "wing-blast"
+    ],
+    "summary": "A wyvern spits a sequence of oil projectiles. Spending Power Charges changes the attack into an electrified channel that leaves no oil ground.",
+    "campaign": "Fire without charges and inspect the ground. Try a charged pass separately so you can recognize the two outcomes.",
+    "boss": "Aim along a large target to land several projectiles. Check which attack should receive your Power Charge before using the barrage.",
+    "test": "Track hits and remaining charges on a stationary target. Keep the starting charge count fixed."
+  },
+  "pain-offering": {
+    "name": "Pain Offering",
+    "slug": "pain-offering",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 5,
+    "level": 14,
+    "attributes": "28 Int",
+    "supports": [
+      "Efficiency I",
+      "Meat Shield I"
+    ],
+    "source": "https://poe2db.tw/us/Pain_Offering",
+    "keywords": [
+      "minion",
+      "buff",
+      "aoe",
+      "duration"
+    ],
+    "compare": "skeletal-reaver",
+    "related": [
+      "skeletal-reaver",
+      "bone-offering"
+    ],
+    "summary": "A skeleton becomes a fragile spike that improves nearby minion speed and damage. The frenzy ends if the spike dies.",
+    "campaign": "Wait for the melee line to stop moving. Place the spike close enough to reach attackers but away from the front edge.",
+    "boss": "Use it during a long damage window. Move your army first if a boss is about to cover the spike in a hazard.",
+    "test": "Measure how long the spike survives and how many attackers remain within reach."
+  },
+  "pounce": {
+    "name": "Pounce",
+    "slug": "pounce",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Str, 9 Int",
+    "supports": [
+      "Fist of War I",
+      "Overabundance I"
+    ],
+    "source": "https://poe2db.tw/us/Pounce",
+    "keywords": [
+      "attack",
+      "minion",
+      "shapeshift",
+      "werewolf",
+      "trigger",
+      "melee",
+      "slam",
+      "aoe",
+      "mark",
+      "duration",
+      "travel",
+      "meta"
+    ],
+    "compare": "lunar-blessing",
+    "related": [
+      "arctic-howl",
+      "lunar-assault"
+    ],
+    "summary": "A wolf leap strikes a landing area and marks the highest-rarity enemy hit. A socketed mark can replace the default mark.",
+    "campaign": "Aim at a rare standing among ordinary monsters. Confirm the mark on landing before starting your cold attacks.",
+    "boss": "Use a short leap after the boss finishes moving. Inspect your socketed mark if the expected effect never appears.",
+    "test": "Track how often the landing catches the intended enemy without carrying you past it."
+  },
+  "rampage": {
+    "name": "Rampage",
+    "slug": "rampage",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Int",
+    "supports": [
+      "Brutality I",
+      "Stomping Ground"
+    ],
+    "source": "https://poe2db.tw/us/Rampage",
+    "keywords": [
+      "attack",
+      "shapeshift",
+      "bear",
+      "melee",
+      "slam",
+      "aoe",
+      "sustained",
+      "channelling",
+      "travel"
+    ],
+    "compare": "rampage",
+    "related": [
+      "ferocious-roar",
+      "furious-slam"
+    ],
+    "summary": "A charging bear slams repeatedly while moving. Stored Rage lets the channel continue beyond its short base duration.",
+    "campaign": "Start on a clear straight path. Compare a short charge with a Rage-funded pass and learn where to release.",
+    "boss": "Run along the edge of a large boss rather than straight past it. Release before crossing dangerous ground.",
+    "test": "Count connecting slams per pass. A longer channel has little value when most hits land beyond the target."
+  },
+  "seismic-cry": {
+    "name": "Seismic Cry",
+    "slug": "seismic-cry",
+    "group": "Mace",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Str",
+    "supports": [
+      "Battershout",
+      "Tireless"
+    ],
+    "source": "https://poe2db.tw/us/Seismic_Cry",
+    "keywords": [
+      "warcry",
+      "aoe",
+      "physical",
+      "nova"
+    ],
+    "compare": "earthshatter",
+    "related": [
+      "boneshatter",
+      "earthshatter"
+    ],
+    "summary": "This warcry can turn a primed enemy into a Heavy Stun. Hitting a heavily stunned enemy or causing the stun empowers later slams with an aftershock.",
+    "campaign": "Practice watching the stun indicator before crying. Compare the following slam with one performed after an empty cry.",
+    "boss": "Use the recovery window to land the empowered slam. Check your Endurance Charges before bypassing the cooldown.",
+    "test": "Count aftershocks triggered per successful stun and compare how often knockback spoils the follow-up."
+  },
+  "shield-wall": {
+    "name": "Shield Wall",
+    "slug": "shield-wall",
+    "group": "Mace",
+    "weapon": "Armoured shield",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Str",
+    "supports": [
+      "Brutality I",
+      "Fortress I"
+    ],
+    "source": "https://poe2db.tw/us/Shield_Wall",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "physical",
+      "duration"
+    ],
+    "compare": "shield-wall",
+    "related": [
+      "shield-charge",
+      "fortifying-cry"
+    ],
+    "summary": "An armoured shield raises breakable earth segments. A slam, warcry or Shield Charge can shatter the wall for damage.",
+    "campaign": "Place a short barrier across a choke and let enemies gather. Break it only after they reach the front edge.",
+    "boss": "Raise the segments beside the recovery point. Use a cry when a charge would carry you into a hazard.",
+    "test": "Compare how many wall segments overlap the target and whether the placement leaves room to retreat."
+  },
+  "skeletal-brute": {
+    "name": "Skeletal Brute",
+    "slug": "skeletal-brute",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Meat Shield I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Skeletal_Brute",
+    "keywords": [
+      "minion",
+      "warcry",
+      "persistent",
+      "physical",
+      "payoff",
+      "undead"
+    ],
+    "compare": "skeletal-frost-mage",
+    "related": [
+      "skeletal-frost-mage",
+      "skeletal-cleric"
+    ],
+    "summary": "Reviving brutes can stun primed enemies. Their commanded warcry intimidates nearby targets and can consume Freeze for area damage.",
+    "campaign": "Let the brute reach the frontline before issuing a command. Look for frozen enemies around it rather than around your character.",
+    "boss": "Use the cry near a group of adds. Keep Freeze intact instead if you need more time to reposition.",
+    "test": "Check survival through the first hit and how often the command reaches a frozen target."
+  },
+  "skeletal-cleric": {
+    "name": "Skeletal Cleric",
+    "slug": "skeletal-cleric",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Rapid Casting I",
+      "Elemental Army"
+    ],
+    "source": "https://poe2db.tw/us/Skeletal_Cleric",
+    "keywords": [
+      "minion",
+      "persistent",
+      "undead"
+    ],
+    "compare": "skeletal-reaver",
+    "related": [
+      "skeletal-reaver",
+      "skeletal-brute"
+    ],
+    "summary": "Clerics heal other minions and can bring fallen skeletons back into the fight.",
+    "campaign": "Compare the same encounter with one cleric and an extra attacker. Watch downtime after the first skeleton falls.",
+    "boss": "Position so the cleric survives the opening area attack. A support that dies first cannot maintain the frontline.",
+    "test": "Measure how many skeletons return during a long phase and how much damage you sacrifice for the support slot."
+  },
+  "skeletal-frost-mage": {
+    "name": "Skeletal Frost Mage",
+    "slug": "skeletal-frost-mage",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 5,
+    "level": 14,
+    "attributes": "28 Int",
+    "supports": [
+      "Multishot I",
+      "Cold Attunement"
+    ],
+    "source": "https://poe2db.tw/us/Skeletal_Frost_Mage",
+    "keywords": [
+      "minion",
+      "persistent",
+      "cold",
+      "undead"
+    ],
+    "compare": "skeletal-frost-mage",
+    "related": [
+      "skeletal-brute",
+      "bone-offering"
+    ],
+    "summary": "These reviving casters can surround allied minions with an icy shield on command.",
+    "campaign": "Bring a frontline skeleton and wait for enemies to engage it. Command the shield before the first concentrated wave of attacks.",
+    "boss": "Save the command for a heavy phase. Monitor which minions receive protection when the army splits.",
+    "test": "Compare clear speed and shield availability separately. Extra projectiles do not guarantee longer protection."
+  },
+  "skeletal-reaver": {
+    "name": "Skeletal Reaver",
+    "slug": "skeletal-reaver",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Int",
+    "supports": [
+      "Brutality I",
+      "Rage I"
+    ],
+    "source": "https://poe2db.tw/us/Skeletal_Reaver",
+    "keywords": [
+      "minion",
+      "persistent",
+      "physical",
+      "undead"
+    ],
+    "compare": "skeletal-reaver",
+    "related": [
+      "pain-offering",
+      "skeletal-cleric"
+    ],
+    "summary": "Reavers are reviving melee attackers whose Rage raises attack speed and damage. Their command starts an enraged window.",
+    "campaign": "Let them close the distance before commanding. Check how long they spend attacking compared with chasing.",
+    "boss": "Enrage just after a boss movement skill. Hold the next command when a phase change is close.",
+    "test": "Track damage over a whole phase, including time spent reviving. Check physical-only restrictions before choosing Brutality."
+  },
+  "skeletal-storm-mage": {
+    "name": "Skeletal Storm Mage",
+    "slug": "skeletal-storm-mage",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Lightning Attunement",
+      "Shock"
+    ],
+    "source": "https://poe2db.tw/us/Skeletal_Storm_Mage",
+    "keywords": [
+      "minion",
+      "persistent",
+      "lightning",
+      "undead"
+    ],
+    "compare": "skeletal-frost-mage",
+    "related": [
+      "skeletal-warrior",
+      "skeletal-cleric"
+    ],
+    "summary": "Storm mages can call down lightning at fallen skeletons when commanded. The location of the dead ally determines the opportunity.",
+    "campaign": "Watch where a frontline skeleton falls. Try the command while enemies are still gathered nearby.",
+    "boss": "Reserve the strike for an add wave. Fast revivals can shorten the time available to use a body.",
+    "test": "Count valid command opportunities separately from the damage of ordinary lightning hits."
+  },
+  "soul-extraction": {
+    "name": "Soul Extraction",
+    "slug": "soul-extraction",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Int",
+    "supports": [
+      "Swift Affliction I",
+      "Profanity"
+    ],
+    "source": "https://poe2db.tw/us/Soul_Extraction",
+    "keywords": [
+      "spell",
+      "aoe",
+      "sustained",
+      "chaos",
+      "duration",
+      "channelling"
+    ],
+    "compare": "soul-extraction",
+    "related": [
+      "profane-ritual",
+      "despair"
+    ],
+    "summary": "This frontal chaos channel removes Decay for a stronger damage opportunity. Other chaos effects do not automatically supply Decay.",
+    "campaign": "Look for a confirmed Decay application before beginning a short channel. Compare the first hit with an untreated enemy.",
+    "boss": "Build Decay during movement and channel only when the boss faces away. Refresh the condition after it is spent.",
+    "test": "Compare identical channels with the same starting Decay rather than averaging charged and uncharged attempts."
+  },
+  "soul-offering": {
+    "name": "Soul Offering",
+    "slug": "soul-offering",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Int",
+    "supports": [
+      "Efficiency I",
+      "Meat Shield I"
+    ],
+    "source": "https://poe2db.tw/us/Soul_Offering",
+    "keywords": [
+      "minion",
+      "buff",
+      "duration"
+    ],
+    "compare": "soul-extraction",
+    "related": [
+      "skeletal-warrior",
+      "despair"
+    ],
+    "summary": "A skeleton is turned into a spike that buffs your own spell damage. Minion attacks receive no benefit from this offering.",
+    "campaign": "Test with a spare skeleton and one repeatable spell. Check your own spell hits while the spike survives.",
+    "boss": "Set the spike away from the next ground effect. Use a short spell sequence before sacrificing another skeleton.",
+    "test": "Compare buff uptime and casting cost while holding the number of living skeletons steady."
+  },
+  "spear-of-solaris": {
+    "name": "Spear of Solaris",
+    "slug": "spear-of-solaris",
+    "group": "Spear",
+    "weapon": "Spear",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Dex",
+    "supports": [
+      "Fire Attunement",
+      "Swift Affliction I"
+    ],
+    "source": "https://poe2db.tw/us/Spear_of_Solaris",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "sustained",
+      "fire",
+      "conditional"
+    ],
+    "compare": "spear-of-solaris",
+    "related": [
+      "lightning-spear",
+      "storm-lance"
+    ],
+    "summary": "Freeze, Shock and Ignite build Glory. At full Glory the throw moves you backward and drops a spear followed by repeated beam pulses.",
+    "campaign": "Build Glory on packs with confirmed elemental ailments. Check the space behind you before attempting the throw.",
+    "boss": "Aim for a point where the boss will remain after impact. A hit at the edge can lose most of the later pulses.",
+    "test": "Count the initial hit and subsequent pulses independently during equal recovery windows."
+  },
+  "spell-totem": {
+    "name": "Spell Totem",
+    "slug": "spell-totem",
+    "group": "Primal",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Int",
+    "supports": [
+      "Prolonged Duration I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Spell_Totem",
+    "keywords": [
+      "totem",
+      "spell",
+      "duration",
+      "conditional",
+      "meta"
+    ],
+    "compare": "entangle",
+    "related": [
+      "entangle",
+      "thrashing-vines"
+    ],
+    "summary": "A mix of three Power or Endurance Charges pays for a totem that casts socketed spells. Spells with cooldowns cannot be used.",
+    "campaign": "Confirm a repeatable charge source first. Socket one eligible spell and watch a full placement before changing the setup.",
+    "boss": "Choose a spot within range of the next stationary phase. Save a manual cast when three charges are unavailable.",
+    "test": "Measure casts per totem and the gap between placements when charges run low."
+  },
+  "stampede": {
+    "name": "Stampede",
+    "slug": "stampede",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Str",
+    "supports": [
+      "Magnified Area I",
+      "Stomping Ground"
+    ],
+    "source": "https://poe2db.tw/us/Stampede",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "duration",
+      "travel"
+    ],
+    "compare": "earthshatter",
+    "related": [
+      "earthquake",
+      "rolling-slam"
+    ],
+    "summary": "The charge leaves patches of jagged ground. Its final leaping slam bursts nearby patches and movement speed affects the approach.",
+    "campaign": "Run through a tight group and finish near the last footprints. Test how far different movement speeds carry you.",
+    "boss": "End the charge beside the boss. A path that runs too far leaves useful ground outside the final slam.",
+    "test": "Compare patches reached at the endpoint rather than the total distance travelled."
+  },
+  "sunder": {
+    "name": "Sunder",
+    "slug": "sunder",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Str",
+    "supports": [
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "source": "https://poe2db.tw/us/Sunder",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "duration",
+      "payoff"
+    ],
+    "compare": "sunder",
+    "related": [
+      "armour-breaker",
+      "rolling-slam"
+    ],
+    "summary": "A mace fissure hits successive areas and enemies can send shockwaves into their neighbours. Fully broken armour enables Sundered Armour.",
+    "campaign": "Line up several enemies before slamming. On a rare, apply Armour Breaker and confirm the full break first.",
+    "boss": "Aim along the target's approach and watch the armour indicator. Keep physical follow-up attacks ready during the debuff.",
+    "test": "Compare direct hits on a lone enemy separately from shockwave overlap in packs."
+  },
+  "supercharged-slam": {
+    "name": "Supercharged Slam",
+    "slug": "supercharged-slam",
+    "group": "Mace",
+    "weapon": "Two-handed mace",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Str",
+    "supports": [
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "source": "https://poe2db.tw/us/Supercharged_Slam",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "channelling",
+      "staged"
+    ],
+    "compare": "hammer-of-the-gods",
+    "related": [
+      "boneshatter",
+      "rolling-slam"
+    ],
+    "summary": "A two-handed mace builds a larger swing while channelled. The impact is followed by wider aftershocks and uses its own attack timing.",
+    "campaign": "Practice the shortest safe release before adding charge time. Keep a quick attack equipped for enemies that rush you.",
+    "boss": "Begin after a committed boss swing. Stay close enough for the impact and check whether the aftershocks still connect.",
+    "test": "Compare equal channel lengths. Weapon attack speed alone is a poor measure of the release time."
+  },
+  "thrashing-vines": {
+    "name": "Thrashing Vines",
+    "slug": "thrashing-vines",
+    "group": "Primal",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Int",
+    "supports": [
+      "Brutality I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Thrashing_Vines",
+    "keywords": [
+      "spell",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "plant"
+    ],
+    "compare": "entangle",
+    "related": [
+      "entangle",
+      "tornado"
+    ],
+    "summary": "Vines emerge at different points in the selected area and slam toward nearby enemies before retreating.",
+    "campaign": "Slow a group with Entangle first. Place the target area across their route instead of chasing the leading enemy.",
+    "boss": "Centre the patch over the next stationary phase. Expect variation in the number of vines reaching one target.",
+    "test": "Repeat several casts against the same formation to distinguish random placement from a support change."
+  },
+  "thunderous-leap": {
+    "name": "Thunderous Leap",
+    "slug": "thunderous-leap",
+    "group": "Spear",
+    "weapon": "Spear",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Dex",
+    "supports": [
+      "Lightning Attunement",
+      "Fist of War I"
+    ],
+    "source": "https://poe2db.tw/us/Thunderous_Leap",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "lightning",
+      "detonator",
+      "travel"
+    ],
+    "compare": "spear-of-solaris",
+    "related": [
+      "lightning-spear",
+      "storm-lance"
+    ],
+    "summary": "A spear leap delivers a lightning shockwave around the landing point. Its damage depends on where you land.",
+    "campaign": "Start from the side of a pack. Leap into a gap and follow with a ranged spear attack while the group turns.",
+    "boss": "Reserve the leap for a safe recovery tile. Do not assume lightning damage always inflicts Shock.",
+    "test": "Count how often the shockwave catches the primary target and how often it applies the intended ailment."
+  },
+  "tornado": {
+    "name": "Tornado",
+    "slug": "tornado",
+    "group": "Primal",
+    "weapon": "No specific weapon",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Int",
+    "supports": [
+      "Prolonged Duration I",
+      "Slow Potency"
+    ],
+    "source": "https://poe2db.tw/us/Tornado",
+    "keywords": [
+      "spell",
+      "aoe",
+      "physical",
+      "lightning",
+      "cold",
+      "fire",
+      "duration",
+      "wind",
+      "storm"
+    ],
+    "compare": "entangle",
+    "related": [
+      "entangle",
+      "thrashing-vines"
+    ],
+    "summary": "This spell pulls enemies into physical damage over time. An overlapping elemental ground effect can add its element and debuff.",
+    "campaign": "First test on clear ground. Then place the storm over an elemental surface and check the change in enemy debuffs.",
+    "boss": "Keep the storm on the movement lane rather than relying on the pull to relocate a boss.",
+    "test": "Measure time inside the storm using the same ground surface for each comparison."
+  },
+  "volcanic-fissure": {
+    "name": "Volcanic Fissure",
+    "slug": "volcanic-fissure",
+    "group": "Mace",
+    "weapon": "One- or two-handed mace",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Str",
+    "supports": [
+      "Fire Attunement",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Volcanic_Fissure",
+    "keywords": [
+      "attack",
+      "melee",
+      "slam",
+      "aoe",
+      "sustained",
+      "fire",
+      "duration"
+    ],
+    "compare": "volcanic-fissure",
+    "related": [
+      "rolling-slam",
+      "forge-hammer"
+    ],
+    "summary": "A mace slam leaves branching molten lines. A different slam used on a live fissure launches a spreading aftershock.",
+    "campaign": "Aim through a narrow pack and follow with Rolling Slam on the glowing line. Watch the aftershock travel along the ground.",
+    "boss": "Lay the branch where the boss stops. Trigger while the fissure is active instead of placing another identical slam.",
+    "test": "Count branches activated by the second skill before investing in extra duration."
+  },
+  "walking-calamity": {
+    "name": "Walking Calamity",
+    "slug": "walking-calamity",
+    "group": "Primal",
+    "weapon": "Talisman",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Int",
+    "supports": [
+      "Prolonged Duration I",
+      "Hourglass"
+    ],
+    "source": "https://poe2db.tw/us/Walking_Calamity",
+    "keywords": [
+      "attack",
+      "shapeshift",
+      "buff",
+      "bear",
+      "trigger",
+      "aoe",
+      "fire",
+      "duration",
+      "conditional"
+    ],
+    "compare": "rampage",
+    "related": [
+      "ferocious-roar",
+      "furious-slam"
+    ],
+    "summary": "Gaining Rage while already capped builds Glory for a meteor storm. Leaving bear form suppresses its effects.",
+    "campaign": "Watch for Glory only after reaching maximum Rage. Delay expensive Rage spenders until the gauge begins moving.",
+    "boss": "Activate for a phase that lets you stay in bear form near the target. Shifting away can waste the active time.",
+    "test": "Compare meteor uptime in bear form with time spent rebuilding Glory."
+  },
+  "whirlwind-lance": {
+    "name": "Whirlwind Lance",
+    "slug": "whirlwind-lance",
+    "group": "Spear",
+    "weapon": "Spear",
+    "tier": 11,
+    "level": 41,
+    "attributes": "74 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Whirlwind_Lance",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "duration",
+      "repeatable",
+      "wind"
+    ],
+    "compare": "whirlwind-lance",
+    "related": [
+      "wind-serpent-s-fury",
+      "thunderous-leap"
+    ],
+    "summary": "A thrown spear creates a slowing, blinding whirlwind. Entering the vortex collapses it for damage and knockback.",
+    "campaign": "Throw into an approach and stay outside to preserve control. Step in deliberately when enemies have gathered.",
+    "boss": "Use the vortex to protect a flank or collapse it during recovery. Check whether an available Frenzy Charge was consumed.",
+    "test": "Compare time spent controlling enemies with the damage and positioning after collapse."
+  },
+  "wind-serpent-s-fury": {
+    "name": "Wind Serpent's Fury",
+    "slug": "wind-serpent-s-fury",
+    "group": "Spear",
+    "weapon": "Spear",
+    "tier": 13,
+    "level": 52,
+    "attributes": "92 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Wind_Serpents_Fury",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "sustained",
+      "conditional",
+      "wind"
+    ],
+    "compare": "whirlwind-lance",
+    "related": [
+      "blood-rage",
+      "whirlwind-lance"
+    ],
+    "summary": "A long spear thrust spends all Frenzy Charges. Each charge adds a following serpent, and the sequence pushes enemies away.",
+    "campaign": "Build charges before lining up a column. Aim through the centre and watch where the first knockback sends the survivors.",
+    "boss": "Wait for a clear lane. Avoid spending charges on a different spear skill before the thrust.",
+    "test": "Record starting charges and the number of follow-up serpents that reach the target."
+  }
+}

@@ -1,0 +1,1523 @@
+{
+  "bind-spectre": {
+    "name": "Bind Spectre",
+    "slug": "bind-spectre",
+    "group": "Occult",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Int",
+    "supports": [],
+    "source": "https://poe2db.tw/us/Bind_Spectre",
+    "keywords": [
+      "minion",
+      "persistent"
+    ],
+    "compare": "bind-spectre",
+    "related": [
+      "raise-spectre",
+      "bone-cage"
+    ],
+    "summary": "Bind a defeated monster to change this gem into a summon for its reviving spirit.",
+    "campaign": "Leave an eligible body intact. Target it before using any corpse-consuming spell and inspect the transformed gem.",
+    "boss": "Take a bound spirit into the arena and check whether it can reach the boss after a teleport.",
+    "test": "Check the captured name and Spirit reservation before adjusting your other minions."
+  },
+  "blade-conduit": {
+    "name": "Blade Conduit",
+    "slug": "blade-conduit",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Innervate"
+    ],
+    "source": "https://poe2db.tw/us/Blade_Conduit",
+    "keywords": [
+      "attack",
+      "sword",
+      "aoe",
+      "lightning",
+      "duration",
+      "nova"
+    ],
+    "compare": "cyclone",
+    "related": [
+      "cyclone",
+      "charged-slash"
+    ],
+    "summary": "A lightning nova surrounds the sword user and leaves Shocked Ground behind.",
+    "campaign": "Draw pursuers to a corner before casting so the ground covers their path.",
+    "boss": "Place the patch where the boss ends a charge and move out of its return swing.",
+    "test": "Compare time spent on the patch with the number of enemies caught by the nova."
+  },
+  "blade-of-night": {
+    "name": "Blade of Night",
+    "slug": "blade-of-night",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "supports": [
+      "Brutality I",
+      "Find Weakness"
+    ],
+    "source": "https://poe2db.tw/us/Blade_of_Night",
+    "keywords": [
+      "attack",
+      "trigger",
+      "melee",
+      "strike",
+      "aoe",
+      "duration",
+      "remnant"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "shadow-extraction",
+      "shroud"
+    ],
+    "summary": "A dagger sweep triggers Grasp of Darkness. An Ambush adds a dash and a wider cut.",
+    "campaign": "Start in Stealth and aim at the rear of a shallow group to sweep across its front.",
+    "boss": "Check the landing point before committing to the Ambush variant.",
+    "test": "Count enemies affected by Darkness in a single sweep."
+  },
+  "blade-plunge": {
+    "name": "Blade Plunge",
+    "slug": "blade-plunge",
+    "group": "Sword",
+    "weapon": "Two-handed sword",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Burgeon I"
+    ],
+    "source": "https://poe2db.tw/us/Blade_Plunge",
+    "keywords": [
+      "attack",
+      "sword",
+      "trigger",
+      "melee",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "channelling"
+    ],
+    "compare": "earthrend",
+    "related": [
+      "earthrend",
+      "worldcutter"
+    ],
+    "summary": "A two-handed plunge sends fissures outward. Their endpoints hide blades that explode later.",
+    "campaign": "Try the plunge at different distances from a doorway to place buried blades across the threshold.",
+    "boss": "Start as a long animation begins so delayed explosions arrive before the next move.",
+    "test": "Count endpoint explosions that connect separately from the initial hit."
+  },
+  "blade-vortex": {
+    "name": "Blade Vortex",
+    "slug": "blade-vortex",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Dex, 41 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Blade_Vortex",
+    "keywords": [
+      "attack",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "channelling"
+    ],
+    "compare": "blade-vortex",
+    "related": [
+      "ethereal-knives",
+      "whirling-blades"
+    ],
+    "summary": "Channel near impaled enemies to pull blades into orbit by extracting Impales.",
+    "campaign": "Seed several targets with knives before moving close enough to extract.",
+    "boss": "Refresh Impales between short channels and step away when the boss winds up.",
+    "test": "Compare blades collected per second with the same number of starting Impales."
+  },
+  "bloodhound-s-mark": {
+    "name": "Bloodhound's Mark",
+    "slug": "bloodhound-s-mark",
+    "group": "Sword / Spear",
+    "weapon": "No specific weapon",
+    "tier": 9,
+    "level": 31,
+    "attributes": "57 Dex",
+    "supports": [
+      "Brutality I",
+      "Pin"
+    ],
+    "source": "https://poe2db.tw/us/Bloodhounds_Mark",
+    "keywords": [
+      "mark",
+      "attack",
+      "trigger",
+      "aoe",
+      "physical",
+      "duration",
+      "payoff"
+    ],
+    "compare": "haemorrhage",
+    "related": [
+      "haemorrhage",
+      "perforate"
+    ],
+    "summary": "Blood Loss contributes to Heavy Stun buildup on a marked enemy. Heavy Stun or death triggers a blood explosion.",
+    "campaign": "Mark the toughest member of a group and apply Bleeding before lighter enemies disperse.",
+    "boss": "Monitor the stun bar and refresh the Mark only after it has been consumed.",
+    "test": "Time the first Heavy Stun against a bleeding rare."
+  },
+  "bloodied-blade": {
+    "name": "Bloodied Blade",
+    "slug": "bloodied-blade",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Open Wound"
+    ],
+    "source": "https://poe2db.tw/us/Bloodied_Blade",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "physical",
+      "channelling"
+    ],
+    "compare": "haemorrhage",
+    "related": [
+      "haemorrhage",
+      "engage"
+    ],
+    "summary": "Two advancing cuts consume a Parried debuff for a bleeding explosion.",
+    "campaign": "Parry an isolated attacker and make the advancing cuts carry you toward its neighbours.",
+    "boss": "Save the follow-up for a confirmed parry and leave room to disengage.",
+    "test": "Check whether both slashes reach the same target."
+  },
+  "charged-slash": {
+    "name": "Charged Slash",
+    "slug": "charged-slash",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "supports": [
+      "Lightning Attunement",
+      "Chain I"
+    ],
+    "source": "https://poe2db.tw/us/Charged_Slash",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "projectile",
+      "aoe",
+      "lightning"
+    ],
+    "compare": "charged-slash",
+    "related": [
+      "blade-conduit",
+      "shock-and-awe"
+    ],
+    "summary": "A sword slash can Shock. From Ready Stance it spins and sends out chaining projectiles.",
+    "campaign": "Practise the basic arc first. Switch to the stance version when enemies approach from two angles.",
+    "boss": "Use the direct slash against an isolated boss and test the chains during add waves.",
+    "test": "Count shocks on the main target separately from secondary hits."
+  },
+  "cluster-trap": {
+    "name": "Cluster Trap",
+    "slug": "cluster-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Concentrated Area",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Cluster_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "projectile",
+      "aoe",
+      "physical",
+      "hazard"
+    ],
+    "compare": "cluster-trap",
+    "related": [
+      "detonate",
+      "electrocution-trap"
+    ],
+    "summary": "The trap launches delayed bombs. Both the initial trap and its bombs can Impale.",
+    "campaign": "Throw ahead of a dense pack to give bombs time to spread around it.",
+    "boss": "Trigger the bombs while the boss is still recovering from its last attack.",
+    "test": "Check how many separate blasts connect with a stationary rare."
+  },
+  "cobra-lash": {
+    "name": "Cobra Lash",
+    "slug": "cobra-lash",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "supports": [
+      "Brutality I",
+      "Corrosion"
+    ],
+    "source": "https://poe2db.tw/us/Cobra_Lash",
+    "keywords": [
+      "attack",
+      "projectile",
+      "chaos"
+    ],
+    "compare": "cobra-lash",
+    "related": [
+      "viper-strike",
+      "pestilent-volley"
+    ],
+    "summary": "The projectile replaces regular Poison with Necrotic Poison based on its own hit. Stealth lets it chain.",
+    "campaign": "Poison a durable front target first. Try the Stealth throw when fresh enemies gather behind it.",
+    "boss": "Check for ordinary Poison again before committing another conversion.",
+    "test": "Measure the damage after conversion with the same initial poison source."
+  },
+  "concussive-trap": {
+    "name": "Concussive Trap",
+    "slug": "concussive-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "supports": [
+      "Magnified Area I",
+      "Impact Shockwave"
+    ],
+    "source": "https://poe2db.tw/us/Concussive_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "aoe",
+      "duration",
+      "payoff",
+      "hazard",
+      "wind"
+    ],
+    "compare": "freezing-trap",
+    "related": [
+      "freezing-trap",
+      "detonate"
+    ],
+    "summary": "A blast builds Heavy Stun and shatters the icy coating on Frozen enemies.",
+    "campaign": "Set a freezing burst first and place the concussion where the first enemy stops.",
+    "boss": "If a freeze fails, use the wave for stun buildup and save space for a retreat.",
+    "test": "Check how often the second blast reaches a still-frozen target."
+  },
+  "contingency-plan": {
+    "name": "Contingency Plan",
+    "slug": "contingency-plan",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Dex, 41 Int",
+    "supports": [
+      "Efficiency I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Contingency_Plan",
+    "keywords": [
+      "buff",
+      "trap",
+      "duration"
+    ],
+    "compare": "cluster-trap",
+    "related": [
+      "cluster-trap",
+      "fire-trap"
+    ],
+    "summary": "A temporary reserve lets you throw extra traps. Each throw spends a use and recovery pauses during the buff.",
+    "campaign": "Spend ordinary throws first and open the reserve for a second group.",
+    "boss": "Hold extra throws until a stationary phase is long enough to use them.",
+    "test": "Track remaining uses and the wait before the next full sequence."
+  },
+  "cyclone": {
+    "name": "Cyclone",
+    "slug": "cyclone",
+    "group": "Sword",
+    "weapon": "Dual swords or two-handed sword",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Cyclone",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "sustained",
+      "duration",
+      "channelling",
+      "wind"
+    ],
+    "compare": "cyclone",
+    "related": [
+      "blade-conduit",
+      "intimidate"
+    ],
+    "summary": "Spin while moving. Crossing an elemental ground surface lends its element to the channel.",
+    "campaign": "Cut across the edge of a ground patch and steer parallel to the pack.",
+    "boss": "Trace short arcs beside the target so you can stop before a slam.",
+    "test": "Compare contact time on a narrow pass and a wide circle."
+  },
+  "detonate": {
+    "name": "Detonate",
+    "slug": "detonate",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [],
+    "source": "https://poe2db.tw/us/Detonate",
+    "keywords": [
+      "trap",
+      "detonator"
+    ],
+    "compare": "cluster-trap",
+    "related": [
+      "cluster-trap",
+      "freezing-trap"
+    ],
+    "summary": "Trigger placed traps in placement order. Using Detonate from Stealth makes the sequence count as Ambushing.",
+    "campaign": "Lay the control trap first and the damage trap second. Practise before enemies reach the trigger area.",
+    "boss": "Wait for the boss to enter the prepared area before starting the sequence.",
+    "test": "Detonate has no sockets. Adjust supports on individual traps and check the order of their effects."
+  },
+  "duplicity": {
+    "name": "Duplicity",
+    "slug": "duplicity",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger and parrying shield or dual daggers",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [
+      "Steadfast I",
+      "Volatile Shades"
+    ],
+    "source": "https://poe2db.tw/us/Duplicity",
+    "keywords": [
+      "attack",
+      "trigger",
+      "melee",
+      "aoe",
+      "duration",
+      "channelling",
+      "remnant"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "shadow-extraction",
+      "blade-of-night"
+    ],
+    "summary": "Prepare for a nearby enemy hit to engulf the attacker and surrounding enemies in Darkness.",
+    "campaign": "Try the reaction against a predictable melee swing with a clear retreat path.",
+    "boss": "Avoid relying on the reaction against distant projectiles. Watch the Darkness state before following up.",
+    "test": "Compare the number of nearby targets affected by a single reaction."
+  },
+  "earthrend": {
+    "name": "Earthrend",
+    "slug": "earthrend",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Upheaval"
+    ],
+    "source": "https://poe2db.tw/us/Earthrend",
+    "keywords": [
+      "attack",
+      "sword",
+      "trigger",
+      "melee",
+      "aoe",
+      "sustained",
+      "duration"
+    ],
+    "compare": "earthrend",
+    "related": [
+      "blade-plunge",
+      "engage"
+    ],
+    "summary": "A fissure damages along the ground and a blade rises at the far end. Ready Stance changes the pattern.",
+    "campaign": "Aim past the nearest enemy and place the endpoint under a ranged attacker.",
+    "boss": "Adjust your distance so the endpoint meets the boss after its advance.",
+    "test": "Test the normal and stance patterns against the same line of enemies."
+  },
+  "echoing-strikes": {
+    "name": "Echoing Strikes",
+    "slug": "echoing-strikes",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Efficiency I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Echoing_Strikes",
+    "keywords": [
+      "spell",
+      "buff",
+      "sword",
+      "conditional"
+    ],
+    "compare": "skewer",
+    "related": [
+      "engage",
+      "perforate"
+    ],
+    "summary": "Spend all Frenzy Charges to give the next Strike afterimages that repeat it at other locations.",
+    "campaign": "Gather at least one charge and choose the intended Strike before activating the buff.",
+    "boss": "Aim the empowered Strike when adds surround the boss to give echoes extra targets.",
+    "test": "Count useful echoes per charge spent."
+  },
+  "eclipse": {
+    "name": "Eclipse",
+    "slug": "eclipse",
+    "group": "Dagger & Trap",
+    "weapon": "Martial weapon or unarmed",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Efficiency I",
+      "Glorious Carnage"
+    ],
+    "source": "https://poe2db.tw/us/Eclipse",
+    "keywords": [
+      "spell",
+      "buff",
+      "conditional"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "nightmare",
+      "shadow-extraction"
+    ],
+    "summary": "Gaining Darkness builds Glory. A full meter lets you call on Prospero to bind your Shades.",
+    "campaign": "Follow the Glory meter during a Darkness rotation before adding another activation to the bar.",
+    "boss": "Enter a vulnerable phase with Shades available and check whether Glory is full.",
+    "test": "Track the time from an empty meter to the first activation."
+  },
+  "electrocution-trap": {
+    "name": "Electrocution Trap",
+    "slug": "electrocution-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [
+      "Innervate",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Electrocution_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "aoe",
+      "lightning",
+      "hazard"
+    ],
+    "compare": "cluster-trap",
+    "related": [
+      "cluster-trap",
+      "ethereal-knives"
+    ],
+    "summary": "An electric blast Electrocutes enemies and electrifies Impales already on them.",
+    "campaign": "Let an impaling hit land before the electric trap goes off.",
+    "boss": "Avoid extracting the Impales with a different skill just before the blast.",
+    "test": "Compare the effect on prepared and unprepared targets."
+  },
+  "engage": {
+    "name": "Engage",
+    "slug": "engage",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Charge Profusion I"
+    ],
+    "source": "https://poe2db.tw/us/Engage",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "payoff"
+    ],
+    "compare": "skewer",
+    "related": [
+      "sand-scour",
+      "skewer"
+    ],
+    "summary": "A forward stab pushes targets back and builds stun. Parried enemies provide an extra payoff.",
+    "campaign": "Use a wall to limit knockback and keep the next stab in reach.",
+    "boss": "Watch for Primed for Stun before switching to a finisher.",
+    "test": "Count stabs required to prime the same enemy type."
+  },
+  "ethereal-knives": {
+    "name": "Ethereal Knives",
+    "slug": "ethereal-knives",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "supports": [
+      "Chain I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Ethereal_Knives",
+    "keywords": [
+      "attack",
+      "projectile",
+      "physical",
+      "chaos"
+    ],
+    "compare": "blade-vortex",
+    "related": [
+      "blade-vortex",
+      "whirling-blades"
+    ],
+    "summary": "Flip away and scatter impaling knives. Several blades can hit one enemy and throwing from Stealth preserves it.",
+    "campaign": "Keep a clear strip behind you and throw as the pack approaches the narrow part of the fan.",
+    "boss": "Start close enough for overlap without flipping into an arena hazard.",
+    "test": "Compare Impales at two starting distances."
+  },
+  "eviscerate": {
+    "name": "Eviscerate",
+    "slug": "eviscerate",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Brutality I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Eviscerate",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "physical",
+      "conditional"
+    ],
+    "compare": "rending-dash",
+    "related": [
+      "rending-dash",
+      "slicing-winds"
+    ],
+    "summary": "Spend Frenzy Charges to teleport between targets and strike. Killing blows extend the sequence.",
+    "campaign": "Start among injured enemies to make the first extension easier.",
+    "boss": "Save the sequence for an add wave and plan where to move after the last kill.",
+    "test": "Count extra strikes earned from kills per activation."
+  },
+  "fire-trap": {
+    "name": "Fire Trap",
+    "slug": "fire-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "supports": [
+      "Ignite I",
+      "Eternal Flame I"
+    ],
+    "source": "https://poe2db.tw/us/Fire_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "aoe",
+      "fire",
+      "detonator",
+      "hazard"
+    ],
+    "compare": "fire-trap",
+    "related": [
+      "freezing-trap",
+      "detonate"
+    ],
+    "summary": "Trigger a fire burst with a strong chance to Ignite enemies in range.",
+    "campaign": "Throw just ahead of the lead monster and pull the rest into the same blast.",
+    "boss": "Let the burning damage continue while you move to the next safe throwing angle.",
+    "test": "Compare successful ignites over ten triggers."
+  },
+  "freezing-trap": {
+    "name": "Freezing Trap",
+    "slug": "freezing-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "supports": [
+      "Ice Bite I",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Freezing_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "projectile",
+      "aoe",
+      "cold",
+      "hazard",
+      "fragment"
+    ],
+    "compare": "freezing-trap",
+    "related": [
+      "concussive-trap",
+      "detonate"
+    ],
+    "summary": "An icy burst and smaller follow-up explosions build Freeze over several hits.",
+    "campaign": "Trap a narrow turn so followers enter the later blasts.",
+    "boss": "Place the burst at the end of a dash and wait for a visible freeze before using a shatter effect.",
+    "test": "Count freezes before the last small explosion."
+  },
+  "gladiator-s-prowess": {
+    "name": "Gladiator's Prowess",
+    "slug": "gladiator-s-prowess",
+    "group": "Sword",
+    "weapon": "Dual swords",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Str, 32 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Perpetual Charge"
+    ],
+    "source": "https://poe2db.tw/us/Gladiators_Prowess",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "channelling"
+    ],
+    "compare": "cyclone",
+    "related": [
+      "bloodied-blade",
+      "cyclone"
+    ],
+    "summary": "Strike around yourself with both swords. A Parried enemy can turn the spin into a bleeding explosion.",
+    "campaign": "Check that both hands hold swords before attempting the circular strike.",
+    "boss": "Move within reach during recovery and look for a Parried target before spending the debuff.",
+    "test": "Compare the number of enemies caught on each side of the spin."
+  },
+  "haemorrhage": {
+    "name": "Haemorrhage",
+    "slug": "haemorrhage",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Crescendo I"
+    ],
+    "source": "https://poe2db.tw/us/Haemorrhage",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "physical",
+      "payoff"
+    ],
+    "compare": "haemorrhage",
+    "related": [
+      "perforate",
+      "bloodhound-s-mark"
+    ],
+    "summary": "Three long cuts rupture existing Bleeding so it deals damage faster. The last cut reaches farther.",
+    "campaign": "Open a wound first and use the extended last cut as the enemy retreats.",
+    "boss": "Begin after Bleeding appears and reapply it once the accelerated effect expires.",
+    "test": "Compare time to finish a bleeding rare with and without the third cut."
+  },
+  "intimidate": {
+    "name": "Intimidate",
+    "slug": "intimidate",
+    "group": "Sword",
+    "weapon": "No specific weapon",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "supports": [
+      "Brutality I",
+      "Tireless"
+    ],
+    "source": "https://poe2db.tw/us/Intimidate",
+    "keywords": [
+      "warcry",
+      "attack",
+      "trigger",
+      "melee",
+      "aoe",
+      "nova"
+    ],
+    "compare": "cyclone",
+    "related": [
+      "cyclone",
+      "earthrend"
+    ],
+    "summary": "A warcry intimidates nearby foes and lets subsequent melee attacks generate shockwaves on hit.",
+    "campaign": "Gather several enemies within earshot and follow immediately with a melee hit.",
+    "boss": "Cry during the approach so the empowered hits land during recovery.",
+    "test": "Count shockwaves that strike additional targets per use."
+  },
+  "nightmare": {
+    "name": "Nightmare",
+    "slug": "nightmare",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Brutality I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Nightmare",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe",
+      "duration",
+      "conditional"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "shroud",
+      "shadow-assault"
+    ],
+    "summary": "Creating Shades builds Glory. At full Glory the skill adds a Shade and transforms the group.",
+    "campaign": "Build a rhythm of creating Shades before fitting the transformation into the rotation.",
+    "boss": "Use a long attack window while several Shades are present.",
+    "test": "Compare activations starting with different Shade counts."
+  },
+  "null-trap": {
+    "name": "Null Trap",
+    "slug": "null-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Dex, 41 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Null_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "aoe",
+      "chaos",
+      "duration",
+      "remnant",
+      "hazard"
+    ],
+    "compare": "fire-trap",
+    "related": [
+      "whispers-of-the-damned",
+      "poison-trap"
+    ],
+    "summary": "A triggered rift deals chaos damage and applies Grasp of Darkness to each enemy hit.",
+    "campaign": "Lure the group into a tight bend and place the rift where their paths cross.",
+    "boss": "Keep a second throw for the point where the boss rejoins its adds.",
+    "test": "Check how many linked enemies the rift reaches."
+  },
+  "perforate": {
+    "name": "Perforate",
+    "slug": "perforate",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "supports": [
+      "Crescendo I",
+      "Open Wound"
+    ],
+    "source": "https://poe2db.tw/us/Perforate",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration"
+    ],
+    "compare": "haemorrhage",
+    "related": [
+      "haemorrhage",
+      "skewer"
+    ],
+    "summary": "Three thrusts end in a drilling attack that lands repeated bleeding hits.",
+    "campaign": "Stand along the enemy approach and leave room to advance through the final thrust.",
+    "boss": "Begin early in a recovery animation so the drill finishes before the target moves.",
+    "test": "Record completed drills that leave a visible bleed."
+  },
+  "pestilent-volley": {
+    "name": "Pestilent Volley",
+    "slug": "pestilent-volley",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 3,
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Profanity"
+    ],
+    "source": "https://poe2db.tw/us/Pestilent_Volley",
+    "keywords": [
+      "attack",
+      "projectile",
+      "aoe",
+      "chaos",
+      "duration",
+      "payoff"
+    ],
+    "compare": "cobra-lash",
+    "related": [
+      "viper-strike",
+      "cobra-lash"
+    ],
+    "summary": "Jump backwards and leave delayed knives in enemies or terrain. A poisoned host can produce a gas cloud.",
+    "campaign": "Poison the front enemy and retreat along a clear lane as you throw.",
+    "boss": "Aim for a poisoned body when you want gas. Check where misses stick in the terrain.",
+    "test": "Count clouds produced by a single volley."
+  },
+  "poison-trap": {
+    "name": "Poison Trap",
+    "slug": "poison-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I"
+    ],
+    "source": "https://poe2db.tw/us/Poison_Trap",
+    "keywords": [
+      "attack",
+      "trigger",
+      "trap",
+      "aoe",
+      "fire",
+      "chaos",
+      "duration",
+      "hazard"
+    ],
+    "compare": "fire-trap",
+    "related": [
+      "null-trap",
+      "fire-trap"
+    ],
+    "summary": "A triggered trap releases poisonous gas. A hit from a Detonator skill can explode the cloud into fire.",
+    "campaign": "Place the gas in a choke point and check for the Detonator tag before planning an explosion.",
+    "boss": "Allow time for the cloud to form before trying to ignite the area with a compatible hit.",
+    "test": "Compare time in gas against immediate detonation."
+  },
+  "rain-of-steel": {
+    "name": "Rain of Steel",
+    "slug": "rain-of-steel",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Glorious Carnage",
+      "Quench"
+    ],
+    "source": "https://poe2db.tw/us/Rain_of_Steel",
+    "keywords": [
+      "attack",
+      "sword",
+      "trigger",
+      "melee",
+      "projectile",
+      "aoe",
+      "sustained",
+      "duration",
+      "conditional"
+    ],
+    "compare": "skewer",
+    "related": [
+      "sand-scour",
+      "engage"
+    ],
+    "summary": "Heavy Stuns build Glory for a targeted rain of swords.",
+    "campaign": "Finish primed enemies to charge the meter and save the shower for a packed doorway.",
+    "boss": "Cast at the end of a leap so the target stays under the falling swords.",
+    "test": "Count Heavy Stuns needed for one shower."
+  },
+  "rending-dash": {
+    "name": "Rending Dash",
+    "slug": "rending-dash",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Opening Move"
+    ],
+    "source": "https://poe2db.tw/us/Rending_Dash",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "aoe",
+      "physical",
+      "travel",
+      "payoff"
+    ],
+    "compare": "rending-dash",
+    "related": [
+      "slicing-winds",
+      "eviscerate"
+    ],
+    "summary": "Dash through targets to cull low-life enemies and immediately activate attached Wind Blades. Kills grant Frenzy Charges.",
+    "campaign": "Aim through highlighted enemies and finish on clear ground beyond them.",
+    "boss": "Use attached blades for damage when a boss is outside culling range.",
+    "test": "Compare charges before and after each finishing pass."
+  },
+  "sand-scour": {
+    "name": "Sand Scour",
+    "slug": "sand-scour",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Sand_Scour",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "sustained",
+      "duration",
+      "channelling"
+    ],
+    "compare": "skewer",
+    "related": [
+      "engage",
+      "skewer"
+    ],
+    "summary": "Step back behind a blinding slash that can Heavy Stun a primed enemy.",
+    "campaign": "Build stun first and keep the space behind you open for the retreat.",
+    "boss": "Wait for the primed indicator and follow the retreat with a gap closer.",
+    "test": "Count successful Heavy Stuns from ten primed targets."
+  },
+  "sandblast": {
+    "name": "Sandblast",
+    "slug": "sandblast",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Magnified Area I",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Sandblast",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "sustained",
+      "physical",
+      "duration",
+      "conditional"
+    ],
+    "compare": "rending-dash",
+    "related": [
+      "sand-scour",
+      "cyclone"
+    ],
+    "summary": "Attack hits build Glory for a sand disk that travels with you.",
+    "campaign": "Charge on a dense pack and move alongside the next group while the disk is active.",
+    "boss": "Match the movement of a circling boss without crossing its frontal attack.",
+    "test": "Measure seconds of disk contact during one activation."
+  },
+  "shadow-assault": {
+    "name": "Shadow Assault",
+    "slug": "shadow-assault",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "supports": [
+      "Brutality I",
+      "Find Weakness"
+    ],
+    "source": "https://poe2db.tw/us/Shadow_Assault",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe",
+      "duration"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "shroud",
+      "shadow-extraction"
+    ],
+    "summary": "A three-hit dagger sequence ends by creating a dashing Shade and recalling existing Shades to the target.",
+    "campaign": "Create a Shade at your old position and complete the combo on the pack leader.",
+    "boss": "Start only when the third strike can connect before the boss moves.",
+    "test": "Count completed recalls across five openings."
+  },
+  "shadow-extraction": {
+    "name": "Shadow Extraction",
+    "slug": "shadow-extraction",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Shadow_Extraction",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe",
+      "duration"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "blade-of-night",
+      "shadow-assault"
+    ],
+    "summary": "Two spinning hits can consume Engulfed in Darkness to create a backstabbing Shade.",
+    "campaign": "Look for the full debuff before spinning through the front line.",
+    "boss": "Aim across the flank so the second hit stays in reach and the exit is safe.",
+    "test": "Count successful Shade creations per pass."
+  },
+  "shock-and-awe": {
+    "name": "Shock and Awe",
+    "slug": "shock-and-awe",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Str, 51 Dex",
+    "supports": [
+      "Prolonged Duration I",
+      "Elemental Armament I"
+    ],
+    "source": "https://poe2db.tw/us/Shock_and_Awe",
+    "keywords": [
+      "spell",
+      "attack",
+      "buff",
+      "sword",
+      "projectile",
+      "lightning",
+      "duration",
+      "conditional"
+    ],
+    "compare": "charged-slash",
+    "related": [
+      "charged-slash",
+      "blade-conduit"
+    ],
+    "summary": "Applying Shock earns Glory for a lightning weapon buff that triggers bolts on melee hits.",
+    "campaign": "Build Glory on ordinary groups and activate before entering a dense melee.",
+    "boss": "Save the buff for repeated contact after a long enemy attack.",
+    "test": "Compare bolt triggers per buff with different melee rhythms."
+  },
+  "shroud": {
+    "name": "Shroud",
+    "slug": "shroud",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "supports": [
+      "Magnified Area I",
+      "Volatile Shades"
+    ],
+    "source": "https://poe2db.tw/us/Shroud",
+    "keywords": [
+      "attack",
+      "melee",
+      "aoe",
+      "duration",
+      "travel"
+    ],
+    "compare": "shadow-assault",
+    "related": [
+      "shadow-assault",
+      "blade-of-night"
+    ],
+    "summary": "Dash into Stealth and leave a Shade at the starting position.",
+    "campaign": "Move diagonally away from the first attacker to leave the Shade near followers.",
+    "boss": "Keep a clear landing area and choose your next Ambush before dashing.",
+    "test": "Check where the Shade appears relative to the nearest enemy."
+  },
+  "skewer": {
+    "name": "Skewer",
+    "slug": "skewer",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "supports": [
+      "Rapid Attacks I",
+      "Find Weakness"
+    ],
+    "source": "https://poe2db.tw/us/Skewer",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "physical",
+      "travel"
+    ],
+    "compare": "skewer",
+    "related": [
+      "engage",
+      "sand-scour"
+    ],
+    "summary": "A lunging strike inflicts a Weakness that covers more Life during Heavy Stun. Another application requires a fresh Heavy Stun.",
+    "campaign": "Prime a sturdy enemy and finish the stun before lunging back in.",
+    "boss": "Use the Weakness indicator to decide when to return to stun buildup.",
+    "test": "Compare the affected Life segment before and during Heavy Stun."
+  },
+  "slicing-winds": {
+    "name": "Slicing Winds",
+    "slug": "slicing-winds",
+    "group": "Sword",
+    "weapon": "One- or two-handed sword",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "supports": [
+      "Concentrated Area",
+      "Prolonged Duration I"
+    ],
+    "source": "https://poe2db.tw/us/Slicing_Winds",
+    "keywords": [
+      "spell",
+      "attack",
+      "buff",
+      "sword",
+      "aoe",
+      "physical",
+      "duration",
+      "conditional"
+    ],
+    "compare": "rending-dash",
+    "related": [
+      "rending-dash",
+      "engage"
+    ],
+    "summary": "Spend Frenzy Charges to empower sword attacks with wind waves and attach Wind Blades to enemies.",
+    "campaign": "Earn charges from finishing dashes and use the buff before your next sword sequence.",
+    "boss": "Attach blades while the boss is stationary and trigger them with a pass across its flank.",
+    "test": "Check buff uptime after one full pack."
+  },
+  "tame-beast": {
+    "name": "Tame Beast",
+    "slug": "tame-beast",
+    "group": "Spear",
+    "weapon": "No specific weapon",
+    "tier": 7,
+    "level": 22,
+    "attributes": "41 Dex",
+    "supports": [],
+    "source": "https://poe2db.tw/us/Tame_Beast",
+    "keywords": [
+      "minion",
+      "companion",
+      "persistent",
+      "duration"
+    ],
+    "compare": "tame-beast",
+    "related": [
+      "spear-throw",
+      "disengage"
+    ],
+    "summary": "Surround a living Rare Beast with wisps and defeat it during their duration to bind a reviving companion.",
+    "campaign": "Socket the gem to check monster categories. Lower the beast’s Life before applying the wisps.",
+    "boss": "Bring the captured companion into the fight and track how quickly it returns to melee after a dash.",
+    "test": "Verify both Rare status and Beast category before casting. Inspect the transformed gem after the kill."
+  },
+  "viper-s-bite": {
+    "name": "Viper's Bite",
+    "slug": "viper-s-bite",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 9,
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "supports": [
+      "Brutality I",
+      "Swift Affliction I"
+    ],
+    "source": "https://poe2db.tw/us/Vipers_Bite",
+    "keywords": [
+      "attack",
+      "melee",
+      "strike",
+      "aoe",
+      "chaos"
+    ],
+    "compare": "cobra-lash",
+    "related": [
+      "viper-strike",
+      "cobra-lash"
+    ],
+    "summary": "A lunging stab transforms regular Poison on its target into Necrotic Poison.",
+    "campaign": "Poison a durable enemy before closing the last step with the lunge.",
+    "boss": "Choose one conversion per fresh application so another attack does not spend the poison first.",
+    "test": "Check the ailment immediately before and after the stab."
+  },
+  "viper-strike": {
+    "name": "Viper Strike",
+    "slug": "viper-strike",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 1,
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "supports": [
+      "Brutality I",
+      "Find Weakness"
+    ],
+    "source": "https://poe2db.tw/us/Viper_Strike",
+    "keywords": [
+      "attack",
+      "trigger",
+      "melee",
+      "strike",
+      "aoe",
+      "chaos"
+    ],
+    "compare": "cobra-lash",
+    "related": [
+      "cobra-lash",
+      "pestilent-volley"
+    ],
+    "summary": "A poisoning stab adds a dash and Virulent Burst when used from farther away.",
+    "campaign": "Try a distant opener against a loose pack and a close stab against an isolated enemy.",
+    "boss": "Avoid launching the long approach through a lingering arena hazard.",
+    "test": "Compare burst frequency from different opening distances."
+  },
+  "weaver-s-trap": {
+    "name": "Weaver's Trap",
+    "slug": "weaver-s-trap",
+    "group": "Dagger & Trap",
+    "weapon": "Trap",
+    "tier": 13,
+    "level": 52,
+    "attributes": "51 Dex, 51 Int",
+    "supports": [
+      "Efficiency I",
+      "Cadence"
+    ],
+    "source": "https://poe2db.tw/us/Weavers_Trap",
+    "keywords": [
+      "attack",
+      "trap",
+      "hazard",
+      "meta"
+    ],
+    "compare": "cluster-trap",
+    "related": [
+      "cluster-trap",
+      "detonate"
+    ],
+    "summary": "Throw socketed traps together and spend their cooldowns. Traps that trigger on arming resolve from left to right.",
+    "campaign": "Start with two compatible traps and swap their socket order to see which effect appears first.",
+    "boss": "Check every cooldown before a damage window so the volley contains the intended traps.",
+    "test": "Record which effects fire on arming and which wait for an enemy."
+  },
+  "whirling-blades": {
+    "name": "Whirling Blades",
+    "slug": "whirling-blades",
+    "group": "Dagger & Trap",
+    "weapon": "Dagger",
+    "tier": 7,
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I"
+    ],
+    "source": "https://poe2db.tw/us/Whirling_Blades",
+    "keywords": [
+      "attack",
+      "projectile",
+      "physical"
+    ],
+    "compare": "blade-vortex",
+    "related": [
+      "blade-vortex",
+      "ethereal-knives"
+    ],
+    "summary": "A forward spin releases a spiral of impaling knives. Several can hit one target and an Ambush adds knives.",
+    "campaign": "Move past the edge of a group to scatter knives through several enemies.",
+    "boss": "Use a tangential pass to keep the target within the spiral for longer.",
+    "test": "Count Impales gained from a single pass."
+  },
+  "whispers-of-the-damned": {
+    "name": "Whispers of the Damned",
+    "slug": "whispers-of-the-damned",
+    "group": "Dagger & Trap",
+    "weapon": "No specific weapon",
+    "tier": 5,
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "supports": [
+      "Magnified Area I",
+      "Tireless"
+    ],
+    "source": "https://poe2db.tw/us/Whispers_of_the_Damned",
+    "keywords": [
+      "warcry",
+      "aoe",
+      "chaos",
+      "duration",
+      "nova"
+    ],
+    "compare": "fire-trap",
+    "related": [
+      "null-trap",
+      "poison-trap"
+    ],
+    "summary": "Link enemies so chaos damage to one costs the others a portion of their Life.",
+    "campaign": "Link a tough monster to nearby weaker ones before dealing chaos damage to the anchor.",
+    "boss": "Wait for adds to appear and check the links before spending a chaos burst.",
+    "test": "Watch the Life of a linked enemy outside the direct hit."
+  },
+  "worldcutter": {
+    "name": "Worldcutter",
+    "slug": "worldcutter",
+    "group": "Sword",
+    "weapon": "Two-handed sword",
+    "tier": 11,
+    "level": 41,
+    "attributes": "41 Str, 41 Dex",
+    "supports": [
+      "Brutality I",
+      "Combo Finisher I"
+    ],
+    "source": "https://poe2db.tw/us/Worldcutter",
+    "keywords": [
+      "attack",
+      "sword",
+      "melee",
+      "strike",
+      "aoe",
+      "duration",
+      "channelling",
+      "staged"
+    ],
+    "compare": "worldcutter",
+    "related": [
+      "blade-plunge",
+      "earthrend"
+    ],
+    "summary": "Channel a two-handed cleave. Blood and Sand Stances change the ground or wall left by the release.",
+    "campaign": "Line up a corridor and practise short releases before testing the two stance effects.",
+    "boss": "Start charging beside a committed swing and release before the next turn.",
+    "test": "Compare completed releases and the time enemies remain in the follow-up area."
+  }
+}

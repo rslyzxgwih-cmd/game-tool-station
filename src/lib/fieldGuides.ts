@@ -1,3 +1,4 @@
+import { thirdRoutes } from "./thirdRoutes";
 import { advancedRoutes } from "./advancedRoutes";
 import { combatRoutes } from "./combatRoutes";
 import type { Build } from "./content";
@@ -79,6 +80,7 @@ export const routes: Route[] = [
   },
   ...combatRoutes,
   ...advancedRoutes,
+  ...thirdRoutes,
 ];
 
 export function asBuild(route: Route, id: number): Build {

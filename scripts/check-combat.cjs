@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const first = require("../src/lib/gemIndex.json");
 const second = require("../src/lib/gemWaveTwo.json");
-const gems = {...first,...second};
+const third = require("../src/lib/gemWaveThree.json");
+assert.equal(Object.keys(third).length,49);
+const gems = {...first,...second,...third};
 assert.equal(Object.keys(first).length,40);
 assert.equal(Object.keys(second).length,43);
 const load = key => fs.readFileSync(".next/server/app/" + key, "utf8");
@@ -21,7 +23,12 @@ for (const [slug, gem] of Object.entries(gems)) {
   assert(directory.has(path), path);
   assert(skills.includes(path));
   assert.equal(slug,gem.slug);
-  assert.equal(gem.supports.length,2);
+  const capture = ["bind-spectre","tame-beast"].includes(slug);
+  const heading = capture ? "Capture checks" : slug === "detonate" ? "Trigger order" : "Support gems to compare";
+  assert.equal(gem.supports.length, capture || slug === "detonate" ? 0 : 2);
+  assert(page.includes(heading),slug);
+  assert.equal(new Set(gem.related).size,2,slug);
+  for (const ref of gem.related) assert(ref !== slug && skills.includes("skills/"+ref),ref);
   assert(gem.keywords.length > 0 && gem.keywords.every(x => x && x.length < 35), slug);
   for (const word of [...gem.supports,gem.source,gem.attributes,"Campaign setup","Boss timing"]) {
     assert(page.includes(word),slug+" "+word);
@@ -41,6 +48,6 @@ for (const [slug, gem] of Object.entries(gems)) {
   }
   report.push([gem.group,gem.name,path,guide,core.includes(path)?"直接使用":"玩法对照",gem.source]);
 }
-assert.equal(set.size,25);
-assert.equal(report.length,83);
+assert.equal(set.size,40);
+assert.equal(report.length,132);
 console.log({pages:paths.length,skills:skills.length,builds:builds.length,reviewed:report.length,guides:set.size});

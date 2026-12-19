@@ -23,9 +23,14 @@ export function GemGuide({ skill }: { skill: Skill }) {
           <section key={title}><h2 className="text-xl font-bold">{title}</h2><p className="mt-3 leading-7 text-zinc-300">{text}</p></section>)}
       </div>
       <section className="border border-cyan-300/20 bg-cyan-950/15 p-5">
-        <h2 className="text-xl font-bold">Support gems to compare</h2>
-        <ul className="mt-4 flex flex-wrap gap-3">{gem.supports.map(s=><li key={s} className="bg-cyan-200/10 px-3 py-2 font-bold text-cyan-100">{s}</li>)}</ul>
-        <p className="mt-3 text-sm leading-6 text-zinc-300">Test one option at a time. {gem.test} Check socket availability, costs and restrictions in the current game client.</p>
+        {gem.supports.length ? <>
+          <h2 className="text-xl font-bold">Support gems to compare</h2>
+          <ul className="mt-4 flex flex-wrap gap-3">{gem.supports.map(s=><li key={s} className="bg-cyan-200/10 px-3 py-2 font-bold text-cyan-100">{s}</li>)}</ul>
+          <p className="mt-3 text-sm leading-6 text-zinc-300">Test one option at a time. {gem.test} Check socket availability, costs and restrictions in the current game client.</p>
+        </> : <>
+          <h2 className="text-xl font-bold">{gem.slug === "detonate" ? "Trigger order" : "Capture checks"}</h2>
+          <p className="mt-3 leading-7 text-zinc-300">{gem.test}</p>
+        </>}
       </section>
       <section><h2 className="text-xl font-bold">Builds and alternatives</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">{links.map(b=><li key={b.slug}>

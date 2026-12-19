@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/skills/galvanic-shards",
+        destination: "/skills/galvanic-rounds",
+        permanent: true,
+      },
+      {
         source: "/builds/poe2-ranger-lightning-bow-build-3",
         destination: "/builds/poe2-ranger-lightning-arrow-starter-build",
         permanent: true,

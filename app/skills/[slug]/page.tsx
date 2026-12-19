@@ -1,3 +1,4 @@
+import { skillNotes } from "@/lib/skillNotes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -644,6 +645,10 @@ function fallbackBuildSlugsForSkill(skill: Skill) {
 
 function buildsForSkill(skill: Skill) {
   const direct = builds.filter((build) => build.coreSkills.some((name) => skillNameToSlug(name) === skill.slug));
+  if (skillNotes(skill)) {
+    return direct.sort((a,b) => Number(!!b.fieldGuide && b.coreSkills[0] === skill.name)
+      - Number(!!a.fieldGuide && a.coreSkills[0] === skill.name)).slice(0,3);
+  }
   const tagMatches = builds.filter((build) => {
     const terms = `${build.class} ${build.playstyle}`.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
@@ -851,7 +856,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const skillDetailV2Content = skillDetailV2ContentBySlug[skill.slug] ?? makeGenericSkillV2Content(skill);
+  const skillDetailV2Content = skillNotes(skill) ?? skillDetailV2ContentBySlug[skill.slug] ?? makeGenericSkillV2Content(skill);
   const relatedBuilds = buildsForSkill(skill);
   const relatedSkills = skillDetailV2Content.relatedSkillSlugs
     .map((relatedSlug) => getSkillBySlug(relatedSlug))

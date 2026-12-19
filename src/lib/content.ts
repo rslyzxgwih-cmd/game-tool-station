@@ -1,3 +1,5 @@
+import { routes, asBuild, type Route } from "./fieldGuides";
+
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type PlayerStyle = "Melee" | "Ranged" | "Summoner" | "Spell";
 
@@ -24,6 +26,7 @@ export type Skill = {
 };
 
 export type Build = {
+  fieldGuide?: Route;
   id: number;
   title: string;
   slug: string;
@@ -202,7 +205,7 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Lightning Spear", tags: ["ranged", "spear", "lightning"], role: "adding ranged lightning damage to spear builds" },
   { name: "Rake", tags: ["melee", "spear", "bleed"], role: "using spear melee to apply bleed pressure" },
   { name: "Snipe", tags: ["ranged", "bow", "single-target"], role: "trading speed for aimed single-target damage" },
-  { name: "Stormcaller Arrow", tags: ["ranged", "bow", "lightning"], role: "building a bow setup around delayed lightning hits" },
+  { name: "Stormcaller Arrow", levelRequirement: 6, tags: ["ranged", "bow", "lightning"], role: "building a bow setup around delayed lightning hits" },
   { name: "Vine Arrow", tags: ["ranged", "bow", "chaos"], role: "controlling space with bow-based plant pressure" },
   { name: "Bone Cage", tags: ["spell", "physical", "control"], role: "protecting a caster by controlling nearby enemies" },
   { name: "Enfeeble", tags: ["spell", "curse", "defense"], role: "reducing enemy threat in dangerous fights" },
@@ -222,20 +225,20 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Rapid Assault", tags: ["melee", "spear", "fast"], role: "raising spear tempo for aggressive players" },
   { name: "Spearfield", tags: ["ranged", "spear", "area"], role: "controlling an area with spear pressure" },
   { name: "Storm Lance", tags: ["ranged", "spear", "lightning"], role: "using spear skills for lightning-focused damage" },
-  { name: "Toxic Growth", tags: ["ranged", "chaos", "plant"], role: "building poison or chaos pressure over an area" },
+  { name: "Toxic Growth", levelRequirement: 14, tags: ["ranged", "chaos", "plant"], role: "building poison or chaos pressure over an area" },
   { name: "Arc", tags: ["spell", "lightning", "clear"], role: "clearing chained enemies with simple lightning casting" },
-  { name: "Bonestorm", tags: ["spell", "physical", "projectile"], role: "adding physical spell projectiles to Witch routes" },
+  { name: "Bonestorm", levelRequirement: 14, tags: ["spell", "physical", "projectile"], role: "adding physical spell projectiles to Witch routes" },
   { name: "Ember Fusillade", tags: ["spell", "fire", "projectile"], role: "building burst fire projectile pressure" },
   { name: "Raise Zombie", tags: ["summoner", "witch", "minion"], role: "adding expendable minions to a corpse-based setup" },
   { name: "Devour", tags: ["spell", "corpse", "sustain"], role: "turning corpses into recovery or fight stability" },
   { name: "Fury of the Mountain", tags: ["melee", "bear", "slam"], role: "supporting bear shapeshift slam gameplay" },
-  { name: "Galvanic Shards", tags: ["ranged", "crossbow", "lightning"], role: "giving Mercenary lightning-based pack coverage" },
+  { name: "Galvanic Rounds", aliases: ["Galvanic Shards"], levelRequirement: 14, tags: ["ranged", "crossbow", "lightning"], role: "giving Mercenary lightning-based pack coverage" },
   { name: "Ice Shards", tags: ["ranged", "crossbow", "cold"], role: "using crossbow cold damage for control and clear" },
   { name: "Tempest Flurry", tags: ["melee", "monk", "lightning"], role: "scaling fast lightning melee hits" },
   { name: "Thunderstorm", tags: ["spell", "lightning", "area"], role: "adding persistent lightning pressure to fights" },
   { name: "Vaulting Impact", tags: ["melee", "spear", "mobility"], role: "entering or escaping fights with spear impact" },
   { name: "Molten Blast", tags: ["melee", "warrior", "fire"], role: "adding fire projectiles to heavy melee gameplay" },
-  { name: "Perfect Strike", tags: ["melee", "fire", "single-target"], role: "rewarding timing with stronger single-target melee hits" },
+  { name: "Perfect Strike", levelRequirement: 14, tags: ["melee", "fire", "single-target"], role: "rewarding timing with stronger single-target melee hits" },
   { name: "Resonating Shield", tags: ["melee", "shield", "physical"], role: "turning shield commitment into sustained damage" },
   { name: "Blood Hunt", tags: ["melee", "spear", "bleed"], role: "leaning into bleed payoff on spear builds" },
   { name: "Gas Arrow", tags: ["ranged", "bow", "chaos"], role: "creating chaos zones for bow-based damage over time" },
@@ -386,7 +389,7 @@ const expandedBuildSeeds: BuildSeed[] = [
     class: "mercenary",
     playstyle: "Lightning crossbow",
     difficulty: "Medium",
-    mainSkill: "Galvanic Shards",
+    mainSkill: "Galvanic Rounds",
     supportSkills: ["Voltaic Grenade", "Rapid Shot"],
     searchIntent: "poe2 mercenary lightning build",
     goal: "ranged lightning coverage on crossbow",
@@ -1047,6 +1050,24 @@ export const skills: Skill[] = [
     decisionRule: "Choose it when your melee build handles bosses but clears packs slowly.",
   },
   ...expandedSkillSeeds.map((seed, index) => createExpandedSkill(seed, index + 31)),
+  {
+    id: 102, name: "Ice Shot", slug: "ice-shot", tags: ["bow", "cold", "projectile"], level_requirement: 14,
+    description: "Ice Shot turns the first enemy you hit into the starting point for a cone of ice shards.",
+    bestFor: "Bow players who can line up a front target with enemies behind it.",
+    decisionRule: "Aim at the nearest enemy in a column. Shooting the back row wastes the cone.",
+  },
+  {
+    id: 103, name: "Voltaic Grenade", slug: "voltaic-grenade", tags: ["crossbow", "lightning", "grenade"], level_requirement: 22,
+    description: "This crossbow grenade bounces before its fuse ends. Its blast lets subsequent lightning hits build Electrocution for a short window.",
+    bestFor: "Crossbow players who can follow the blast with repeated lightning hits.",
+    decisionRule: "Aim for the spot where enemies will stop. Save a grenade charge for the next engagement.",
+  },
+  {
+    id: 104, name: "Spear Throw", slug: "spear-throw", tags: ["spear", "projectile", "attack"], level_requirement: 1,
+    description: "A ranged spear attack that can spend a Frenzy Charge for an explosion at the end of its flight.",
+    bestFor: "Spear users who want a ranged option while moving between melee openings.",
+    decisionRule: "Check your Frenzy Charges before throwing if another skill needs them.",
+  },
 ];
 
 export const builds: Build[] = [
@@ -1183,7 +1204,7 @@ export const builds: Build[] = [
     promise: "A mobile hybrid route for players who want melee and ranged spear decisions.",
     content:
       "Huntress should be treated as a spacing class in the first week. The goal is not max DPS; it is deciding whether hit-and-run spear gameplay fits the player.",
-    coreSkills: ["Spear Throw", "Spearfield", "Escape Shot"],
+    coreSkills: ["Spear Throw", "Spearfield", "Disengage"],
     goodFor: ["Players who like movement", "Hybrid melee/ranged combat", "Spear fantasy"],
     notFor: ["Safest beginner route", "Low-input play"],
     levelingPlan: [
@@ -1213,6 +1234,7 @@ export const builds: Build[] = [
     ],
   },
   ...expandedBuildSeeds.map((seed, index) => createExpandedBuild(seed, index + 9)),
+  ...routes.map((route, index) => asBuild(route, 51 + index)),
 ];
 
 export function getClassBySlug(slug: string) {

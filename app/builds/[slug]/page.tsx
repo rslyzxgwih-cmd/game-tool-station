@@ -1,3 +1,4 @@
+import { FieldGuide } from "@/components/FieldGuide";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuildDetailV2, type BuildDetailV2Content } from "@/components/BuildDetailV2";
@@ -977,6 +978,9 @@ export default async function BuildDetailPage({ params }: PageProps) {
   if (!build) {
     notFound();
   }
+
+  const route = build.fieldGuide;
+  if (route) return <FieldGuide route={route} build={build} />;
 
   const relatedBuilds = relatedBuildsFor(build);
   const isMercenaryCrossbowWinner = build.slug === MERCENARY_CROSSBOW_SLUG;

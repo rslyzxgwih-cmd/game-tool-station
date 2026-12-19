@@ -669,7 +669,7 @@ export const topicClusterPages = {
       { href: "/skills/high-velocity-rounds", label: "High Velocity Rounds", note: "Crossbow single-target reference skill." },
       { href: "/skills/escape-shot", label: "Escape Shot", note: "Spacing reference if the hybrid needs a safer ranged reset." },
       { href: "/skills/rapid-shot", label: "Rapid Shot", note: "Faster crossbow pacing comparison." },
-      { href: "/skills/galvanic-shards", label: "Galvanic Shards", note: "Lightning crossbow comparison if the player wants ranged lightning instead of Monk lightning." },
+      { href: "/skills/galvanic-rounds", label: "Galvanic Rounds", note: "Lightning crossbow comparison if the player wants ranged lightning instead of Monk lightning." },
       { href: "/skills/tempest-bell", label: "Tempest Bell", note: "Monk boss payoff skill." },
       { href: "/skills/wind-blast", label: "Wind Blast", note: "Monk spacing and breathing-room comparison." },
       { href: "/skills/staggering-palm", label: "Staggering Palm", note: "Monk control comparison for palm routes." },

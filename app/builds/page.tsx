@@ -666,6 +666,8 @@ export default function BuildsPage() {
       <nav aria-label="More build guides" className="mx-auto max-w-6xl px-5 py-8">
         <h2 className="text-xl font-bold">More build guides</h2>
         <div className="mt-4 flex flex-wrap gap-5 text-cyan-200">
+          {builds.filter(b => b.fieldGuide).map(b =>
+            <Link key={b.slug} href={`/builds/${b.slug}`}>{b.title}</Link>)}
           <Link href="/builds/falling-thunder">Falling Thunder</Link>
           <Link href="/builds/warrior/leveling">Warrior leveling</Link>
           <Link href="/builds/witch/minion">Witch minions</Link>

@@ -1,0 +1,53 @@
+// 先构建，再检查专题链接和统计选择。测试不加载谷歌脚本。
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+const vm = require("node:vm");
+const read = name => fs.readFileSync(name, "utf8");
+const root = ".next/server/app/";
+const sitemap = read(root + "sitemap.xml.body");
+const paths = [...sitemap.matchAll(/<loc>https:\/\/poe2startertools\.com([^<]+)<\/loc>/g)].map(x=>x[1]);
+assert.equal(new Set(paths).size,paths.length);
+const pages = new Set(paths);
+for (const path of paths) {
+  const html = read(root + (path.slice(1) || "index") + ".html");
+  for (const [, target] of html.matchAll(/<a [^>]*?href="(\/[^"?#]*)/g)) {
+    assert(pages.has(target), path + " -> " + target);
+  }
+  for (const link of ["/privacy","/about","/contact"]) assert(html.includes('href="' + link + '"'));
+  assert(!html.includes("www.googletagmanager.com/gtag/js"), path);
+}
+for (const [hero,skill] of [["witch","bonestorm"],["warrior","perfect-strike"],["ranger","toxic-growth"],["ranger","stormcaller-arrow"],["sorceress","ice-nova"]]) {
+  const a = "skills/" + skill, b = "builds/poe2-" + hero + "-" + skill + "-build";
+  assert(read(root + a + ".html").includes('href="/' + b + '"'), a);
+  assert(read(root + b + ".html").includes('href="/' + a + '"'), b);
+}
+const compiled = ts.transpileModule(read("src/components/StatisticsChoice.tsx"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 }
+});
+const state = [], nodes = [];
+let cursor = 0, saved = null, reloads = 0;
+const element = (type, props) => nodes.push({type, props});
+const ctx = {
+  exports: {}, document: {cookie: "_ga=example; _ga_TEST=example"},
+  window: {addEventListener(){}, removeEventListener(){}},
+  location: {hostname:"example.org", reload(){reloads++}},
+  localStorage: { getItem(){return saved}, setItem(k,v){saved=v} },
+  require: id => id === "react" ? {
+    useState(initial) { const n = cursor++; if (!(n in state)) state[n]=initial;
+      return [state[n],value=>{state[n]=value}]; },
+    useEffect(fn) { if (saved === null) fn(); }
+  } : id==="react/jsx-runtime" ? {jsx:element,jsxs:element} : {GoogleAnalytics:"GA"}
+};
+vm.runInNewContext(compiled.outputText,ctx);
+function render(){
+  nodes.length=cursor=0;
+  ctx.exports.StatisticsChoice({measurementId:"G-TEST"});
+  return nodes.some(n=>n.type==="GA");
+}
+function click(text){nodes.find(n=>n.props.children===text).props.onClick()}
+assert(!render());assert(!render());
+click("No analytics");assert(!render());assert.equal(saved,"deny");
+click("Cookie settings");render();click("Allow analytics");assert(render());
+click("Cookie settings");render();click("No analytics");assert.equal(saved,"deny");assert.equal(reloads,1);
+console.log("站内链接、专题双向链接、统计默认关闭、拒绝、同意和撤回模拟通过");

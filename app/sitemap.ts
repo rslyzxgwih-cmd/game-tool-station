@@ -4,6 +4,18 @@ import { absoluteUrl } from "@/lib/seo";
 
 // 只记录可确认的内容修改日期，缺少记录时省略，避免每次构建刷新全站日期。
 const updated: Record<string, string> = {
+  "/skills/galvanic-rounds": "2026-12-19",
+  "/skills/ice-shot": "2026-12-19",
+  "/skills/voltaic-grenade": "2026-12-19",
+  "/skills/spear-throw": "2026-12-19",
+  "/skills/bonestorm": "2026-12-19",
+  "/skills/perfect-strike": "2026-12-19",
+  "/skills/toxic-growth": "2026-12-19",
+  "/skills/stormcaller-arrow": "2026-12-19",
+  "/skills/ice-nova": "2026-12-19",
+  "/about": "2026-12-19",
+  "/privacy": "2026-12-19",
+  "/contact": "2026-12-19",
   "/builds": "2026-12-19",
   "/skills": "2026-12-19",
   "/skills/rapid-shot": "2026-12-19",
@@ -15,6 +27,9 @@ const updated: Record<string, string> = {
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
+    "/about",
+    "/privacy",
+    "/contact",
     "/builds",
     "/builds/beginner",
     "/builds/easy",
@@ -44,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const buildRoutes = builds.map((build) => ({
     url: absoluteUrl(`/builds/${build.slug}`),
-    lastModified: updated[`/builds/${build.slug}`],
+    lastModified: build.fieldGuide ? "2026-12-19" : updated[`/builds/${build.slug}`],
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));

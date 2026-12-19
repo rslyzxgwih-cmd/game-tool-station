@@ -1,0 +1,24 @@
+import Link from "next/link";
+import { InfoPage } from "@/components/InfoPage";
+
+export const metadata = {
+  title: "Privacy and cookies",
+  description: "Learn how optional Google Analytics, referral links and site preferences work on POE2 Starter Tools.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default function Page() {
+  return <InfoPage title="Privacy and cookies">
+    <p>Updated 19 December 2026 · Applies to poe2startertools.com.</p>
+    <h2>Site delivery</h2>
+    <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
+    <h2>Optional measurement</h2>
+    <p>If you choose Allow analytics, Google Analytics 4 may use cookies such as _ga to distinguish visits. We use page URLs, referring sources, device information, approximate location and events such as guide opens and referral clicks to understand which pages help players.</p>
+    <p>Referral events can include the partner name, the source page path and link placement. A click does not tell us whether you paid for anything. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a>.</p>
+    <h2>Change your mind</h2>
+    <p>Choose No analytics to browse without loading our analytics tag. Your browser stores your preference locally under poe2-analytics-v1 until you change it or clear site data. If storage is blocked, the choice may only last until the page reloads.</p>
+    <p>Reopen Cookie settings below to withdraw permission. This stops future measurement on this site after reloading. It does not erase past events. You can also clear cookies and site data in your browser.</p>
+    <h2>External sites</h2>
+    <p>ExitLag may associate a visit with our referral code and reward us for eligible signups. Third-party sites apply their own privacy policies when you follow a link. For general questions, <Link href="/contact">contact the project</Link>.</p>
+  </InfoPage>;
+}

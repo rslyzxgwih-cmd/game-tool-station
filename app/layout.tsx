@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import Link from "next/link";
+import { StatisticsChoice } from "@/components/StatisticsChoice";
 import { SiteHeader } from "@/components/SiteHeader";
 import { siteConfig } from "@/lib/seo";
 import "./globals.css";
@@ -34,7 +35,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <SiteHeader />
         {children}
-        <GoogleAnalytics measurementId={siteConfig.googleAnalyticsId} />
+        <footer className="border-t border-white/10 bg-zinc-950 text-sm text-zinc-300">
+          <nav aria-label="Site information" className="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-5 py-8">
+            <span className="mr-auto">POE2 Starter Tools · Independent fan guides</span>
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/privacy">Privacy</Link>
+            <StatisticsChoice measurementId={siteConfig.googleAnalyticsId} />
+          </nav>
+        </footer>
       </body>
     </html>
   );

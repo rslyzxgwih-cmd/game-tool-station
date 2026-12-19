@@ -7,6 +7,15 @@ export function WebsiteData() {
   return <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: siteConfig.name, url: absoluteUrl("/") }} />;
 }
 
+const latencyChecks: Record<string, string> = {
+  "rapid-shot": "Shots firing late? Compare latency and frame time before changing your gear.",
+  "poe2-mercenary-rapid-shot-build": "Shots firing late? Compare latency and frame time before changing your gear.",
+  bonestorm: "A longer channel takes time. If movement also feels delayed after release, compare ping and frame time.",
+  "poe2-witch-bonestorm-build": "If dodges feel late even between volleys, check ping and frame time during the fight.",
+  "rain-of-arrows": "Arrows take time to land. If movement also feels delayed, check ping and frame time before changing your aim.",
+  "poe2-ranger-rain-of-arrows-build": "If movement stutters in dense packs, compare frame time and latency before changing your bow setup.",
+};
+
 export function GuideData({ group, slug, title, children }: {
   group: "skills" | "builds"; slug: string; title: string; children: React.ReactNode;
 }) {
@@ -21,9 +30,9 @@ export function GuideData({ group, slug, title, children }: {
       { "@type": "Article", headline: title, mainEntityOfPage: url, inLanguage: "en" },
     ] }} />
     {children}
-    {["rapid-shot", "poe2-mercenary-rapid-shot-build"].includes(slug) && (
+    {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-6 text-sm text-zinc-300">
-        Shots firing late? Compare latency and frame time before changing your gear.{" "}
+        {latencyChecks[slug]}{" "}
         <Link className="text-cyan-200 underline" href="/tools/exitlag" data-placement={group}>
           Check for network lag
         </Link>

@@ -61,7 +61,7 @@ export default function ClassPickerPage() {
             If every class feels delayed, fix routing before changing your starter choice. ExitLag is the first check for unstable POE2 latency.
           </p>
           <Link
-            href="/tools/exitlag"
+            href="/tools/exitlag" data-placement="class_picker"
             className="mt-3 inline-flex border border-amber-300/50 bg-amber-300 px-3 py-2 text-xs font-black uppercase text-zinc-950 hover:bg-amber-200"
           >
             Reduce combat delay

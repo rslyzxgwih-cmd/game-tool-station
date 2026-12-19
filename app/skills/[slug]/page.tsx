@@ -832,6 +832,21 @@ function faqForSkill(skill: Skill, enhancement?: SkillEnhancement) {
   );
 }
 
+const searchCopy: Record<string, { title: string; description: string }> = {
+  bonestorm: {
+    title: "POE2 Bonestorm: Charges and Impale",
+    description: "Learn when to release Bonestorm, how Profane Ritual supplies Power Charges and which hits benefit from Impale. Includes a Witch build for bosses without corpses.",
+  },
+  "rapid-shot": {
+    title: "POE2 Rapid Shot Guide for Mercenary",
+    description: "Compare Rapid Shot with other crossbow skills, check when sustained fire fits your playstyle and follow the Mercenary build for leveling.",
+  },
+  "rain-of-arrows": {
+    title: "POE2 Rain of Arrows Guide for Ranger",
+    description: "Learn where to aim Rain of Arrows against dense packs, when to switch to single-target shots and how to start a Ranger bow build.",
+  },
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const skill = getSkillBySlug(slug);
@@ -841,10 +856,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: skill.name.length >= 19
+    title: searchCopy[slug]?.title ?? (skill.name.length >= 19
       ? `POE2 ${skill.name} Guide`
-      : `POE2 ${skill.name} Skill Guide`,
-    description: skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`,
+      : `POE2 ${skill.name} Skill Guide`),
+    description: searchCopy[slug]?.description ?? (skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`),
     alternates: {
       canonical: `/skills/${skill.slug}`,
     },

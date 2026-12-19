@@ -18,6 +18,8 @@ const updated: Record<string, string> = {
   "/contact": "2026-12-19",
   "/builds": "2026-12-19",
   "/skills": "2026-12-19",
+  "/skills/rain-of-arrows": "2026-12-19",
+  "/builds/poe2-ranger-rain-of-arrows-build": "2026-12-19",
   "/skills/rapid-shot": "2026-12-19",
   "/builds/poe2-mercenary-rapid-shot-build": "2026-12-19",
   "/tools/exitlag": "2026-12-19",

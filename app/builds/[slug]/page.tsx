@@ -954,6 +954,11 @@ function makeGenericBuildV2Content(build: Build): BuildDetailV2Content {
   };
 }
 
+const searchDescriptions: Record<string, string> = {
+  "poe2-mercenary-rapid-shot-build": "Start a Rapid Shot Mercenary in POE2. See which crossbow skills to pair with sustained fire, how to level and when to change your setup for bosses.",
+  "poe2-ranger-rain-of-arrows-build": "Build a Ranger around Rain of Arrows for dense packs. Compare core bow skills, leveling priorities and options for fights with a single target.",
+};
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const build = getBuildBySlug(slug);
@@ -964,7 +969,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: build.slug === "poe2-ranger-lightning-arrow-starter-build" ? "POE2 Ranger Lightning Arrow Build" : build.title,
-    description: `${build.title}: ${build.promise}`,
+    description: searchDescriptions[slug] ?? `${build.title}: ${build.promise}`,
     alternates: {
       canonical: `/builds/${build.slug}`,
     },

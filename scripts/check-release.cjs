@@ -67,4 +67,69 @@ assert.deepEqual(queue.map(args => args[0] === "event" ? args[1] : args[0]),
 assert.notEqual(queue[1][2]?.send_page_view, false);
 ctx.cleanup();
 assert.equal(listeners.size, 0);
-console.log("GA4 初始化和两类点击模拟通过");
+// 模拟后台标签页、滚动、动态插入、导航及卸载。
+const observed = new Set();
+let notify, changed, visibility;
+let links = [];
+ctx.document.hidden = true;
+ctx.document.querySelectorAll = () => links;
+ctx.document.addEventListener = (type, cb) => {
+  if (type === "visibilitychange") visibility = cb;
+  else listeners.add(cb);
+};
+ctx.document.removeEventListener = (type, cb) => {
+  if (type === "visibilitychange") visibility = null;
+  else listeners.delete(cb);
+};
+ctx.IntersectionObserver = class {
+  constructor(fn, options) { notify = fn; assert.equal(options.threshold, 0.5); }
+  observe(x) { observed.add(x); }
+  unobserve(x) { observed.delete(x); }
+  disconnect() { observed.clear(); }
+};
+ctx.MutationObserver = class {
+  constructor(fn) { changed = fn; }
+  observe() {}
+  disconnect() { changed = null; }
+};
+const makeLink = (href, placement) => Object.assign(new URL(href, ctx.location),
+  {dataset:{placement}, isConnected:true});
+const show = (target, ratio) => notify([{target, intersectionRatio:ratio,
+  isIntersecting:true, boundingClientRect:{width:100,height:30}}]);
+const internal = makeLink("/tools/exitlag", "skills");
+links = [internal];
+mount();
+assert.equal(observed.size,0);
+show(internal,1);
+ctx.document.hidden = false;
+visibility();
+assert(observed.has(internal));
+show(internal,0.49);
+assert.equal(ctx.window.dataLayer.length,4);
+show(internal,0.5);
+changed();
+assert(!observed.has(internal));
+show(internal,1);
+ctx.location = new URL("https://example.org/tools/exitlag");
+const external = makeLink("https://www.exitlag.com/refer/test","guide");
+links = [external];
+changed();
+assert(observed.has(external));
+show(external,1);
+const events = Array.from(ctx.window.dataLayer).slice(4);
+assert.deepEqual(events.map(e=>[e[1],e[2].source_path,e[2].placement]),[
+  ["lag_cta_view","/skills/rapid-shot","skills"],
+  ["affiliate_cta_view","/tools/exitlag","guide"]
+]);
+ctx.cleanup();
+assert(!changed && !visibility && !listeners.size && !observed.size);
+const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
+  "builds/poe2-witch-bonestorm-build","builds/poe2-mercenary-rapid-shot-build",
+  "builds/poe2-ranger-rain-of-arrows-build"];
+for (const entry of entries) {
+  const page = read(root + entry + ".html");
+  assert.equal(page.split('href="/tools/exitlag"').length,2,entry);
+  assert(!page.includes("www.exitlag.com/refer/"),entry);
+  assert(!page.includes("Best POE2 skill guide for"),entry);
+}
+console.log("GA4 初始化、点击、两类可见事件和六个入口检查通过");

@@ -2,6 +2,16 @@ import type { MetadataRoute } from "next";
 import { builds, skills } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
 
+// 只记录可确认的内容修改日期，缺少记录时省略，避免每次构建刷新全站日期。
+const updated: Record<string, string> = {
+  "/builds": "2026-12-19",
+  "/skills": "2026-12-19",
+  "/skills/rapid-shot": "2026-12-19",
+  "/builds/poe2-mercenary-rapid-shot-build": "2026-12-19",
+  "/tools/exitlag": "2026-12-19",
+  "/class-picker": "2026-08-11",
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
@@ -27,21 +37,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/exitlag",
   ].map((route) => ({
     url: absoluteUrl(route || "/"),
-    lastModified: new Date(),
+    lastModified: updated[route],
     changeFrequency: "weekly" as const,
     priority: route === "" ? 1 : 0.8,
   }));
 
   const buildRoutes = builds.map((build) => ({
     url: absoluteUrl(`/builds/${build.slug}`),
-    lastModified: new Date(),
+    lastModified: updated[`/builds/${build.slug}`],
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
 
   const skillRoutes = skills.map((skill) => ({
     url: absoluteUrl(`/skills/${skill.slug}`),
-    lastModified: new Date(),
+    lastModified: updated[`/skills/${skill.slug}`],
     changeFrequency: "weekly" as const,
     priority: 0.65,
   }));

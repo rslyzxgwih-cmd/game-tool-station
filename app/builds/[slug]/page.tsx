@@ -962,10 +962,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${build.title} – Best POE2 Build Guide (Leveling + Endgame)`,
-    description: `Best POE2 build guide for ${build.class} leveling and endgame using ${build.coreSkills
-      .slice(0, 2)
-      .join(" and ")}.`,
+    title: build.slug === "poe2-ranger-lightning-arrow-starter-build" ? "POE2 Ranger Lightning Arrow Build" : build.title,
+    description: `${build.title}: ${build.promise}`,
     alternates: {
       canonical: `/builds/${build.slug}`,
     },

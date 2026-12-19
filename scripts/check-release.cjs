@@ -1,0 +1,70 @@
+// 生产构建后运行。仅检查本地 HTML 和模拟事件，不联系统计或推广平台。
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+const read = file => fs.readFileSync(file, "utf8");
+const root = ".next/server/app/";
+const sitemap = read(root + "sitemap.xml.body");
+const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]));
+const inbound = new Set(), titles = new Set();
+let articles = 0, websites = 0;
+assert(urls.length > 0);
+for (const url of urls) {
+  const path = url.pathname;
+  const html = read(root + (path.slice(1) || "index") + ".html");
+  const title = html.match(/<title>(.*?)<\/title>/)[1].replaceAll("&amp;", "&");
+  assert(!/鈥|�/.test(title) && title.length <= 60 && !titles.has(title), title);
+  titles.add(title);
+  assert.equal([...html.matchAll(/<h1\b/g)].length, 1, path);
+  assert.equal(new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).href, url.href);
+  for (const [,href] of html.matchAll(/<a [^>]*?href="(\/[^"]*)"/g)) {
+    if (href !== path) inbound.add(href);
+  }
+  for (const [,raw] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) {
+    const data = JSON.parse(raw);
+    if (data["@type"] === "WebSite") websites++;
+    if (data["@graph"]?.some(item => item["@type"] === "Article")) {
+      articles++;
+      assert(data["@graph"].some(item => item["@type"] === "BreadcrumbList"));
+    }
+  }
+}
+assert.equal(websites, 1);
+assert(articles > 0);
+for (const u of urls) assert(inbound.has(u.pathname), u.pathname);
+console.log({ pages: urls.length, articles, websites, maxTitle: Math.max(...Array.from(titles, t => t.length)) });
+
+// 模拟慢加载和 React 严格模式下 effect 重入。
+const vm = require("node:vm");
+const { outputText } = ts.transpileModule(read("src/components/GoogleAnalytics.tsx"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 }
+});
+const listeners = new Set();
+const ctx = {
+  exports: {}, window: {}, location: new URL("https://example.org/skills/rapid-shot"),
+  Element: class { closest() { return this.link; } },
+  document: {
+    addEventListener: (_, fn) => listeners.add(fn),
+    removeEventListener: (_, fn) => listeners.delete(fn)
+  },
+  require: id => id === "react" ? { useEffect: fn => { ctx.cleanup = fn(); } } :
+    id === "react/jsx-runtime" ? { jsx: () => null } : {}
+};
+vm.runInNewContext(outputText, ctx);
+const mount = () => ctx.exports.GoogleAnalytics({ measurementId: "G-TEST" });
+mount();
+ctx.cleanup();
+mount();
+assert.equal(listeners.size, 1);
+for (const href of ["/skills", "/tools/exitlag", "https://www.exitlag.com/refer/test"]) {
+  const target = new ctx.Element();
+  target.link = Object.assign(new URL(href, ctx.location), { dataset: {} });
+  for (const fn of listeners) fn({ target });
+}
+const queue = Array.from(ctx.window.dataLayer);
+assert.deepEqual(queue.map(args => args[0] === "event" ? args[1] : args[0]),
+  ["js", "config", "lag_guide_open", "affiliate_click"]);
+assert.notEqual(queue[1][2]?.send_page_view, false);
+ctx.cleanup();
+assert.equal(listeners.size, 0);
+console.log("GA4 初始化和两类点击模拟通过");

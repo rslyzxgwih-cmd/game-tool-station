@@ -10,7 +10,7 @@ const buildSlugs = [
 const skillSlugs = ["raise-spectre", "skeletal-warrior", "detonate-dead", "flame-wall"];
 
 export const metadata: Metadata = {
-  title: "POE2 Witch Builds – Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Witch Builds",
   description: "Best POE2 Witch build guide for beginner minions, corpse skills, and leveling routes.",
   alternates: {
     canonical: "/builds/witch",

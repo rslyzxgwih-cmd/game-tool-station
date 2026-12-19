@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import Script from "next/script";
-import { usePathname, useSearchParams } from "next/navigation";
+
 
 type GoogleAnalyticsProps = {
   measurementId?: string;
@@ -15,48 +15,44 @@ declare global {
   }
 }
 
-function PageViewTracker({ measurementId }: { measurementId: string }) {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const queryString = searchParams.toString();
-    const pagePath = queryString ? `${pathname}?${queryString}` : pathname;
-
-    window.gtag?.("config", measurementId, {
-      page_path: pagePath,
-      page_title: document.title,
-    });
-  }, [measurementId, pathname, searchParams]);
-
-  return null;
-}
+let configured: string | undefined;
 
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
-  if (!measurementId) {
-    return null;
-  }
+  useEffect(() => {
+    if (!measurementId) return;
 
-  const analyticsSnippet = `
-window.dataLayer = window.dataLayer || [];
-function gtag(){window.dataLayer.push(arguments);}
-window.gtag = gtag;
-window.gtag('js', new Date());
-window.gtag('config', ${JSON.stringify(measurementId)}, { send_page_view: false });
-`;
+    // 先建立队列，首屏由 config 统计，后续导航使用 GA4 的历史记录增强型衡量。
+    window.dataLayer ??= [];
+    window.gtag ??= function () { window.dataLayer!.push(arguments); };
+    if (configured !== measurementId) {
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      configured = measurementId;
+    }
 
+    function track(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      const internal = link.origin === location.origin && link.pathname === "/tools/exitlag";
+      const external = link.origin === "https://www.exitlag.com" && link.pathname.startsWith("/refer/");
+      if (!internal && !external) return;
+      window.gtag?.("event", internal ? "lag_guide_open" : "affiliate_click", {
+        send_to: measurementId,
+        partner: "exitlag",
+        source_path: location.pathname,
+        placement: link.dataset.placement ?? (internal ? "recommendation" : "guide"),
+      });
+    }
+    document.addEventListener("click", track, true);
+    return () => document.removeEventListener("click", track, true);
+  }, [measurementId]);
+
+  if (!measurementId) return null;
   return (
-    <>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
-        strategy="afterInteractive"
-      />
-      <Script id="google-analytics" strategy="afterInteractive">
-        {analyticsSnippet}
-      </Script>
-      <Suspense fallback={null}>
-        <PageViewTracker measurementId={measurementId} />
-      </Suspense>
-    </>
+    <Script
+      src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}
+      strategy="afterInteractive"
+    />
   );
 }

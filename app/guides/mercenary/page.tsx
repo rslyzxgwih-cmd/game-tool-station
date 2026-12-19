@@ -10,7 +10,7 @@ const buildSlugs = [
 const skillSlugs = ["fragmentation-rounds", "high-velocity-rounds", "gas-grenade", "explosive-grenade"];
 
 export const metadata: Metadata = {
-  title: "POE2 Mercenary Guide – Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Mercenary Guide",
   description: "Best POE2 Mercenary guide for crossbow builds, beginner leveling, and endgame route choices.",
   alternates: {
     canonical: "/guides/mercenary",

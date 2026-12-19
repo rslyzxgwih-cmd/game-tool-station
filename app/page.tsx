@@ -1,9 +1,10 @@
+import { WebsiteData } from "@/components/GuideData";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NextActionEngine } from "@/components/NextActionEngine";
 
 export const metadata: Metadata = {
-  title: "POE2 Builds & Skills - Decision Engine for Starter Builds",
+  title: "POE2 Starter Builds and Skill Guides",
   description:
     "Get a POE2 diagnosis for your current situation, then choose the next build, skill, or leveling action.",
   alternates: {
@@ -130,6 +131,7 @@ const toolCards = [
 export default function HomePage() {
   return (
     <main className="relative isolate overflow-hidden bg-[#030304] text-white">
+      <WebsiteData />
       <section
         className="relative min-h-[760px] overflow-hidden"
         style={{

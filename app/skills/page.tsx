@@ -3,7 +3,7 @@ import Link from "next/link";
 import { skills } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "POE2 Skills 鈥?Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Skills and Build Guides",
   description: "Best POE2 skill guide for beginner builds, leveling choices, and endgame setup planning.",
   alternates: {
     canonical: "/skills",
@@ -133,6 +133,14 @@ export default function SkillsPage() {
               to understand.
             </p>
           </div>
+        </section>
+        <section className="mt-6 border border-cyan-300/15 p-5">
+          <h2 className="text-2xl font-black text-white">All skills</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[...skills].sort((a, b) => a.name.localeCompare(b.name, "en")).map((skill) => (
+              <li key={skill.slug}><Link className="text-cyan-200 hover:underline" href={`/skills/${skill.slug}`} prefetch={false}>{skill.name}</Link></li>
+            ))}
+          </ul>
         </section>
       </article>
     </main>

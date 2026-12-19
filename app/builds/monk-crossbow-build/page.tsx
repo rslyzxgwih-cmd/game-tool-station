@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BuildDetailV2, type BuildDetailV2Content } from "@/components/BuildDetailV2";
 
 export const metadata: Metadata = {
-  title: "Monk Crossbow Build 鈥?Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Monk Crossbow Build",
   description: "Best POE2 Monk Crossbow build guide for beginner leveling, Tempest Bell, and endgame setup choices.",
   alternates: {
     canonical: "/builds/monk-crossbow-build",

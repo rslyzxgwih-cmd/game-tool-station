@@ -4,9 +4,9 @@ import Link from "next/link";
 const exitLagAffiliateUrl = "https://www.exitlag.com/refer/10318560";
 
 export const metadata: Metadata = {
-  title: "POE2 Lag Fix - Reduce Latency, Ping Spikes and Combat Delay",
+  title: "POE2 Lag Guide: Ping and Frame Drops",
   description:
-    "Fix POE2 lag, poe2 lagging, latency, ping spikes, delay, and poe2 延迟 with ExitLag routing optimization for smoother combat responsiveness.",
+    "Compare ping and frame time in POE2, test your connection, and decide whether a network routing tool is worth trying.",
   alternates: {
     canonical: "/tools/exitlag",
   },
@@ -41,9 +41,7 @@ export default function ExitLagPage() {
         </h1>
 
       <p className="mt-4 text-sm leading-7 text-zinc-300">
-        If POE2 feels delayed, rubberbanded, or unstable, the problem is often routing instead of
-        your build. This page is the single POE2 lag fix guide for poe 2 lag, poe2 lag, poe2 lagging,
-        poe2 latency, poe2 ping, and poe2 delay problems.
+        Rubberbanding and stuttering can feel similar. Check whether latency or frame time spikes during combat before paying for a routing tool.
       </p>
       </header>
 
@@ -78,25 +76,23 @@ export default function ExitLagPage() {
       </section>
 
       <section className="mt-6 border border-cyan-400/15 bg-zinc-950/80 p-5">
-        <h2 className="text-lg font-bold text-white">ExitLag Is the POE2 Latency Solution</h2>
+        <h2 className="text-lg font-bold text-white">What a routing tool can change</h2>
         <p className="mt-2 text-sm leading-6 text-zinc-300">
-          ExitLag focuses on routing optimization, latency stabilization, and ping reduction. Use it
-          when POE2 lag, poe2 latency, or poe2 ping issues are affecting combat responsiveness.
+          ExitLag can try a different path to the game server. It may help if the usual route is
+          congested, but it cannot fix low frame rates or an overloaded game server.
         </p>
-        <ul className="mt-3 space-y-2 text-sm text-zinc-300">
-          <li>- Optimizes the network route between your PC and game server</li>
-          <li>- Stabilizes latency so combat timing feels more consistent</li>
-          <li>- Reduces ping spikes that cause delayed skills and missed actions</li>
-          <li>- Keeps the solution simple: POE2 lag problem to ExitLag fix</li>
-        </ul>
       </section>
 
       <section className="mt-6 border border-amber-300/40 bg-amber-300/10 p-5">
-        <h2 className="text-lg font-black text-white">Fix POE2 Lag with ExitLag</h2>
+        <h2 className="text-lg font-black text-white">When to test ExitLag</h2>
         <p className="mt-2 text-sm leading-6 text-amber-50">
-          If POE2 lag is causing delayed skills, high ping spikes, or lost DPS windows, use ExitLag
-          before changing your build. The goal is simple: reduce latency, stabilize routing, and make
-          combat feel responsive again.
+          Compare frame time with network latency first. If frame time spikes while ping stays
+          steady, lower graphics settings and retest. For ping spikes, try a wired connection and
+          a nearby gateway. If routing still seems to be the issue, compare the same area with and
+          without ExitLag. Results vary.
+        </p>
+        <p className="mt-3 text-sm text-amber-100">
+          We may receive a referral reward if you sign up through the link below.
         </p>
 
         <Link
@@ -105,7 +101,7 @@ export default function ExitLagPage() {
           rel="noopener noreferrer sponsored"
           className="mt-4 inline-flex min-h-11 items-center justify-center bg-amber-300 px-4 py-2 font-bold text-zinc-950 hover:bg-amber-200"
         >
-          Fix POE2 lag with ExitLag
+          Try ExitLag
         </Link>
       </section>
 

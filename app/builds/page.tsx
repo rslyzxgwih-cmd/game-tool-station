@@ -4,7 +4,7 @@ import { BuildHubFinder, type BuildHubFinderBuild } from "@/components/BuildHubF
 import { builds, skills } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "POE2 Builds – Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Builds",
   description:
     "Best POE2 build guide hub for leveling builds, endgame builds, and beginner class routes.",
   alternates: {
@@ -663,6 +663,16 @@ export default function BuildsPage() {
           </div>
         </div>
       </section>
+      <nav aria-label="More build guides" className="mx-auto max-w-6xl px-5 py-8">
+        <h2 className="text-xl font-bold">More build guides</h2>
+        <div className="mt-4 flex flex-wrap gap-5 text-cyan-200">
+          <Link href="/builds/falling-thunder">Falling Thunder</Link>
+          <Link href="/builds/warrior/leveling">Warrior leveling</Link>
+          <Link href="/builds/witch/minion">Witch minions</Link>
+          <Link href="/skills/flame-wall/builds">Flame Wall builds</Link>
+          <Link href="/skills/time-of-need/builds">Time of Need builds</Link>
+        </div>
+      </nav>
     </main>
   );
 }

@@ -835,7 +835,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   return {
-    title: `${skill.name} - Best POE2 Build Guide (Leveling + Endgame)`,
+    title: `POE2 ${skill.name} Skill Guide`,
     description: `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`,
     alternates: {
       canonical: `/skills/${skill.slug}`,

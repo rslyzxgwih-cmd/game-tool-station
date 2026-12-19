@@ -103,7 +103,7 @@ const faqs = [
 ];
 
 export const metadata: Metadata = {
-  title: "Best POE2 Monk Builds - Tempest Bell, Ice Strike, Lightning Staff",
+  title: "POE2 Monk Builds and Starter Skills",
   description:
     "Compare the best POE2 Monk builds for beginners, leveling, Tempest Bell, Ice Strike, Lightning Staff, Crossbow Monk, and core Monk skills.",
   alternates: {

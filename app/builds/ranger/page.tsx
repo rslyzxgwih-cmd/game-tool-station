@@ -10,7 +10,7 @@ const buildSlugs = [
 const skillSlugs = ["lightning-arrow", "poisonburst-arrow", "escape-shot", "rain-of-arrows"];
 
 export const metadata: Metadata = {
-  title: "POE2 Ranger Builds – Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Ranger Builds",
   description: "Best POE2 Ranger build guide for bow leveling, beginner clear, and endgame route choices.",
   alternates: {
     canonical: "/builds/ranger",

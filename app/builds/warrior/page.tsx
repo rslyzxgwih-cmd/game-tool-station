@@ -10,7 +10,7 @@ const buildSlugs = [
 const skillSlugs = ["rolling-slam", "boneshatter", "earthquake"];
 
 export const metadata: Metadata = {
-  title: "POE2 Warrior Builds – Best POE2 Build Guide (Leveling + Endgame)",
+  title: "POE2 Warrior Builds",
   description: "Best POE2 Warrior build guide for beginner leveling, slam skills, and durable endgame routes.",
   alternates: {
     canonical: "/builds/warrior",

@@ -1,6 +1,7 @@
 "use client";
 
 import { CharacterRoute } from "./CharacterRoute";
+import { ResistanceCheck } from "./ResistanceCheck";
 import { GearCheck } from "./GearCheck";
 import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
@@ -138,6 +139,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}
       loadouts={character.loadouts ?? []} saveLoadouts={loadouts=>save(updateCharacter(library,{loadouts}))}
       save={baseline=>save(updateCharacter(library,{baseline}))} />}
+    {ready && <ResistanceCheck key={"res-"+session} profile={character.resistances} temporary={!!storageError}
+      save={resistances=>save(updateCharacter(library,{resistances}))} />}
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
       add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}

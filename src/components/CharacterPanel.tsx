@@ -133,7 +133,7 @@ export function CharacterPanel({entries,templates,library,save,preset,dismiss}: 
             save(removeCharacter(library),true); setTask("");setNotice("Character deleted.");
           }}>Delete character</button>
         </div>
-        <p className="text-xs leading-5 text-zinc-400">Export saves this character, goals, gear loadouts and gem checklist to a JSON file. Import adds a copy. Keep your backup private.</p>
+        <p className="text-xs leading-5 text-zinc-400">Export saves this character, goals, resistance baseline, gear loadouts and gem checklist to a JSON file. Import adds a copy. Keep your backup private.</p>
       </fieldset>}
     </>}
     {notice && <p role="status" className="mt-3 text-sm text-cyan-100">{notice}</p>}

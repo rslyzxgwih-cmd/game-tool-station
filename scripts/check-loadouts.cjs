@@ -111,3 +111,20 @@ assert.equal(testNet({Dex:"1"},restored[2]).proposed.totals.Dex,22);
 const legacyUpgrade=testNet({Dex:"4"},pair[0]).proposed;
 assert.equal(putLoadout(pair,"Extra",legacyUpgrade.totals,undefined,legacyUpgrade.resistances)[2].resistances,undefined);
 console.log("Preview naming, original isolation, absolute values, backup and legacy data passed");
+
+const {readPair}=require("../src/lib/loadouts.ts");
+const savedPair=["Maps","Boss"];
+const withPair=updateCharacter(library,{loadouts:pair,comparison:savedPair});
+assert.deepEqual(roundTrip(withPair.characters[1]).comparison,savedPair);
+const reloaded=loadLibrary(JSON.stringify({version:2,...withPair}),null,[],[]);
+assert.deepEqual(reloaded.characters[1].comparison,savedPair);
+assert.equal(reloaded.characters[0].comparison,undefined);
+assert.equal(roundTrip(library.characters[0]).comparison,undefined);
+for(const bad of [null,[],{},["Maps"],["Maps","Maps"],["Maps","Missing"],["Maps","Boss","More"],[1,2]]) {
+  const restoredPair=roundTrip({...withPair.characters[1],comparison:bad});
+  assert.equal(restoredPair.comparison,undefined);
+  assert.deepEqual(restoredPair.loadouts,pair);
+}
+assert.equal(readPair(first,savedPair),undefined);
+assert.deepEqual(readPair(renamed,["Upgrade","Boss"]),["Upgrade","Boss"]);
+console.log("Comparison direction, character isolation, backup, stale references and legacy import passed");

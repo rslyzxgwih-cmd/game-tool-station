@@ -3,6 +3,16 @@ import { types, readProfile, type Profile } from "./resistances";
 import { compareGear, stats, validTotals, type Totals } from "./gear";
 
 export type Loadout = {name:string; totals:Totals; resistances?:Profile};
+export type Pair = [string,string];
+export type SaveLoadouts = (list:Loadout[],pair?:Pair)=>void;
+
+// 仅恢复仍存在且不同的两个方案。旧备份和失效引用不影响角色数据。
+export function readPair(list:Loadout[],value:unknown):Pair|undefined {
+  if (!Array.isArray(value) || value.length!==2 || value[0]===value[1] ||
+    !value.every(name=>list.some(item=>item.name===name))) return undefined;
+  return [value[0],value[1]];
+}
+
 export const nameLimit = 40;
 
 export function nameKey(name:string) {

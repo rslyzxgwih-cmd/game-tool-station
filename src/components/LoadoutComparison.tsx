@@ -1,26 +1,22 @@
 import { NetChanges } from "./NetChanges";
 import { useState } from "react";
 import { stats } from "@/lib/gear";
-import { compareLoadouts, loadoutChecklist, putLoadout, type Loadout } from "@/lib/loadouts";
+import { compareLoadouts, loadoutChecklist, putLoadout, type Pair, type SaveLoadouts, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
 
 const signed=(n:number)=>n>0?"+"+n:String(n);
 
-export function LoadoutComparison({list,entries,level,save}:{
-  save:(list:Loadout[])=>void; list:Loadout[]; entries:Entry[]; level:number;
+export function LoadoutComparison({list,entries,level,save,comparison}:{
+  comparison?:Pair; save:SaveLoadouts; list:Loadout[]; entries:Entry[]; level:number;
 }) {
-  const [from,setFrom]=useState(list[0].name);
-  const [to,setTo]=useState(list[1].name);
-  const a=list.find(l=>l.name===from)??list[0];
-  const b=list.find(l=>l.name===to && l!==a)??list.find(l=>l!==a)!;
+  const a=list.find(l=>l.name===comparison?.[0])??list[0];
+  const b=list.find(l=>l.name===comparison?.[1] && l!==a)??list.find(l=>l!==a)!;
   const {gear,resists}=compareLoadouts(a,b,entries,level);
   const [copy,setCopy]=useState<{text:string;ok:boolean}|null>(null);
   const [added,setAdded]=useState("");
   function addPreview(name:string,item:Loadout) {
     const next=putLoadout(list,name,item.totals,undefined,item.resistances);
-    save(next);
-    setFrom(b.name);
-    setTo(name.trim());
+    save(next,[b.name,name.trim()]);
     setAdded(name.trim());
     setCopy(null);
     window.gtag?.("event","gear_loadout_save",{tool:"support_gems"});
@@ -28,9 +24,11 @@ export function LoadoutComparison({list,entries,level,save}:{
   const checklist=loadoutChecklist(b,gear,level);
   const excluded=gear.rows.filter(r=>r.state==="unknown" || r.state==="future").length;
   const affected=gear.rows.filter(r=>["lost","gained","short"].includes(r.state));
-  return <details className="rounded-lg border border-cyan-300/25 bg-zinc-950 px-3">
+  return <details id="saved-comparison" onToggle={e=>{
+    if (e.currentTarget.open && !comparison) save(list,[a.name,b.name]);
+  }} className="scroll-mt-40 rounded-lg border border-cyan-300/25 bg-zinc-950 px-3">
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Compare two saved loadouts</summary>
-    <p className="text-sm text-zinc-300">Preview a switch between saved sets. Your current gear and swap inputs stay unchanged.</p>
+    <p className="text-sm text-zinc-300">Preview a switch between saved sets. This character remembers the pair and direction. Unsaved previews are cleared when you leave.</p>
     <div className="my-3 grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
       {[a,b].map((item,i)=><label key={i} className={i?"min-w-0 sm:col-start-3 sm:row-start-1":"min-w-0"}>
         {i?"To":"From"}
@@ -38,14 +36,13 @@ export function LoadoutComparison({list,entries,level,save}:{
           onChange={e=>{
             setAdded("");
             const value=e.target.value;
-            if(i===0){setFrom(value);setTo(value===b.name?a.name:b.name);}
-            else {setTo(value);setFrom(value===a.name?b.name:a.name);}
+            save(list,i===0 ? [value,value===b.name?a.name:b.name] : [value===a.name?b.name:a.name,value]);
           }}>
           {list.map(l=><option key={l.name} value={l.name}>{l.name}</option>)}
         </select>
       </label>)}
       <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
-        onClick={()=>{setAdded("");setFrom(b.name);setTo(a.name);}}>Swap sides</button>
+        onClick={()=>{setAdded("");save(list,[b.name,a.name]);}}>Swap sides</button>
     </div>
     <section className="mb-4 rounded-md border border-cyan-200/20 bg-cyan-950/30 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">

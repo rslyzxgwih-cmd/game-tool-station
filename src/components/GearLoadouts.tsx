@@ -2,14 +2,14 @@ import { LoadoutComparison } from "./LoadoutComparison";
 import { useState } from "react";
 import { types, type Profile } from "@/lib/resistances";
 import { compareGear, stats, type Totals } from "@/lib/gear";
-import { nameKey, nameLimit, putLoadout, type Loadout } from "@/lib/loadouts";
+import { nameKey, nameLimit, putLoadout, readPair, type Pair, type SaveLoadouts, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
 
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 
-export function GearLoadouts({list,save,load,before,after,entries,level,snapshot}:{
+export function GearLoadouts({list,comparison,save,load,before,after,entries,level,snapshot}:{
   snapshot?:Profile;
-  list:Loadout[];save:(list:Loadout[])=>void;load:(item:Loadout)=>void;
+  list:Loadout[];comparison?:Pair;save:SaveLoadouts;load:(item:Loadout)=>void;
   before:Totals|null;after:Totals|null;entries:Entry[];level:number;
 }) {
   const [selected,select] = useState("");
@@ -21,7 +21,8 @@ export function GearLoadouts({list,save,load,before,after,entries,level,snapshot
     if (!after || !name.trim() || (duplicate && (!update || duplicate!==active))) return;
     if (update && (!active || (active.resistances && !snapshot) ||
       !confirm("Replace "+active.name+" with the displayed name and After totals?"))) return;
-    save(putLoadout(list,name,after,update?selected:undefined,snapshot));
+    const next=putLoadout(list,name,after,update?selected:undefined,snapshot);
+    save(next,readPair(next,comparison?.map(n=>update && n===selected?name.trim():n)));
     setName(name.trim());
     select(name.trim());
     window.gtag?.("event","gear_loadout_save",{tool:"support_gems"});
@@ -46,14 +47,15 @@ export function GearLoadouts({list,save,load,before,after,entries,level,snapshot
           onClick={()=>store(true)}>Update selected</button>
         <button className={button+" text-rose-200"} onClick={()=>{
           if (!confirm("Delete "+selected+" from this character?")) return;
-          save(list.filter(l=>l!==active));
+          const next=list.filter(l=>l!==active);
+          save(next,readPair(next,comparison));
           select("");setName("");
         }}>Delete selected</button>
       </>}
     </div>
     {duplicate && duplicate!==active && <p className="text-amber-200" role="alert">That name is in use. Choose another name or load the existing set.</p>}
     {active && <p className="break-words text-cyan-100" role="status">Selected · {active.name}{changed?" · Unsaved changes":""}</p>}
-    {list.length>=2 && <LoadoutComparison list={list} entries={entries} level={level} save={save}/>}
+    {list.length>=2 && <LoadoutComparison comparison={comparison} list={list} entries={entries} level={level} save={save}/>}
     {!!list.length && <ul className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
       {list.map(l=>{
         const result = before && compareGear(entries,level,before,l.totals);

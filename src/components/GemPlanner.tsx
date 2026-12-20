@@ -136,7 +136,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       save={save} preset={preset} dismiss={dismiss} />}
     {ready && <GearTools key={"gear-"+session} level={character.level} baseline={character.baseline}
       savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}
-      loadouts={character.loadouts ?? []} saveLoadouts={loadouts=>save(updateCharacter(library,{loadouts}))}
+      loadouts={character.loadouts ?? []} comparison={character.comparison}
+      saveLoadouts={(loadouts,comparison)=>save(updateCharacter(library,{loadouts,comparison}))}
       save={baseline=>save(updateCharacter(library,{baseline}))}
       profile={character.resistances} temporary={!!storageError}
       saveResistance={resistances=>save(updateCharacter(library,{resistances}))} />}

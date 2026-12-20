@@ -1,3 +1,4 @@
+import { ItemPaste } from "./ItemPaste";
 import { emptyBonuses, itemSwap, modifiers, validBonus } from "@/lib/affixes";
 import { GearLoadouts } from "./GearLoadouts";
 import type { Loadout } from "@/lib/loadouts";
@@ -50,6 +51,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
       {byItem && <fieldset className="min-w-0 space-y-3 rounded-md border border-white/15 p-3">
         <legend className="px-1 font-bold text-cyan-100">Compare two items</legend>
         <p className="text-zinc-300">Flat bonuses only. Enter +All Attributes once in All. Leave absent bonuses blank. For percentage or conditional effects, use measured totals in Manual totals.</p>
+        {open && <ItemPaste apply={(side,value)=>(side==="Old"?setOld:setNew)(value)}/>}
         <div className="grid max-w-xl grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
           <span>Stat</span><span>Old item</span><span>New item</span>
           {modifiers.map(k=><div key={k} className="contents">

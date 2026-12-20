@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { attributeKeys, resistanceKeys, previewChanges, type Changes } from "@/lib/netChanges";
+import { attributeKeys, capKeys, resistanceKeys, previewChanges, type Changes } from "@/lib/netChanges";
 import type { Entry } from "@/lib/planner";
 import type { Loadout } from "@/lib/loadouts";
 import { stats } from "@/lib/gear";
@@ -15,12 +15,20 @@ export function NetChanges({base,entries,level}:{base:Loadout;entries:Entry[];le
   </label>;
   return <details className="mb-4 rounded-md border border-white/20 p-3 text-sm">
     <summary className="cursor-pointer break-words py-2 font-bold text-cyan-100">Test an upgrade on {base.name}</summary>
-    <p className="my-2 text-zinc-300">Enter new bonuses minus old bonuses. Replacing +6 Dex with +10 Dex means +4. Enter shared bonuses once. Blanks count as zero. Caps stay fixed.</p>
+    <p className="my-2 text-zinc-300">Enter new bonuses minus old bonuses. Replacing +6 Dex with +10 Dex means +4. Enter shared bonuses once. Blanks count as zero.</p>
     <p className="mb-3 text-xs text-zinc-400">Preview only. Switching target sets clears these changes. Copy checklist uses the saved set.</p>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{attributeKeys.map(field)}</div>
     {base.resistances && <>
       <h5 className="mb-2 mt-4 font-semibold">Resistance changes in percentage points</h5>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{resistanceKeys.map(field)}</div>
+      <h5 className="mt-4 font-semibold">Maximum resistance changes</h5>
+      <p className="mb-2 text-zinc-300">Enter +2 to raise a cap from 75% to 77%. Leave unchanged caps blank. Each final cap must be 0–90%.</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {capKeys.map((key,i)=><div key={key} className="min-w-0">
+          {field(key)}
+          <span className="text-xs text-zinc-400">Saved cap {base.resistances?.[i].cap}%</span>
+        </div>)}
+      </div>
     </>}
     <div role="status" className="mt-3 space-y-2">
       {!preview ? <p>Enter a change to preview the remaining gaps.</p> : preview.error ?
@@ -30,8 +38,16 @@ export function NetChanges({base,entries,level}:{base:Loadout;entries:Entry[];le
             <p key={r.entry.slug} className={r.state==="lost"?"text-amber-200":"text-cyan-200"}>
               {r.entry.name} · {r.state==="lost"?"Newly short "+r.gaps.join(", "):"Requirements now met"}
             </p>)}
-          {preview.resists?.filter(r=>r.delta!==0).map(r=>
-            <p key={r.type} className={r.delta<0?"text-amber-200":"text-cyan-200"}>{r.type} {r.before}% → {r.after}%</p>)}
+          {preview.resists?.map(r=><div key={r.type} className="border-t border-white/10 pt-2 tabular-nums">
+            <div className="flex flex-wrap justify-between gap-x-2">
+              <strong>{r.type}</strong>
+              <span className={r.delta<0?"text-amber-200":r.delta>0?"text-cyan-200":"text-zinc-200"}>
+                Effective {r.before}% → {r.after}%
+              </span>
+            </div>
+            <p className="text-zinc-300">Cap {r.oldCap}% → {r.cap}% · {r.margin<0 ?
+              -r.margin+" below cap" : r.margin===0 ? "At cap" : r.margin+" above cap"}</p>
+          </div>)}
           {preview.lines.map(line=><p key={line}>{line}</p>)}
         </>}
     </div>

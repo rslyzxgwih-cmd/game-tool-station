@@ -79,3 +79,18 @@ for (const v of ["-18","3.2","1e2","12%","+99999","-"]) assert(testNet({Dex:v}).
 assert(testNet({Cold:"9999"}).error);
 assert.equal(JSON.stringify([left,right]),originalPair);
 console.log("Net upgrade preview, shared bonuses, overcap buffers and validation passed");
+
+const caps=testNet({"Fire cap":"+2","Cold cap":"+3","Lightning cap":"-5","Chaos cap":"-1"});
+assert.deepEqual(caps.resists.map(r=>r.cap),[77,78,70,74]);
+assert.deepEqual(caps.resists.map(r=>r.after),[77,75,70,-20]);
+assert.deepEqual(caps.resists.map(r=>r.margin),[23,-3,10,-94]);
+assert.match(caps.lines[1],/Cold \+3 pts, Chaos \+94 pts/);
+assert.equal(testNet({"Fire cap":"15"}).resists[0].cap,90);
+assert.equal(testNet({"Cold cap":"-75"}).resists[1].cap,0);
+assert.match(testNet({"Cold cap":"-76"}).error,/Cold cap/);
+assert.match(testNet({"Fire cap":"16"}).error,/Fire cap/);
+assert.match(testNet({"Chaos cap":"1.5"}).error,/whole number/);
+assert.equal(testNet({"Cold cap":"+3","All elemental":"+2",Cold:"1"}).resists[1].margin,0);
+assert.equal(testNet({"Fire cap":"+1"},pair[0]),null);
+assert.equal(JSON.stringify([left,right]),originalPair);
+console.log("Cap changes, effective values, buffers, range checks and legacy sets passed");

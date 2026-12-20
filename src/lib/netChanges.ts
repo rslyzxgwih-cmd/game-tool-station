@@ -5,11 +5,12 @@ import type { Entry } from "./planner";
 
 export const attributeKeys=[...stats,"All attributes"] as const;
 export const resistanceKeys=[...types,"All elemental"] as const;
-export type Changes=Partial<Record<typeof attributeKeys[number]|typeof resistanceKeys[number],string>>;
+export const capKeys=types.map(type=>`${type} cap` as const);
+export type Changes=Partial<Record<typeof attributeKeys[number]|typeof resistanceKeys[number]|typeof capKeys[number],string>>;
 
 export function previewChanges(base:Loadout,inputs:Changes,entries:Entry[],level:number) {
   const values:Partial<Record<keyof Changes,number>>={};
-  const keys=base.resistances ? [...attributeKeys,...resistanceKeys] : attributeKeys;
+  const keys=base.resistances ? [...attributeKeys,...resistanceKeys,...capKeys] : attributeKeys;
   for (const key of keys) {
     const value=inputs[key]?.normalize("NFKC").trim().replace(/^−/,"-");
     if (!value) continue;
@@ -22,9 +23,12 @@ export function previewChanges(base:Loadout,inputs:Changes,entries:Entry[],level
   if (!validTotals(totals)) return {error:"Resulting attributes must stay between 0 and 99,999."};
   // 在未封顶抗性上应用净差值，混沌抗性不计入全元素。
   const resistances=base.resistances?.map(({total,cap},i)=>({
-    total:total+(values[types[i]]??0)+(types[i]==="Chaos"?0:values["All elemental"]??0),cap
+    total:total+(values[types[i]]??0)+(types[i]==="Chaos"?0:values["All elemental"]??0),
+    cap:cap+(values[capKeys[i]]??0)
   }));
   if (resistances?.some(r=>Math.abs(r.total)>9999)) return {error:"Resulting uncapped resistances must stay between -9,999 and 9,999."};
+  const invalid=resistances?.findIndex(r=>r.cap<0 || r.cap>90)??-1;
+  if (invalid>=0) return {error:types[invalid]+" cap must end between 0 and 90%. Enter the change, not the final cap."};
   const proposed={...base,totals,resistances};
   const {gear,resists}=compareLoadouts(base,proposed,entries,level);
   return {proposed,gear,resists,lines:loadoutChecklist(proposed,gear,level).lines};

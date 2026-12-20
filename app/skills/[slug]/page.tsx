@@ -227,6 +227,36 @@ const stormcallerArrowV2Content: SkillDetailV2Content = {
     `Compare this ${playstyle.toLowerCase()} route to decide whether delayed lightning bow pressure belongs in the full build.`,
 };
 
+const rapidShotContent: SkillDetailV2Content = {
+  eyebrow: "Crossbow · Level 14 · 17 Strength · 17 Dexterity",
+  reference: "https://poe2db.tw/us/Rapid_Shot",
+  intro: "Use Rapid Shot on a Mercenary to fire a stream of bolts. Try it against a target you can track while moving between bursts.",
+  question: "How do I fire and reload Rapid Shot?",
+  directAnswer: "Equip a crossbow, load Rapid Shot and hold the crossbow attack to fire. Each clip holds 100 bolts. Use Rapid Shot again to reload before the next fight.",
+  whatItDoes: [
+    "Firing builds Heat. Other skills that spend Heat can use it, so check their descriptions before choosing a follow-up.",
+    "Rapid Shot converts 60% of physical damage to fire. The weapon calculator compares the weapons themselves. It leaves out skill conversion, supports and time spent reloading."
+  ],
+  usefulWhen: [
+    "A boss pauses after an attack. Aim during the pause and stop firing in time to dodge.",
+    "Several enemies approach through a doorway. Start with a full clip so you can shift aim as each target falls."
+  ],
+  mayNotFitWhen: [
+    "You spend most of the fight chasing a moving target. Try shorter bursts and reposition between them.",
+    "You prefer a single attack between dodges. Compare how Fragmentation Rounds feels with the same crossbow."
+  ],
+  practicalPrinciples: [
+    { title: "Check the clip first", copy: "Watch the bolt counter when firing stops. If it reaches zero in the middle of a fight, reload between packs and try again." },
+    { title: "Test a crossbow upgrade", copy: "Compare both weapons in the calculator, then use the same supports against similar packs. Count reloads as well as the time it takes to clear each pack." }
+  ],
+  commonMistakes: [
+    "Pressing the ammunition skill repeatedly when you intend to keep firing.",
+    "Buying a faster crossbow without checking how often you need to reload."
+  ],
+  relatedSkillSlugs: ["fragmentation-rounds", "galvanic-rounds", "voltaic-grenade"],
+  relatedBuildReason: () => "Use this setup to plan your next skill and test it between bursts.",
+};
+
 const rainOfArrowsV2Content: SkillDetailV2Content = {
   eyebrow: "Bow · Level 31 · 57 Dexterity",
   reference: "https://poe2db.tw/us/Rain_of_Arrows",
@@ -337,6 +367,7 @@ const skillDetailV2ContentBySlug: Partial<Record<string, SkillDetailV2Content>> 
   [PROFANE_RITUAL_SLUG]: profaneRitualV2Content,
   [GLACIAL_LANCE_SLUG]: glacialLanceV2Content,
   [STORMCALLER_ARROW_SLUG]: stormcallerArrowV2Content,
+  "rapid-shot": rapidShotContent,
   [RAIN_OF_ARROWS_SLUG]: rainOfArrowsV2Content,
   "skeletal-warrior": warriorMinionContent,
   [SHIELD_CHARGE_SLUG]: shieldChargeV2Content,
@@ -657,6 +688,7 @@ function fallbackBuildSlugsForSkill(skill: Skill) {
 function buildsForSkill(skill: Skill) {
   const direct = builds.filter((build) => build.coreSkills.some((name) => skillNameToSlug(name) === skill.slug));
   const featured = skill.slug === "rain-of-arrows" ? "poe2-ranger-rain-of-arrows-build"
+    : skill.slug === "rapid-shot" ? "poe2-mercenary-rapid-shot-build"
     : skill.slug === "skeletal-warrior" ? "poe2-beginner-minion-witch-build" : undefined;
   if (featured) {
     return direct.sort((a, b) => Number(b.slug === featured) - Number(a.slug === featured)).slice(0, 3);
@@ -858,7 +890,7 @@ const searchCopy: Record<string, { title: string; description: string }> = {
   },
   "rapid-shot": {
     title: "POE2 Rapid Shot Guide for Mercenary",
-    description: "Compare Rapid Shot with other crossbow skills, check when sustained fire fits your playstyle and follow the Mercenary build for leveling.",
+    description: "Learn how to fire and reload Rapid Shot, build Heat and compare crossbows. Open the Mercenary build and plan your next skill.",
   },
   "rain-of-arrows": {
     title: "POE2 Rain of Arrows: Bow Skill Guide",

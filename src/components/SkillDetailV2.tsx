@@ -1,3 +1,4 @@
+import { GuideTools, hasEarlyTools } from "./GuideData";
 import Link from "next/link";
 
 type SkillDetailV2Skill = {
@@ -74,7 +75,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <a className="text-cyan-200 underline underline-offset-4" href={content.reference}>Skill data on PoE2DB</a>
             </div>
           )}
-          <Link className="mt-5 inline-block font-bold text-cyan-200 underline" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>
+          <Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">
@@ -84,6 +85,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
           </h2>
           <p className="mt-3 max-w-4xl text-sm leading-7 text-amber-50">{content.directAnswer}</p>
         </section>
+        {hasEarlyTools("skills", skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
         <section className="mt-6 border border-blue-400/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">What the Skill Does</h2>

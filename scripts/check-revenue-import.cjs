@@ -41,4 +41,11 @@ assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_plan_save")),[one])
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_prices_open")),[one]),[]).additions[0].gear_prices_open,null);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_price_target_save")),[one]),[]).additions[0].gear_price_target_save,null);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("character_dashboard_open")),[one]),[]).additions[0].character_dashboard_open,null);
-assert.equal(importWeeks(csv(keys.slice(0,-1),[one]),[]).additions[0].home_character_resume,null);
+assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("home_character_resume")),[one]),[]).additions[0].home_character_resume,null);
+
+const homeWeek=importWeeks(csv(keys.slice(0,keys.indexOf("search_clicks")),[{...one,home_character_resume:2}]),[]).additions[0];
+assert.equal(homeWeek.home_character_resume,2);
+assert.equal(homeWeek.search_clicks,null);
+const growthWeek=importWeeks(csv(keys,[{...one,search_clicks:7,guide_tool_click:0}]),[]).additions[0];
+assert.equal(growthWeek.guide_tool_click,0);
+assert.equal(growthWeek.search_clicks,7);

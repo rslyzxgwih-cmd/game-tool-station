@@ -117,3 +117,8 @@ assert.equal(report.extract("gear_prices_open,5").gear_prices_open,5);
 assert.equal(report.extract("gear_price_target_save,4\ngear_price_targets_open,2").gear_price_targets_open,2);
 assert.equal(report.extract("character_dashboard_open,2").character_dashboard_open,2);
 assert.equal(report.extract("home_character_resume,3").home_character_resume,3);
+
+assert.equal(report.extract("guide_tool_view,20\nweapon_dps_compare,3").weapon_dps_compare,3);
+assert.equal(report.rate(7,100),"7.0%");
+assert(report.analysisOf({page_view:2,session_start:3}).some(s=>s.includes("会话开始")));
+assert(report.analysisOf({affiliate_click:1}).some(s=>s.includes("推广曝光未知")));

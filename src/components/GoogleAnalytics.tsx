@@ -32,8 +32,18 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       configured = measurementId;
     }
 
-    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"]';
+    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool]';
     function track(link: HTMLAnchorElement, view: boolean) {
+      const tool = link.dataset.guideTool;
+      if (link.origin === location.origin && (
+        (tool === "planner" && link.pathname === "/tools/support-gems") ||
+        (tool === "weapon" && link.pathname === "/tools/weapon-dps")
+      )) {
+        window.gtag?.("event", view ? "guide_tool_view" : "guide_tool_click", {
+          send_to: measurementId, tool, source_path: location.pathname,
+        });
+        return;
+      }
       const internal = link.origin === location.origin && link.pathname === "/tools/exitlag";
       const external = link.origin === "https://www.exitlag.com" && link.pathname.startsWith("/refer/");
       if (!internal && !external) return;

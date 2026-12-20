@@ -121,6 +121,22 @@ assert.deepEqual(events.map(e=>[e[1],e[2].source_path,e[2].placement]),[
   ["lag_cta_view","/skills/rapid-shot","skills"],
   ["affiliate_cta_view","/tools/exitlag","guide"]
 ]);
+ctx.location = new URL("https://example.org/skills/rapid-shot?ignore=test#private");
+for (const [tool,path] of [["weapon","weapon-dps"],["planner","support-gems"]]) {
+  const link = makeLink("/tools/"+path+"#private");
+  link.dataset.guideTool=tool;
+  const target = Object.assign(new ctx.Element(),{link});
+  const before=ctx.window.dataLayer.length;
+  show(link,0.5);
+  show(link,1);
+  for (const fn of listeners) fn({target});
+  link.dataset.guideTool="unknown";
+  for (const fn of listeners) fn({target});
+  const sent=Array.from(ctx.window.dataLayer).slice(before);
+  assert.deepEqual(sent.map(e=>e[1]),["guide_tool_view","guide_tool_click"]);
+  assert(sent.every(e=>e[2].tool===tool && e[2].source_path==="/skills/rapid-shot"));
+  assert(!JSON.stringify(sent).includes("private"));
+}
 ctx.cleanup();
 assert(!changed && !visibility && !listeners.size && !observed.size);
 const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
@@ -129,6 +145,13 @@ const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
 for (const entry of entries) {
   const page = read(root + entry + ".html");
   assert.equal(page.split('href="/tools/exitlag"').length,2,entry);
+  if (!entry.includes("bonestorm")) {
+    for(const tool of ["planner","weapon"]) assert.equal(page.split('data-guide-tool="'+tool+'"').length,2,entry);
+    if(entry.startsWith("skills/")) {
+      assert(page.indexOf('id="direct-answer"') < page.indexOf('data-guide-tool="weapon"'));
+      assert(page.replaceAll("<!-- -->","").includes(entry.endsWith("rapid-shot")?"100 bolts":"Compare bows"));
+    }
+  }
   assert(!page.includes("www.exitlag.com/refer/"),entry);
   assert(!page.includes("Best POE2 skill guide for"),entry);
 }

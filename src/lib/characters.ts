@@ -1,3 +1,4 @@
+import { validTotals, type Totals } from "./gear";
 import { restore, type Entry, type Plan } from "./planner";
 
 export type Template = {
@@ -8,6 +9,7 @@ export type Template = {
   steps: string[];
 };
 export type Character = {
+  baseline?: Totals;
   name: string;
   hero: string;
   build: string;
@@ -68,7 +70,9 @@ function decode(value: unknown, entries: Entry[], templates: Template[], strict:
   if (strict && (plans.length !== c.plans.length || plans.some((p,i) => p.found.length !== c.plans[i].found.length))) {
     throw new Error("Unknown skill or support");
   }
-  return { name:c.name.trim(), level:c.level, hero:c.hero, build:c.build, plans,
+  if (c.baseline !== undefined && !validTotals(c.baseline)) throw new Error("Invalid attributes");
+  const baseline = c.baseline;
+  return { ...(baseline ? {baseline:{Str:baseline.Str,Dex:baseline.Dex,Int:baseline.Int}} : {}), name:c.name.trim(), level:c.level, hero:c.hero, build:c.build, plans,
     goals:c.goals.map(({text,done}) => ({text,done})) };
 }
 

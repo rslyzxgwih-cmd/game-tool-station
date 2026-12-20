@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { compareGear, parseTotals, stats, type Totals } from "@/lib/gear";
+import type { Entry } from "@/lib/planner";
+
+const labels:Record<string,string> = {
+  lost:"New shortfall",short:"Still short",gained:"Newly met",met:"Still met",
+  future:"Higher level needed",unknown:"Requirements unverified",
+};
+const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py-2 text-base tabular-nums";
+const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
+const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
+
+export function GearCheck({entries,level,baseline,save,savedOnly}:{
+  entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
+}) {
+  const [open,setOpen] = useState(false);
+  const [current,setCurrent] = useState(()=>fields(baseline));
+  const [proposed,setProposed] = useState(()=>fields(baseline));
+  const before = parseTotals(current), after = parseTotals(proposed);
+  const result = before && after ? compareGear(entries,level,before,after) : null;
+  const matches = !!baseline && !!before && stats.every(k=>before[k]===baseline[k]);
+  return <section className="rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div><h2 className="text-base font-bold">Gear swap check</h2>
+        <p className="text-zinc-300">{savedOnly ? entries.length+" saved skills" : "Selected skill · "+entries[0].name} · Level {level}</p></div>
+      <button aria-expanded={open} className={button+" bg-cyan-100 text-zinc-950"} onClick={()=>{
+        if (!open) window.gtag?.("event","gear_check_open",{tool:"support_gems"});
+        setOpen(!open);
+      }}>{open?"Close gear check":"Compare gear"}</button>
+    </div>
+    {open && <div className="mt-4 space-y-4">
+      <p className="leading-6 text-zinc-300">Enter total character attributes before and after the swap, including gear. Use whole numbers from 0 to 99,999. Only starting skill requirements are checked. Verify weapon type, actual gem level and other restrictions in game.</p>
+      <div className="grid max-w-xl grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_3.75rem] items-center gap-2">
+        <span>Stat</span><span>Current</span><span>After</span><span>Δ</span>
+        {stats.map((k,i)=><div key={k} className="contents">
+          <strong>{k}</strong>
+          {[current,proposed].map((values,j)=><input key={j} className={input} inputMode="numeric"
+            aria-label={(j?"After ":"Current ")+k} value={values[i]}
+            aria-invalid={!!values[i] && !/^\d{1,5}$/.test(values[i].trim())}
+            onChange={e=>(j?setProposed:setCurrent)(values.map((v,n)=>n===i?e.target.value:v))}/>)}
+          <span className="text-xs tabular-nums">{before && after ? (after[k]>before[k]?"+":"")+(after[k]-before[k]) : "–"}</span>
+        </div>)}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button className={button} disabled={!before} onClick={()=>setProposed([...current])}>Copy current to after</button>
+        <button className={button} disabled={!before || matches} onClick={()=>before && save(before)}>{matches?"Current totals saved":"Save current totals"}</button>
+        {baseline && <button className={button} onClick={()=>save(undefined)}>Forget saved totals</button>}
+      </div>
+      <p className="text-xs text-zinc-400">Only saved current totals follow this character. After values are temporary.</p>
+      <div role="status" className="rounded-md bg-cyan-950/40 p-3">
+        {result ? <>
+          <p className="font-bold">{result.lost} newly short · {result.gained} newly met</p>
+          {stats.some(k=>result.target[k]>0) ? <p className="mt-1">Minimum totals across verified skills at your level · {stats.map(k=>result.target[k]+" "+k).join(" / ")}</p>
+            : <p>No verified skills at your level.</p>}
+        </> : "Fill all six fields with valid totals to compare."}
+      </div>
+      {result && <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">{result.rows.map(({entry,state,gaps,prior})=>
+        <li className="py-3" key={entry.slug}>
+          <div className="flex flex-wrap justify-between gap-2"><strong>{entry.name}</strong>
+            <span className={state==="lost"||state==="short"?"text-amber-200":"text-cyan-100"}>{labels[state]}</span></div>
+          {state!=="unknown" && <>
+            <p className="my-1 text-zinc-400">Lv {entry.level} · {entry.attributes} · {entry.weapon}</p>
+            <p>Current gap · {prior.join(", ")||"None"} / After gap · {gaps.join(", ")||"None"}</p>
+          </>}
+        </li>)}</ul>}
+    </div>}
+  </section>;
+}

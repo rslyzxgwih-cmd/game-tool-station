@@ -32,7 +32,7 @@ export default function SupportGemsPage() {
     <div className="mx-auto max-w-6xl">
       <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-200">Path of Exile 2 · Skill planner</p>
       <h1 className="mt-2 text-3xl font-black sm:text-5xl">Support Gem Finder</h1>
-      <p className="mt-3 max-w-3xl text-zinc-300">Compare skills side by side or work backwards from a support gem. Save skills to see your level route and copy a list of missing supports for each character.</p>
+      <p className="mt-3 max-w-3xl text-zinc-300">Compare skills side by side or work backwards from a support gem. Check a gear swap against starting attributes. Save skills to see your level route and copy a list of missing supports for each character.</p>
       <GemPlanner entries={entries} templates={templates} />
     </div>
   </main>;

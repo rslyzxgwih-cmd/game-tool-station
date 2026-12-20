@@ -1,6 +1,7 @@
 "use client";
 
 import { CharacterRoute } from "./CharacterRoute";
+import { GearCheck } from "./GearCheck";
 import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -23,7 +24,9 @@ function event(name: "gem_select" | "gem_save" | "gem_resume" | "gem_check") {
 export function GemPlanner({ entries, templates }: { entries: Entry[]; templates: Template[] }) {
   const [library, setLibrary] = useState<Library>(() => initialLibrary());
   const [preset, setPreset] = useState("");
-  const plans = library.characters[library.active].plans;
+  const character = library.characters[library.active];
+  const plans = character.plans;
+  const [session,setSession] = useState(0);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState("");
   const snapshot = useRef<string | null>(null);
@@ -78,6 +81,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
   function save(next: Library, switchCharacter = false) {
     setLibrary(next);
     if (switchCharacter) {
+      setSession(n=>n+1);
       const slug = next.characters[next.active].plans[0]?.slug ?? "rapid-shot";
       setCurrent(slug);
       filter("", "", false);
@@ -130,6 +134,9 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
     {ready && <CharacterPanel entries={entries} templates={templates} library={library}
       save={save} preset={preset} dismiss={dismiss} />}
+    {ready && <GearCheck key={"gear-"+session} level={character.level} baseline={character.baseline}
+      savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}
+      save={baseline=>save(updateCharacter(library,{baseline}))} />}
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
       add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}

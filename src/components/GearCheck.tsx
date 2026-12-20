@@ -1,3 +1,4 @@
+import type { ItemRes } from "@/lib/resistanceText";
 import { ItemPaste } from "./ItemPaste";
 import { emptyBonuses, itemSwap, modifiers, validBonus } from "@/lib/affixes";
 import { GearLoadouts } from "./GearLoadouts";
@@ -14,7 +15,8 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts}:{
+export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts,applyRes}:{
+  applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];saveLoadouts:(list:Loadout[])=>void;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
 }) {
@@ -51,7 +53,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
       {byItem && <fieldset className="min-w-0 space-y-3 rounded-md border border-white/15 p-3">
         <legend className="px-1 font-bold text-cyan-100">Compare two items</legend>
         <p className="text-zinc-300">Flat bonuses only. Enter +All Attributes once in All. Leave absent bonuses blank. For percentage or conditional effects, use measured totals in Manual totals.</p>
-        {open && <ItemPaste apply={(side,value)=>(side==="Old"?setOld:setNew)(value)}/>}
+        {open && <ItemPaste applyRes={applyRes} apply={(side,value)=>(side==="Old"?setOld:setNew)(value)}/>}
         <div className="grid max-w-xl grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2">
           <span>Stat</span><span>Old item</span><span>New item</span>
           {modifiers.map(k=><div key={k} className="contents">

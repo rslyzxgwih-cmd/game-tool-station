@@ -1,3 +1,4 @@
+import { emptyRes, resistanceLine, resistanceKeys } from "./resistanceText";
 import { emptyBonuses, modifiers, type Bonuses } from "./affixes";
 
 const names = new Map<string,keyof Bonuses>([
@@ -21,9 +22,10 @@ function parseLine(line:string) {
 }
 
 export function parseItemText(raw:string) {
+  const res = {...emptyRes};
   const bonuses = {...emptyBonuses};
   const matched:string[] = [], skipped:string[] = [];
-  const result = (error:string)=>({bonuses,matched,skipped,error});
+  const result = (error:string)=>({bonuses,res,matched,skipped,error});
   if (raw.length>16000) return result("Text too long. Paste one item or just its modifier lines.");
   const lines = raw.normalize("NFKC").split(/\r\n?|\n/).map(s=>s.trim().replace(/\s+/g," ")).filter(Boolean);
   if (!lines.length) return result("Paste one item to preview its bonuses.");
@@ -33,10 +35,17 @@ export function parseItemText(raw:string) {
   for (const line of lines) {
     if (/^-{3,}$/.test(line)) continue;
     const hit = parseLine(line);
-    if (!hit) {skipped.push(line);continue;}
+    if (!hit) {
+      const resistance=resistanceLine(line);
+      if(!resistance) {skipped.push(line);continue;}
+      matched.push(line);
+      for(const k of resistance.keys) res[k]=String(Number(res[k])+resistance.amount);
+      continue;
+    }
     matched.push(line);
     for (const k of hit.keys) bonuses[k]=String(Number(bonuses[k])+hit.amount);
   }
+  if (resistanceKeys.some(k=>Math.abs(Number(res[k]))>9999)) return result("Combined resistance exceeds the input range.");
   if (modifiers.some(k=>Number(bonuses[k])>99999)) return result("Combined bonus exceeds 99,999. Check the pasted lines.");
-  return result(matched.length ? "" : "No supported flat attribute lines found. Check the text or enter bonuses manually.");
+  return result(matched.length ? "" : "No supported attributes or resistances found. Check the text or enter bonuses manually.");
 }

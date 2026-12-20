@@ -1,8 +1,7 @@
 "use client";
 
 import { CharacterRoute } from "./CharacterRoute";
-import { ResistanceCheck } from "./ResistanceCheck";
-import { GearCheck } from "./GearCheck";
+import { GearTools } from "./ResistanceCheck";
 import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -135,12 +134,12 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
     {ready && <CharacterPanel entries={entries} templates={templates} library={library}
       save={save} preset={preset} dismiss={dismiss} />}
-    {ready && <GearCheck key={"gear-"+session} level={character.level} baseline={character.baseline}
+    {ready && <GearTools key={"gear-"+session} level={character.level} baseline={character.baseline}
       savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}
       loadouts={character.loadouts ?? []} saveLoadouts={loadouts=>save(updateCharacter(library,{loadouts}))}
-      save={baseline=>save(updateCharacter(library,{baseline}))} />}
-    {ready && <ResistanceCheck key={"res-"+session} profile={character.resistances} temporary={!!storageError}
-      save={resistances=>save(updateCharacter(library,{resistances}))} />}
+      save={baseline=>save(updateCharacter(library,{baseline}))}
+      profile={character.resistances} temporary={!!storageError}
+      saveResistance={resistances=>save(updateCharacter(library,{resistances}))} />}
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
       add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}

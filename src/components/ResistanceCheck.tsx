@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { GearCheck } from "./GearCheck";
+import { replaceSide } from "@/lib/resistanceText";
+import { useState, type ComponentProps } from "react";
 import { baseline, compareResistance, initialRows, types, type Profile, type SwapRow } from "@/lib/resistances";
 
 const button="min-h-11 rounded-md border border-white/20 px-3 font-bold disabled:opacity-40";
@@ -13,8 +15,8 @@ function field(label:string,name:string,value:string,change:(v:string)=>void,pla
   </label>;
 }
 
-export function ResistanceCheck({profile,save,temporary}:{
-  profile?:Profile;save:(p?:Profile)=>void;temporary:boolean;
+export function GearTools({profile,saveResistance,temporary,...gear}:Omit<ComponentProps<typeof GearCheck>,"applyRes"> & {
+  profile?:Profile;saveResistance:(p?:Profile)=>void;temporary:boolean;
 }) {
   const [open,setOpen]=useState(false);
   const [rows,setRows]=useState(()=>initialRows(profile));
@@ -28,7 +30,13 @@ export function ResistanceCheck({profile,save,temporary}:{
     setOldAll("");setNewAll("");
     setRows(rows.map(r=>({...r,old:"",next:"",newCap:""})));
   }
-  return <section className="rounded-xl border border-white/15 bg-zinc-950 p-4 text-sm">
+  return <>
+  <GearCheck {...gear} applyRes={(side,res)=>{
+    setRows(previous=>replaceSide(previous,side,res));
+    (side==="Old"?setOldAll:setNewAll)(res.Elemental);
+    setOpen(true);
+  }}/>
+  <section id="resistance-check" className="scroll-mt-40 rounded-xl border border-white/15 bg-zinc-950 p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-base font-bold">Resistance calculator</h2>
         <p className="text-zinc-300">Fire, cold, lightning and chaos · {profile?"Baseline available":"Check a gear swap"}</p></div>
@@ -38,7 +46,7 @@ export function ResistanceCheck({profile,save,temporary}:{
       }}>{open?"Close resistances":"Compare resistances"}</button>
     </div>
     {open && <div className="mt-4 space-y-4">
-      <p className="max-w-3xl leading-6 text-zinc-300">Start with uncapped totals including the old item and current penalties. Use whole percentages such as 92 or −15. Enter flat bonuses only. Leave missing bonuses blank. New cap defaults to your current cap.</p>
+      <p className="max-w-3xl leading-6 text-zinc-300">To import bonuses, use Compare gear → Item bonuses above. Start with uncapped totals including the old item and current penalties. Use whole percentages such as 92 or −15. Enter flat bonuses only. Leave missing bonuses blank. New cap defaults to your current cap.</p>
       <div className="flex flex-wrap items-end gap-3 rounded-md bg-cyan-950/30 p-3">
         <div className="min-w-0 flex-1 basis-52">
           <h3 className="font-bold text-cyan-100">All elemental resistances</h3>
@@ -69,12 +77,12 @@ export function ResistanceCheck({profile,save,temporary}:{
         })}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button className={button+" text-cyan-100"} disabled={!current||saved} onClick={()=>current && save(current)}>
+        <button className={button+" text-cyan-100"} disabled={!current||saved} onClick={()=>current && saveResistance(current)}>
           {saved?(temporary?"Baseline in this tab":"Baseline saved"):"Save current resistances"}</button>
         <button className={button} onClick={clearSwap}>Clear swap</button>
-        {profile && <button className={button} onClick={()=>save(undefined)}>Forget baseline</button>}
+        {profile && <button className={button} onClick={()=>saveResistance(undefined)}>Forget baseline</button>}
       </div>
       <p className="text-xs leading-5 text-zinc-400">Fill all four totals to save this character’s current values and caps. Item bonuses and new caps are temporary. Gaps and changes use percentage points (pp). This estimates cap effects only. Verify conditional modifiers in game. <a className="underline" href="https://poe2db.tw/us/Elemental_Damage_Types">Resistance reference</a></p>
     </div>}
-  </section>;
+  </section></>;
 }

@@ -37,6 +37,10 @@ export function GuideData({ group, slug, title, children }: {
       </aside>
     )}
     {children}
+    {["rapid-shot","poe2-mercenary-rapid-shot-build","rain-of-arrows","poe2-ranger-rain-of-arrows-build"].includes(slug) &&
+      <aside className="bg-zinc-950 px-4 py-4 text-center text-sm font-bold text-cyan-200">
+        <Link className="inline-flex min-h-11 items-center underline" href="/tools/weapon-dps">Compare your current weapon and an upgrade in the DPS calculator →</Link>
+      </aside>}
     <GuideAdPreview />
     {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-6 text-sm text-zinc-300">

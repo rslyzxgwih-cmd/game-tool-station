@@ -16,6 +16,7 @@ const updated: Record<string, string> = {
   "/skills/ice-nova": "2026-12-19",
   "/about": "2026-12-19",
   "/privacy": "2026-12-20",
+  "/tools/weapon-dps": "2026-12-20",
   "/tools/support-gems": "2026-12-20",
   "": "2026-12-20",
   "/contact": "2026-12-19",
@@ -56,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/class-picker",
     "/tools/exitlag",
     "/tools/support-gems",
+    "/tools/weapon-dps",
   ].map((route) => ({
     url: absoluteUrl(route || "/"),
     lastModified: updated[route],

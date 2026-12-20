@@ -1,7 +1,7 @@
 import { NetChanges } from "./NetChanges";
 import { useState } from "react";
 import { stats } from "@/lib/gear";
-import { compareLoadouts, loadoutChecklist, putLoadout, type Pair, type SaveLoadouts, type Loadout } from "@/lib/loadouts";
+import { readLoadouts, compareLoadouts, loadoutChecklist, putLoadout, type Pair, type SaveLoadouts, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
 
 const signed=(n:number)=>n>0?"+"+n:String(n);
@@ -64,7 +64,8 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
         </label>)}
     </section>
     {added===b.name && <p role="status" className="mb-3 break-words text-sm text-cyan-200">Added {added} to this character. Comparing it with {a.name}.</p>}
-    <NetChanges key={JSON.stringify(b)} base={b} list={list} addPreview={addPreview} entries={entries} level={level}/>
+    <NetChanges key={JSON.stringify([b.name,b.totals,b.resistances])} base={b}
+      saveDraft={draft=>save(readLoadouts(list.map(item=>item===b ? {...item,draft} : item)),[a.name,b.name])} list={list} addPreview={addPreview} entries={entries} level={level}/>
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
         <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>

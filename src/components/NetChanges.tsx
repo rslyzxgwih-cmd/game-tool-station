@@ -4,13 +4,16 @@ import type { Entry } from "@/lib/planner";
 import { nameKey, nameLimit, upgradeName, type Loadout } from "@/lib/loadouts";
 import { stats } from "@/lib/gear";
 
-export function NetChanges({base,entries,level,list,addPreview}:{
+export function NetChanges({base,entries,level,list,addPreview,saveDraft}:{
+  saveDraft:(draft?:Changes)=>void;
   base:Loadout; entries:Entry[]; level:number; list:Loadout[]; addPreview:(name:string,item:Loadout)=>void;
 }) {
   const [inputs,setInputs]=useState<Changes>({});
   const [name,setName]=useState(()=>upgradeName(list,base.name));
   const duplicate=list.some(item=>nameKey(item.name)===nameKey(name));
   const preview=previewChanges(base,inputs,entries,level);
+  const matches=!!base.draft && [...attributeKeys,...resistanceKeys,...capKeys].every(k=>
+    (inputs[k]?.trim()??"")===(base.draft?.[k]??""));
   const field=(key:keyof Changes)=><label key={key} className="min-w-0">
     {key}
     <input aria-label={"Net "+key} type="text" placeholder="0" autoComplete="off"
@@ -18,7 +21,17 @@ export function NetChanges({base,entries,level,list,addPreview}:{
       value={inputs[key]??""} onChange={e=>setInputs({...inputs,[key]:e.target.value})}/>
   </label>;
   return <details className="mb-4 rounded-md border border-white/20 p-3 text-sm">
-    <summary className="cursor-pointer break-words py-2 font-bold text-cyan-100">Test an upgrade on {base.name}</summary>
+    <summary className="cursor-pointer break-words py-2 font-bold text-cyan-100">Test an upgrade on {base.name}{base.draft?" · Draft available":""}</summary>
+    {base.draft && <div className="mt-2 flex flex-wrap items-center gap-3 rounded border border-cyan-200/30 p-2">
+      <button className="min-h-11 rounded bg-cyan-100 px-3 font-bold text-zinc-950 disabled:opacity-60"
+        disabled={matches} onClick={()=>{
+          if (preview && !confirm("Replace the current preview inputs with your saved changes?")) return;
+          setInputs({...base.draft});
+        }}>{matches?"Draft matches preview":"Restore draft"}</button>
+      <button className="min-h-11 text-rose-200 underline" onClick={()=>{
+        if (confirm("Remove the upgrade draft for "+base.name+"? The saved loadout stays unchanged.")) saveDraft();
+      }}>Delete draft</button>
+    </div>}
     <p className="my-2 text-zinc-300">Enter new bonuses minus old bonuses. Replacing +6 Dex with +10 Dex means +4. Enter shared bonuses once. Blanks count as zero.</p>
     <p className="mb-3 text-xs text-zinc-400">Switching target sets clears unsaved changes. Copy checklist uses the saved set.</p>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{attributeKeys.map(field)}</div>
@@ -56,6 +69,14 @@ export function NetChanges({base,entries,level,list,addPreview}:{
         </>}
     </div>
     {preview?.proposed && <div className="mt-4 space-y-2 border-t border-cyan-300/20 pt-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+        <button className="min-h-11 rounded border border-cyan-200/50 px-3 font-semibold disabled:opacity-50"
+          disabled={matches} onClick={()=>{
+            if (base.draft && !confirm("Replace the previous draft for "+base.name+"?")) return;
+            saveDraft(inputs);
+          }}>{base.draft?"Update draft":"Save draft"}</button>
+        <p className="text-xs text-zinc-300" role="status">{matches?"Draft matches these inputs.":"Keep one set of changes per loadout. The new name is excluded."}</p>
+      </div>
       <label className="block font-semibold">New loadout name
         <input className="mt-1 block min-h-11 w-full rounded border border-white/20 bg-black px-2 text-base"
           maxLength={nameLimit} value={name} onChange={e=>setName(e.target.value)} aria-invalid={duplicate || !name.trim()}/>

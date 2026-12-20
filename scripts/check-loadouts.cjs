@@ -128,3 +128,20 @@ for(const bad of [null,[],{},["Maps"],["Maps","Maps"],["Maps","Missing"],["Maps"
 assert.equal(readPair(first,savedPair),undefined);
 assert.deepEqual(readPair(renamed,["Upgrade","Boss"]),["Upgrade","Boss"]);
 console.log("Comparison direction, character isolation, backup, stale references and legacy import passed");
+
+const draft={Dex:"+4","Fire cap":"+2",Chaos:"-3"};
+const drafted=readLoadouts([{...left,draft:{...draft,extra:"ignore"}},right]);
+assert.deepEqual(drafted[0].draft,draft);
+assert.equal(drafted[1].draft,undefined);
+assert.deepEqual(roundTrip({...original.characters[0],loadouts:drafted}).loadouts,drafted);
+assert.deepEqual(putLoadout(drafted,"Renamed",left.totals,left.name,left.resistances)[0].draft,draft);
+assert.equal(putLoadout(drafted,"Renamed",alt,left.name,left.resistances)[0].draft,undefined);
+assert.equal(putLoadout(drafted,"Renamed",left.totals,left.name,right.resistances)[0].draft,undefined);
+assert.deepEqual(readLoadouts([{...pair[0],draft}])[0].draft,{Dex:"+4"});
+for(const bad of [[],null,{Int:"-1"},{Dex:4},{Dex:"bad"},{"Fire cap":"20"},{Dex:"  "}])
+  assert.deepEqual(readLoadouts([{...left,draft:bad}]),[left]);
+const resumed=testNet(drafted[0].draft,drafted[0]);
+assert.equal(resumed.proposed.totals.Dex,21);
+assert.equal(resumed.proposed.resistances[0].cap,77);
+assert.equal(resumed.proposed.draft,undefined);
+console.log("Upgrade draft validation, isolated backup, rename, changed baseline and restore passed");

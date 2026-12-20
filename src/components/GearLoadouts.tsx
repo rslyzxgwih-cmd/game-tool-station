@@ -20,7 +20,7 @@ export function GearLoadouts({list,comparison,save,load,before,after,entries,lev
   function store(update:boolean) {
     if (!after || !name.trim() || (duplicate && (!update || duplicate!==active))) return;
     if (update && (!active || (active.resistances && !snapshot) ||
-      !confirm("Replace "+active.name+" with the displayed name and After totals?"))) return;
+      !confirm("Replace "+active.name+" with the displayed name and After totals?"+(active.draft?" Changing totals clears its upgrade draft.":"")))) return;
     const next=putLoadout(list,name,after,update?selected:undefined,snapshot);
     save(next,readPair(next,comparison?.map(n=>update && n===selected?name.trim():n)));
     setName(name.trim());
@@ -65,7 +65,7 @@ export function GearLoadouts({list,comparison,save,load,before,after,entries,lev
             select(l.name);setName(l.name);load(l);
             window.gtag?.("event","gear_loadout_load",{tool:"support_gems"});
           }} className={"h-full w-full rounded-md border p-3 text-left "+(active===l?"border-cyan-200 bg-cyan-950/50":"border-zinc-700")}>
-            <span className="block break-words font-bold text-cyan-100">{l.name}</span>
+            <span className="block break-words font-bold text-cyan-100">{l.name}{l.draft?" · Upgrade draft":""}</span>
             <span className="block text-zinc-300">{stats.map(k=>l.totals[k]+" "+k).join(" · ")}</span>
             <span className="block text-xs leading-5 text-zinc-300">{l.resistances ?
               "Uncapped / cap (%) · "+l.resistances.map((r,i)=>types[i]+" "+r.total+"/"+r.cap).join(" · ") :

@@ -1,8 +1,9 @@
+import { readDraft, type Changes } from "./changeInputs";
 import type { Entry } from "./planner";
 import { types, readProfile, type Profile } from "./resistances";
 import { compareGear, stats, validTotals, type Totals } from "./gear";
 
-export type Loadout = {name:string; totals:Totals; resistances?:Profile};
+export type Loadout = {name:string; totals:Totals; resistances?:Profile; draft?:Changes};
 export type Pair = [string,string];
 export type SaveLoadouts = (list:Loadout[],pair?:Pair)=>void;
 
@@ -28,8 +29,10 @@ export function readLoadouts(value:unknown):Loadout[] {
         names.has(nameKey(item.name)) || !validTotals(item.totals)) throw new Error("Invalid gear loadout");
     names.add(nameKey(item.name));
     const {Str,Dex,Int} = item.totals;
-    return {name:item.name.trim(),totals:{Str,Dex,Int},
+    const base:Loadout={name:item.name.trim(),totals:{Str,Dex,Int},
       ...(item.resistances===undefined ? {} : {resistances:readProfile(item.resistances)})};
+    const draft=readDraft(base,item.draft);
+    return draft ? {...base,draft} : base;
   });
 }
 
@@ -37,7 +40,11 @@ export function putLoadout(list:Loadout[],name:string,totals:Totals,original?:st
   const next={name,totals,resistances};
   if (original===undefined) return readLoadouts([...list,next]);
   if (!list.some(l=>l.name===original)) throw new Error("Unknown gear loadout");
-  return readLoadouts(list.map(l=>l.name===original ? next : l));
+  return readLoadouts(list.map(l=>{
+    if (l.name!==original) return l;
+    const same=stats.every(k=>l.totals[k]===totals[k]) && JSON.stringify(l.resistances)===JSON.stringify(resistances);
+    return same ? {...next,draft:l.draft} : next;
+  }));
 }
 
 export function compareLoadouts(a:Loadout,b:Loadout,entries:Entry[],level:number) {

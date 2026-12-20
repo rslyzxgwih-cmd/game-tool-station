@@ -145,3 +145,30 @@ assert.equal(resumed.proposed.totals.Dex,21);
 assert.equal(resumed.proposed.resistances[0].cap,77);
 assert.equal(resumed.proposed.draft,undefined);
 console.log("Upgrade draft validation, isolated backup, rename, changed baseline and restore passed");
+
+// 直接运行对比组件的回调，确保单套方案不产生自我比较记录。
+{
+  const vm=require("node:vm");
+  const react={useState:v=>[v,()=>{}],useRef:()=>({current:null}),useEffect:()=>{}};
+  const ctx={exports:{},window:{},require:id=>id==="react"?react:
+    id==="./NetChanges"?{NetChanges:"preview"}:
+    id.startsWith("@/lib/")?require("../src/"+id.slice(2)+".ts"):require(id)};
+  const code=ts.transpileModule(read("src/components/LoadoutComparison.tsx"),{compilerOptions:{
+    module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2020
+  }}).outputText;
+  vm.runInNewContext(code,ctx);
+  let list=[left],comparison;
+  const render=()=>ctx.exports.LoadoutComparison({list,entries:skills,level:14,comparison,
+    save:(next,pair)=>{list=next;comparison=pair;}});
+  assert.equal(render().type,"preview");
+  render().props.saveDraft(draft);
+  assert.equal(comparison,undefined);
+  assert.deepEqual(list[0].draft,draft);
+  render().props.addPreview("Trial",testNet(draft).proposed);
+  assert.deepEqual(Array.from(comparison),[left.name,"Trial"]);
+  assert.deepEqual(list[0],{...left,draft});
+  assert.equal(list[1].draft,undefined);
+  assert.equal(list[1].totals.Dex,21);
+  assert.equal(render().type,"details");
+  console.log("Single set draft and first upgrade comparison passed");
+}

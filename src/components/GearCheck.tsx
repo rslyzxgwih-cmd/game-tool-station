@@ -36,6 +36,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,compar
   const after = byItem ? swap.after : parseTotals(proposed);
   const display = byItem ? fields(after ?? undefined) : proposed;
   const result = before && after ? compareGear(entries,level,before,after) : null;
+  const single=loadouts.length===1 ? loadouts[0] : undefined;
   const matches = !!baseline && !!before && stats.every(k=>before[k]===baseline[k]);
   return <>
   <section className="rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
@@ -47,19 +48,20 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,compar
         setOpen(!open);
       }}>{open?"Close gear check":"Compare gear"}</button>
     </div>
-    {!open && comparison && <button className="mt-3 min-h-11 w-full break-words rounded-md border border-cyan-300/30 bg-cyan-950/40 px-3 py-2 text-left text-cyan-100"
+    {!open && (comparison || single) && <button className="mt-3 min-h-11 w-full break-words rounded-md border border-cyan-300/30 bg-cyan-950/40 px-3 py-2 text-left text-cyan-100"
       onClick={()=>{
         setOpen(true);
         window.gtag?.("event","gear_check_open",{tool:"support_gems"});
         requestAnimationFrame(()=>{
-          const panel=document.getElementById("saved-comparison");
+          const panel=document.getElementById(single?"upgrade-preview":"saved-comparison");
           if (panel instanceof HTMLDetailsElement) {
             panel.open=true;
             panel.querySelector("summary")?.focus({preventScroll:true});
             panel.scrollIntoView({block:"start"});
           }
         });
-      }}>Resume comparison · {comparison[0]} → {comparison[1]}</button>}
+      }}>{single ? (single.draft?"Open upgrade draft · ":"Test an upgrade · ")+single.name :
+        "Resume comparison · "+comparison?.join(" → ")}</button>}
     <div hidden={!open} className="mt-4 space-y-4">
       <p className="leading-6 text-zinc-300">Enter current character totals including the equipped item. Enter After totals directly or calculate them from item bonuses. Use whole numbers from 0 to 99,999. Only starting skill requirements are checked. Verify weapon type, actual gem level and other restrictions in game.</p>
       <div className="flex flex-wrap gap-2">

@@ -20,7 +20,7 @@ export function NetChanges({base,entries,level,list,addPreview,saveDraft}:{
       className="mt-1 block min-h-11 w-full rounded border border-white/20 bg-black px-2 text-base"
       value={inputs[key]??""} onChange={e=>setInputs({...inputs,[key]:e.target.value})}/>
   </label>;
-  return <details className="mb-4 rounded-md border border-white/20 p-3 text-sm">
+  return <details id="upgrade-preview" className="scroll-mt-40 mb-4 rounded-md border border-white/20 p-3 text-sm">
     <summary className="cursor-pointer break-words py-2 font-bold text-cyan-100">Test an upgrade on {base.name}{base.draft?" · Draft available":""}</summary>
     {base.draft && <div className="mt-2 flex flex-wrap items-center gap-3 rounded border border-cyan-200/30 p-2">
       <button className="min-h-11 rounded bg-cyan-100 px-3 font-bold text-zinc-950 disabled:opacity-60"
@@ -33,7 +33,9 @@ export function NetChanges({base,entries,level,list,addPreview,saveDraft}:{
       }}>Delete draft</button>
     </div>}
     <p className="my-2 text-zinc-300">Enter new bonuses minus old bonuses. Replacing +6 Dex with +10 Dex means +4. Enter shared bonuses once. Blanks count as zero.</p>
-    <p className="mb-3 text-xs text-zinc-400">Switching target sets clears unsaved changes. Copy checklist uses the saved set.</p>
+    <p className="mb-3 text-xs text-zinc-400">{list.length===1 ?
+      "Save a draft to return later, or save the preview as a second loadout to compare both sets." :
+      "Switching target sets clears unsaved changes. Copy checklist uses the saved set."}</p>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{attributeKeys.map(field)}</div>
     {base.resistances && <>
       <h5 className="mb-2 mt-4 font-semibold">Resistance changes in percentage points</h5>

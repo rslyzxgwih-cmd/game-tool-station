@@ -1,5 +1,5 @@
 import { NetChanges } from "./NetChanges";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { stats } from "@/lib/gear";
 import { readLoadouts, compareLoadouts, loadoutChecklist, putLoadout, type Pair, type SaveLoadouts, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
@@ -10,10 +10,17 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
   comparison?:Pair; save:SaveLoadouts; list:Loadout[]; entries:Entry[]; level:number;
 }) {
   const a=list.find(l=>l.name===comparison?.[0])??list[0];
-  const b=list.find(l=>l.name===comparison?.[1] && l!==a)??list.find(l=>l!==a)!;
-  const {gear,resists}=compareLoadouts(a,b,entries,level);
+  const b=list.find(l=>l.name===comparison?.[1] && l!==a)??list.find(l=>l!==a)??a;
+  const panel=useRef<HTMLDetailsElement>(null);
   const [copy,setCopy]=useState<{text:string;ok:boolean}|null>(null);
   const [added,setAdded]=useState("");
+  useEffect(()=>{
+    if (added && panel.current) {
+      panel.current.open=true;
+      panel.current.querySelector("summary")?.focus({preventScroll:true});
+      panel.current.scrollIntoView({block:"start"});
+    }
+  },[added]);
   function addPreview(name:string,item:Loadout) {
     const next=putLoadout(list,name,item.totals,undefined,item.resistances);
     save(next,[b.name,name.trim()]);
@@ -21,10 +28,15 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
     setCopy(null);
     window.gtag?.("event","gear_loadout_save",{tool:"support_gems"});
   }
+  const simulator=<NetChanges key={JSON.stringify([b.name,b.totals,b.resistances])} base={b}
+    saveDraft={draft=>save(readLoadouts(list.map(item=>item===b ? {...item,draft} : item)),a===b?undefined:[a.name,b.name])}
+    list={list} addPreview={addPreview} entries={entries} level={level}/>;
+  if (a===b) return simulator;
+  const {gear,resists}=compareLoadouts(a,b,entries,level);
   const checklist=loadoutChecklist(b,gear,level);
   const excluded=gear.rows.filter(r=>r.state==="unknown" || r.state==="future").length;
   const affected=gear.rows.filter(r=>["lost","gained","short"].includes(r.state));
-  return <details id="saved-comparison" onToggle={e=>{
+  return <details ref={panel} id="saved-comparison" onToggle={e=>{
     if (e.currentTarget.open && !comparison) save(list,[a.name,b.name]);
   }} className="scroll-mt-40 rounded-lg border border-cyan-300/25 bg-zinc-950 px-3">
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Compare two saved loadouts</summary>
@@ -64,8 +76,7 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
         </label>)}
     </section>
     {added===b.name && <p role="status" className="mb-3 break-words text-sm text-cyan-200">Added {added} to this character. Comparing it with {a.name}.</p>}
-    <NetChanges key={JSON.stringify([b.name,b.totals,b.resistances])} base={b}
-      saveDraft={draft=>save(readLoadouts(list.map(item=>item===b ? {...item,draft} : item)),[a.name,b.name])} list={list} addPreview={addPreview} entries={entries} level={level}/>
+    {simulator}
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
         <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>

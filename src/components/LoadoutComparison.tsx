@@ -1,13 +1,13 @@
 import { NetChanges } from "./NetChanges";
 import { useState } from "react";
 import { stats } from "@/lib/gear";
-import { compareLoadouts, loadoutChecklist, type Loadout } from "@/lib/loadouts";
+import { compareLoadouts, loadoutChecklist, putLoadout, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
 
 const signed=(n:number)=>n>0?"+"+n:String(n);
 
-export function LoadoutComparison({list,entries,level}:{
-  list:Loadout[]; entries:Entry[]; level:number;
+export function LoadoutComparison({list,entries,level,save}:{
+  save:(list:Loadout[])=>void; list:Loadout[]; entries:Entry[]; level:number;
 }) {
   const [from,setFrom]=useState(list[0].name);
   const [to,setTo]=useState(list[1].name);
@@ -15,6 +15,16 @@ export function LoadoutComparison({list,entries,level}:{
   const b=list.find(l=>l.name===to && l!==a)??list.find(l=>l!==a)!;
   const {gear,resists}=compareLoadouts(a,b,entries,level);
   const [copy,setCopy]=useState<{text:string;ok:boolean}|null>(null);
+  const [added,setAdded]=useState("");
+  function addPreview(name:string,item:Loadout) {
+    const next=putLoadout(list,name,item.totals,undefined,item.resistances);
+    save(next);
+    setFrom(b.name);
+    setTo(name.trim());
+    setAdded(name.trim());
+    setCopy(null);
+    window.gtag?.("event","gear_loadout_save",{tool:"support_gems"});
+  }
   const checklist=loadoutChecklist(b,gear,level);
   const excluded=gear.rows.filter(r=>r.state==="unknown" || r.state==="future").length;
   const affected=gear.rows.filter(r=>["lost","gained","short"].includes(r.state));
@@ -26,6 +36,7 @@ export function LoadoutComparison({list,entries,level}:{
         {i?"To":"From"}
         <select value={item.name} className="mt-1 block min-h-11 w-full rounded border border-white/20 bg-zinc-900 px-2"
           onChange={e=>{
+            setAdded("");
             const value=e.target.value;
             if(i===0){setFrom(value);setTo(value===b.name?a.name:b.name);}
             else {setTo(value);setFrom(value===a.name?b.name:a.name);}
@@ -34,7 +45,7 @@ export function LoadoutComparison({list,entries,level}:{
         </select>
       </label>)}
       <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
-        onClick={()=>{setFrom(b.name);setTo(a.name);}}>Swap sides</button>
+        onClick={()=>{setAdded("");setFrom(b.name);setTo(a.name);}}>Swap sides</button>
     </div>
     <section className="mb-4 rounded-md border border-cyan-200/20 bg-cyan-950/30 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -55,7 +66,8 @@ export function LoadoutComparison({list,entries,level}:{
             value={checklist.text} onFocus={e=>e.currentTarget.select()}/>
         </label>)}
     </section>
-    <NetChanges key={JSON.stringify(b)} base={b} entries={entries} level={level}/>
+    {added===b.name && <p role="status" className="mb-3 break-words text-sm text-cyan-200">Added {added} to this character. Comparing it with {a.name}.</p>}
+    <NetChanges key={JSON.stringify(b)} base={b} list={list} addPreview={addPreview} entries={entries} level={level}/>
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
         <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>

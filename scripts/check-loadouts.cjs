@@ -94,3 +94,20 @@ assert.equal(testNet({"Cold cap":"+3","All elemental":"+2",Cold:"1"}).resists[1]
 assert.equal(testNet({"Fire cap":"+1"},pair[0]),null);
 assert.equal(JSON.stringify([left,right]),originalPair);
 console.log("Cap changes, effective values, buffers, range checks and legacy sets passed");
+
+const {upgradeName}=require("../src/lib/loadouts.ts");
+assert.equal(upgradeName(pair,"Boss"),"Boss upgrade");
+assert.equal(upgradeName([...pair,{name:"ＢＯＳＳ UPGRADE"},{name:"Boss upgrade 2"}],"Boss"),"Boss upgrade 3");
+const longName=upgradeName([],"x".repeat(31)+"🎮");
+assert.equal(longName,"x".repeat(31)+" upgrade");
+const upgraded=testNet({Dex:"+4","Fire cap":"+2",Fire:"-5","Chaos":"+8"}).proposed;
+const stored=putLoadout([left,right],upgradeName([left,right],left.name),upgraded.totals,undefined,upgraded.resistances);
+const restored=roundTrip({...original.characters[0],loadouts:stored}).loadouts;
+assert.deepEqual(restored.slice(0,2),[left,right]);
+assert.equal(restored[2].totals.Dex,21);
+assert.deepEqual(restored[2].resistances[0],{total:95,cap:77});
+assert.equal(restored[2].resistances[3].total,-12);
+assert.equal(testNet({Dex:"1"},restored[2]).proposed.totals.Dex,22);
+const legacyUpgrade=testNet({Dex:"4"},pair[0]).proposed;
+assert.equal(putLoadout(pair,"Extra",legacyUpgrade.totals,undefined,legacyUpgrade.resistances)[2].resistances,undefined);
+console.log("Preview naming, original isolation, absolute values, backup and legacy data passed");

@@ -61,3 +61,18 @@ export function loadoutChecklist(destination:Loadout,gear:ReturnType<typeof comp
   const title="Gear checklist · "+destination.name;
   return {title,lines,text:[title,...lines].join("\n")};
 }
+
+// 为试算生成未占用的名称，截断时保留完整的 Unicode 码点。
+export function upgradeName(list:Loadout[],base:string) {
+  const used=new Set(list.map(l=>nameKey(l.name)));
+  for (let n=1; ;n++) {
+    const tail=n===1?" upgrade":" upgrade "+n;
+    let prefix="";
+    for (const char of base) {
+      if (prefix.length+char.length+tail.length>nameLimit) break;
+      prefix+=char;
+    }
+    const candidate=prefix.trimEnd()+tail;
+    if (!used.has(nameKey(candidate))) return candidate;
+  }
+}

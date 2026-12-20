@@ -1,0 +1,28 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const script=fs.readFileSync("ops/revenue.html","utf8").split("<script>")[1].split("</script>")[0];
+const {importWeeks,keys,legacyKeys}=vm.runInNewContext(script.split("const el=id=>")[0]+
+ 'const el=()=>({options:[{value:"SGD"},{value:"USD"}]});'+
+ script.slice(script.indexOf("function validate"),script.indexOf("let raw=null"))+
+ ';({importWeeks,keys,legacyKeys})');
+const csv=(fields,rows)=>"\uFEFFweek,currency,"+fields.join(",")+"\r\n"+rows.map(row=>[row.week,row.currency,...fields.map(k=>row[k]??"")].join(",")).join("\r\n");
+const one={week:"2026-12-14",currency:"SGD",paid:0,commission:1.2,estimated:2.57,adviews:1300};
+const two={...one,currency:"USD",paid:3};
+const restored=importWeeks(csv(legacyKeys,[one]),[]).additions[0];
+assert.equal(restored.estimated,null);
+assert.equal(restored.paid,0);
+const result=importWeeks(csv(keys,[one,two]),[restored]);
+assert.equal(result.conflicts,1);
+assert.equal(result.additions.length,1);
+assert.equal(result.additions[0].estimated,2.57);
+for(const patch of [{},{currency:"??"},{week:"2026-12-15"},{paid:"=2+1",currency:"USD"},{estimated:"1.222",currency:"USD"},{week:"2026-02-30"}])
+ assert.throws(()=>importWeeks(csv(keys,[one,{...one,...patch}]),[]));
+assert.throws(()=>importWeeks("x,y\n1,2",[]));
+const pages=fs.readFileSync(".next/server/app/sitemap.xml.body","utf8").matchAll(/<loc>https:\/\/poe2startertools.com\/(.*?)<\/loc>/g);
+let count=0;
+for(const [,path] of pages){
+ const html=fs.readFileSync(".next/server/app/"+(path||"index")+".html","utf8");
+ assert(!/adsbygoogle|Local layout preview|pagead2\.googlesyndication\.com/.test(html),path);
+ count++;
+}
+assert(count>0);
+console.log("CSV restoration, currency isolation, conflict handling and ad-free HTML passed",count);

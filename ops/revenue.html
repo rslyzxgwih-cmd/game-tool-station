@@ -22,16 +22,26 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 <p>新版本每轮排查的开始、完成、路由建议和对比各计一次，重置后另计。旧版完成次数可能包含改选答案，跨版本请分开复盘。</p>
 <div class="grid" id="metrics"></div></section>
 <section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
-<section><h2>04　本周复盘</h2><div id="advice"></div>
+<section><h2>04　AdSense</h2><p>只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
+<section><h2>05　本周复盘</h2><div id="advice"></div>
 <p>外链曝光和点击按事件计数，修改答案、重新展示或重复点击可能造成差异。每次合作方点击对应的核准佣金仅供同周期比较。</p>
 <button id="save">保存本周</button><button class="alt" id="fresh">清空输入</button><span id="notice" role="status"></span></section>
 <section><h2>历史记录</h2><p>点击日期载入。不同币种分开显示。清除浏览器数据或移动文件可能导致历史不可见，建议定期导出。</p>
-<div style="overflow:auto"><table><thead><tr><th>周一</th><th>币种</th><th>排查完成率</th><th>外链点击 / 曝光</th><th>核准订单</th><th>核准佣金</th><th>到账</th></tr></thead><tbody id="history"></tbody></table></div>
+<div style="overflow:auto"><table><thead><tr><th>周一</th><th>币种</th><th>排查完成率</th><th>外链点击 / 曝光</th><th>核准订单</th><th>核准佣金</th><th>联盟到账</th><th>广告预估</th></tr></thead><tbody id="history"></tbody></table></div>
+<details><summary>导入已导出的周报 CSV</summary>
+<p>选择本工具导出的 UTF-8 CSV，或粘贴含表头的记录。会先校验全部行，再预览新增和冲突。同周同币种的记录保留本地版本，需更新时可点击历史日期手动调整。</p>
+<input type="file" accept=".csv,text/csv" aria-label="选择周报文件" id="file">
+<textarea id="backup" rows="4" aria-label="周报 CSV 内容" placeholder="在此粘贴含表头的周报 CSV"></textarea>
+<button id="preview">检查周报</button><button id="merge" disabled>导入新增记录</button>
+<div id="summary" role="status"></div></details>
 <button id="download" class="alt">导出历史 CSV</button></section>
 <script>
 const events={lag_cta_view:"站内排查入口曝光",lag_guide_open:"点击排查入口",lag_check_start:"开始排查",lag_check_complete:"完成排查",lag_route_ready:"出现路由测试建议",affiliate_cta_view:"推广链接曝光",affiliate_click:"推广链接点击",lag_comparison_done:"填完对比读数"};
 const sales={clicks:"合作方记录的点击",orders:"核准首订订单",commission:"核准佣金",paid:"本周实际到账"};
-const keys=Object.keys({...events,...sales});
+const legacyKeys=Object.keys({...events,...sales});
+const ads={adviews:"广告页浏览量",estimated:"AdSense 预估收入"};
+const keys=[...legacyKeys,...Object.keys(ads)];
+const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
  const str=String(s).trim();
@@ -71,7 +81,7 @@ const storeKey="poe2-revenue-weekly-v1";
 let reports=[];
 function read(){
  const data={week:el("week").value,currency:el("currency").value};
- for(const k of keys)data[k]=numberValue(el(k).value,["paid","commission"].includes(k));
+ for(const k of keys)data[k]=numberValue(el(k).value,monetary(k));
  return data;
 }
 function render(){
@@ -83,6 +93,7 @@ function render(){
    const div=add(el("cards"),"div",label);add(div,"strong",val);
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
+  add(el("advice"),"p","AdSense 每千次网页浏览预估收入 "+(d.adviews&&d.estimated!=null?d.currency+" "+(1000*d.estimated/d.adviews).toFixed(2):"—"));
   for(const s of analysisOf(d))add(el("advice"),"p",s);
  }catch(e){el("notice").textContent=e.message}
 }
@@ -92,17 +103,17 @@ function load(d){
 }
 function historyTable(){
  const h=el("history");h.replaceChildren();
- if(!reports.length)add(add(h,"tr",""),"td","尚无已保存记录").colSpan=7;
+ if(!reports.length)add(add(h,"tr",""),"td","尚无已保存记录").colSpan=8;
  for(const d of reports){
   const tr=add(h,"tr","");
   const button=add(add(tr,"td",""),"button",d.week);
   button.className="alt";button.onclick=()=>{load(d);window.scrollTo(0,0)};
-  for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid)])add(tr,"td",value);
+  for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid),money(d.estimated)])add(tr,"td",value);
  }
 }
-for(const [id,group] of [["metrics",events],["sales",sales]])for(const [key,label] of Object.entries(group)){
+for(const [id,group] of [["metrics",events],["sales",sales],["ads",ads]])for(const [key,label] of Object.entries(group)){
  const box=add(el(id),"label",label);
- const input=add(box,"input","");input.id=key;input.inputMode=["paid","commission"].includes(key)?"decimal":"numeric";input.placeholder="待核实";
+ const input=add(box,"input","");input.id=key;input.inputMode=monetary(key)?"decimal":"numeric";input.placeholder="待核实";
  if(id==="metrics")add(box,"small",key);
 }
 document.addEventListener("input",render);
@@ -116,21 +127,78 @@ el("extract").onclick=()=>{
 };
 el("fresh").onclick=()=>load({currency:el("currency").value});
 function validate(d){
- if(!/^\d{4}-\d\d-\d\d$/.test(d.week)||new Date(d.week+"T00:00:00Z").getUTCDay()!==1)throw Error("请选择周一作为周期起点。");
+ if(typeof d.week!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d.week)||new Date(d.week+"T00:00:00Z").getUTCDay()!==1||new Date(d.week+"T00:00:00Z").toISOString().slice(0,10)!==d.week)throw Error("请选择周一作为周期起点。");
  if(!d.currency||![...el("currency").options].some(o=>o.value===d.currency))throw Error("请确认币种。");
  if(keys.every(k=>d[k]==null))throw Error("请至少录入一项数据。");
- return Object.fromEntries([["week",d.week],["currency",d.currency],...keys.map(k=>[k,numberValue(d[k],["paid","commission"].includes(k))])]);
+ return Object.fromEntries([["week",d.week],["currency",d.currency],...keys.map(k=>[k,numberValue(d[k],monetary(k))])]);
+}
+function importWeeks(text,existing){
+ const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ const cols=lines.shift().split(",");
+ if(![keys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(!lines.length)throw Error("没有数据行。");
+ const id=d=>d.week+"|"+d.currency;
+ const known=new Set(existing.map(id)),seen=new Set(),additions=[];
+ let conflicts=0;
+ for(const [i,line] of lines.entries()){
+  try{
+   const cells=line.split(",");
+   if(cells.length!==cols.length)throw Error("列数有误。");
+   const d=validate(Object.fromEntries(cols.map((k,j)=>[k,cells[j].trim()||null])));
+   if(seen.has(id(d)))throw Error("文件中同周同币种重复。");
+   seen.add(id(d));
+   if(known.has(id(d)))conflicts++;else additions.push(d);
+  }catch(e){throw Error("第 "+(i+2)+" 行，"+e.message);}
+ }
+ return {additions,conflicts};
 }
 let raw=null;
+function persist(next){
+ if(localStorage.getItem(storeKey)!==raw)throw Error("历史记录已变化，请先核对其他窗口并刷新。");
+ const value=JSON.stringify(next);localStorage.setItem(storeKey,value);raw=value;
+ reports=next;historyTable();invalidate();
+}
+let pending=null;
+function invalidate(){
+ pending=null;el("merge").disabled=true;el("summary").textContent="";
+}
+function inspect(){
+ invalidate();
+ try{
+  const {additions,conflicts}=importWeeks(el("backup").value,reports);
+  pending=additions;
+  el("summary").textContent="可新增 "+additions.length+" 条，保留已有记录 "+conflicts+" 条。"+additions.slice(0,6).map(d=>d.week+" "+d.currency).join("、");
+  el("merge").disabled=!additions.length;
+ }catch(e){el("summary").textContent=e.message;}
+}
+el("backup").oninput=invalidate;
+el("preview").onclick=inspect;
+el("file").onchange=async()=>{
+ invalidate();
+ const f=el("file").files[0]; if(!f)return;
+ try{
+  if(f.size>2000000)throw Error("文件过大，请分批导入。");
+  const text=await f.text();
+  if(el("file").files[0]!==f)return;
+  el("backup").value=text;inspect();
+ }catch(e){el("summary").textContent=e.message;}
+};
+el("merge").onclick=()=>{
+ if(!pending?.length)return;
+ try{
+  const n=pending.length;
+  persist([...reports,...pending].sort((a,b)=>b.week.localeCompare(a.week)));
+  el("backup").value="";el("file").value="";
+  el("summary").textContent="已导入 "+n+" 条。";
+ }catch(e){el("summary").textContent="未导入。"+e.message;}
+};
 el("save").onclick=()=>{
  try{
   const d=validate(read());
   const match=r=>r.week===d.week&&r.currency===d.currency;
   if(reports.some(match)&&!confirm("更新该周同币种的已有记录？"))return;
   const next=[...reports.filter(r=>!match(r)),d].sort((a,b)=>b.week.localeCompare(a.week));
-  if(localStorage.getItem(storeKey)!==raw)throw Error("历史记录已变化，请先核对其他窗口并刷新。");
-  const value=JSON.stringify(next);localStorage.setItem(storeKey,value);raw=value;
-  reports=next;historyTable();el("notice").textContent="已保存到本浏览器。";
+  persist(next);el("notice").textContent="已保存到本浏览器。";
  }catch(e){el("notice").textContent="未保存。"+e.message}
 };
 el("download").onclick=()=>{

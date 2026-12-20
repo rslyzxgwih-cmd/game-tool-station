@@ -5,7 +5,10 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { siteConfig } from "@/lib/seo";
 import "./globals.css";
 
+// 仅在配置了真实发布商编号后输出站点验证标记，不启用广告。
+const publisher=process.env.ADSENSE_PUBLISHER_ID?.trim();
 export const metadata: Metadata = {
+  ...(publisher && /^ca-pub-\d{16}$/.test(publisher) ? {other:{"google-adsense-account":publisher}} : {}),
   metadataBase: new URL(siteConfig.url),
   title: {
     default: "POE2 Starter Tools",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { absoluteUrl, siteConfig } from "@/lib/seo";
 
+import { GuideAdPreview } from "./GuideAdPreview";
 import { JsonLd } from "@/components/JsonLd";
 
 export function WebsiteData() {
@@ -36,6 +37,7 @@ export function GuideData({ group, slug, title, children }: {
       </aside>
     )}
     {children}
+    <GuideAdPreview />
     {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-6 text-sm text-zinc-300">
         {latencyChecks[slug]}{" "}

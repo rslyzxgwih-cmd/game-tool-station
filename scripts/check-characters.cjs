@@ -69,3 +69,27 @@ assert.equal(library.characters[0].shopping,undefined);
 for(const bad of [null,{...shopping,budgets:{"Divine Orb":"-1"}},{...shopping,items:[...shopping.items,...shopping.items]}])
   assert.throws(()=>roundTrip({...library.characters[0],shopping:bad}));
 console.log("Character shopping list isolation, validation and backups passed");
+
+{
+  const {homeProgress}=require("../src/lib/homeProgress.ts");
+  const {initialLibrary}=require("../src/lib/characters.ts");
+  const raw=lib=>JSON.stringify({version:2,...lib});
+  assert.equal(homeProgress(null,null),null);
+  assert.equal(homeProgress(raw(initialLibrary()),null),null);
+  assert.equal(homeProgress(null,JSON.stringify(legacy)).skills,1);
+  const active=homeProgress(raw(other),null);
+  assert.equal(active.name,"Monk");
+  const original=homeProgress(raw({...other,active:0}),null);
+  assert.equal(original.name,"Ranger");
+  assert.equal(original.pending,0);
+  assert.equal(original.skills,1);
+  const char={...other.characters[0],goals:[{text:"Private note",done:false}],shopping:{...shopping,items:shopping.items.map(i=>({...i,bought:false}))}};
+  const summary=homeProgress(raw({characters:[char],active:0}),null);
+  assert.equal(summary.pending,1);
+  assert.equal(summary.goals,1);
+  assert.equal(JSON.stringify(summary).includes("Private note"),false);
+  for(const invalid of ["broken","{}",raw({...other,active:99}),raw({characters:[{...char,shopping:{}}],active:0})])
+    assert.equal(homeProgress(invalid,null),null);
+  assert(!read(root+"index.html").includes("Saved locally · Level"));
+  console.log("Homepage summary: active character, legacy, empty, corrupt and private goal text passed");
+}

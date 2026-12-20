@@ -1,3 +1,4 @@
+import { HomeResume } from "@/components/HomeResume";
 import { WebsiteData } from "@/components/GuideData";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -144,7 +145,8 @@ export default function HomePage() {
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#030304] to-transparent" />
 
         <div className="relative mx-auto flex min-h-[760px] max-w-7xl flex-col justify-between px-4 py-8 md:py-10">
-          <div className="max-w-4xl pt-10 md:pt-20">
+          <HomeResume/>
+          <div className="max-w-4xl pt-10 peer-[]:py-6 md:pt-20 md:peer-[]:py-6">
             <p className="text-xs font-black uppercase tracking-[0.26em] text-amber-200">POE2 companion product</p>
             <h1 className="mt-5 max-w-6xl text-[3.05rem] font-black leading-[0.92] text-white drop-shadow-[0_10px_42px_rgba(0,0,0,0.72)] md:text-[6.4rem]">
               Find your next Path of Exile 2 build.

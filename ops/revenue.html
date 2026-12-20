@@ -59,7 +59,9 @@ events.gear_price_target_save="保存或修改目标价";
 events.gear_price_targets_open="查看目标价提醒";
 const targetKeys=[...priceKeys,"gear_price_target_save","gear_price_targets_open"];
 events.character_dashboard_open="从角色仪表盘进入工具";
-const keys=[...targetKeys,"character_dashboard_open"];
+const dashboardKeys=[...targetKeys,"character_dashboard_open"];
+events.home_character_resume="首页继续角色计划";
+const keys=[...dashboardKeys,"home_character_resume"];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -156,7 +158,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

@@ -4,7 +4,11 @@ const fs = require("node:fs");
 const ts = require("typescript");
 const vm = require("node:vm");
 const read = file => fs.readFileSync(file, "utf8");
-const ctx = { exports: {} };
+const keys={exports:{}};
+vm.runInNewContext(ts.transpileModule(read("src/lib/characterKeys.ts"),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+}).outputText,keys);
+const ctx = { exports: {},require:id=>{assert.equal(id,"./characterKeys");return keys.exports;} };
 vm.runInNewContext(ts.transpileModule(read("src/lib/planner.ts"), {
   compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
 }).outputText, ctx);

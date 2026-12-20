@@ -75,6 +75,24 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     return () => window.removeEventListener("hashchange", openHash);
   }, [entries,templates]);
 
+  // 首页链接只带固定的工具名称。等角色存档加载后再定位折叠面板。
+  useEffect(()=>{
+    if(!ready)return;
+    function resume(){
+      const hash=location.hash;
+      if(!hash.startsWith("#resume-"))return;
+      if(hash==="#resume-history" && document.getElementById("upgrade-history"))return navigateGear.current?.("history");
+      if(hash==="#resume-targets" && document.getElementById("price-targets"))return navigateGear.current?.("targets");
+      if(hash==="#resume-shopping")return navigateGear.current?.("shopping");
+      const section=document.getElementById(hash==="#resume-skills"?"saved-skills":"character-overview");
+      section?.focus({preventScroll:true});
+      section?.scrollIntoView({block:"start"});
+    }
+    resume();
+    window.addEventListener("hashchange",resume);
+    return ()=>window.removeEventListener("hashchange",resume);
+  },[ready]);
+
   function dismiss() {
     setPreset("");
     if (location.hash.startsWith("#build=")) window.history.replaceState(null,"",location.pathname+location.search);

@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect,useState } from "react";
+import { hiddenKey,legacyKey,libraryKey } from "@/lib/characterKeys";
+import type { HomeSummary } from "@/lib/homeProgress";
+
+export function HomeResume(){
+  const [summary,setSummary]=useState<HomeSummary|null>(null);
+  const [hidden,setHidden]=useState(false);
+  useEffect(()=>{
+    let revision=0;
+    async function refresh(){
+      const current=++revision;
+      try{
+        const raw=localStorage.getItem(libraryKey);
+        const legacy=raw===null?localStorage.getItem(legacyKey):null;
+        if(!raw&&!legacy){setSummary(null);return;}
+        const hide=localStorage.getItem(hiddenKey)==="1";
+        const {homeProgress}=await import("@/lib/homeProgress");
+        if(current!==revision)return;
+        setHidden(hide);setSummary(homeProgress(raw,legacy));
+      }catch{if(current===revision)setSummary(null);}
+    }
+    function changed(event:StorageEvent){
+      if(event.key===null||[libraryKey,legacyKey,hiddenKey].includes(event.key))void refresh();
+    }
+    void refresh();
+    window.addEventListener("storage",changed);
+    window.addEventListener("pageshow",refresh);
+    return ()=>{revision++;window.removeEventListener("storage",changed);window.removeEventListener("pageshow",refresh);};
+  },[]);
+  if(!summary)return null;
+  function toggle(){
+    setHidden(!hidden);
+    try{if(hidden)localStorage.removeItem(hiddenKey);else localStorage.setItem(hiddenKey,"1");}catch{/* 仅在本页切换显示。 */}
+  }
+  function track(destination:string){
+    window.gtag?.("event","home_character_resume",{tool:"support_gems",destination});
+  }
+  if(hidden)return <button className="peer min-h-11 self-start text-sm font-semibold text-amber-100 underline" onClick={toggle}>Show saved progress</button>;
+  const {name,level,done,goals,skills,pending,hits,plans}=summary;
+  const counts=[goals?done+"/"+goals+" goals":"",skills?skills+" saved skill"+(skills===1?"":"s"):"",
+    pending?pending+" to buy":"",plans?plans+" saved plan"+(plans===1?"":"s"):""].filter(Boolean);
+  const shortcut=hits?["targets",hits+" price target"+(hits===1?"":"s")+" met"]:
+    plans?["history","Saved plans"]:pending?["shopping","Shopping list"]:skills?["skills","Skill checklist"]:null;
+  return <aside aria-label="Saved character" className="peer relative flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-amber-200/35 bg-zinc-950/90 px-4 py-3 shadow-lg sm:pr-20">
+    <div className="min-w-0 flex-1 basis-64">
+      <p className="pr-12 text-xs font-bold uppercase tracking-widest text-amber-200 sm:pr-0">Saved locally · Level {level}</p>
+      <p className="mt-1 break-words text-xl font-bold leading-tight">{name}</p>
+      {!!counts.length && <p className="mt-1 text-sm text-zinc-300">{counts.join(" · ")}</p>}
+    </div>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+      <Link href="/tools/support-gems#resume-dashboard" prefetch={false} onClick={()=>track("dashboard")}
+        className="inline-flex min-h-11 items-center rounded-md bg-amber-200 px-4 text-zinc-950 hover:bg-amber-100">Continue character →</Link>
+      {shortcut && <Link href={"/tools/support-gems#resume-"+shortcut[0]} prefetch={false} onClick={()=>track(shortcut[0])}
+        className="inline-flex min-h-11 items-center text-cyan-100 underline underline-offset-4">{shortcut[1]}</Link>}
+      <button className="absolute right-1 top-0 min-h-11 min-w-12 text-xs text-zinc-300 hover:text-white sm:top-1/2 sm:-translate-y-1/2" aria-label="Hide saved progress" onClick={toggle}>Hide</button>
+    </div>
+  </aside>;
+}

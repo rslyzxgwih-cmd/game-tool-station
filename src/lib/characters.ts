@@ -29,7 +29,7 @@ export type Character = {
   plans: Plan[];
 };
 export type Library = { active: number; characters: Character[] };
-export const libraryKey = "poe2-characters-v2";
+export { libraryKey } from "./characterKeys";
 
 export function initialLibrary(plans: Plan[] = []): Library {
   return {active: 0, characters: [{

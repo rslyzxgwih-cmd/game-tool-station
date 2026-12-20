@@ -116,3 +116,4 @@ assert.equal(report.extract("gear_plan_save,7\ngear_plan_restore,3").gear_plan_r
 assert.equal(report.extract("gear_prices_open,5").gear_prices_open,5);
 assert.equal(report.extract("gear_price_target_save,4\ngear_price_targets_open,2").gear_price_targets_open,2);
 assert.equal(report.extract("character_dashboard_open,2").character_dashboard_open,2);
+assert.equal(report.extract("home_character_resume,3").home_character_resume,3);

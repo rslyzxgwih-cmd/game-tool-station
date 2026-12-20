@@ -12,7 +12,7 @@ export type Entry = {
 };
 
 export type Plan = { slug: string; found: string[] };
-export const storageKey = "poe2-support-plans-v1";
+export { legacyKey as storageKey } from "./characterKeys";
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/['’]/g, "").replace(/[-_]+/g, " ").trim();

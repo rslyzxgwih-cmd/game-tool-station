@@ -22,7 +22,7 @@ export function CharacterDashboard({character,index,jump}:{
       <span className="mt-0.5 line-clamp-2 break-words text-xs leading-4 text-zinc-300">{detail}</span>
     </button>;
   }
-  return <section aria-label="Character dashboard" className="mt-4 space-y-3 border-t border-white/10 pt-4 text-sm">
+  return <section id="character-overview" tabIndex={-1} aria-label="Character dashboard" className="scroll-mt-48 mt-4 space-y-3 border-t border-white/10 pt-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="font-bold text-white">Character dashboard</h2>
       <span className="min-w-0 break-words text-xs text-zinc-300">{character.name} · Level {character.level}</span>

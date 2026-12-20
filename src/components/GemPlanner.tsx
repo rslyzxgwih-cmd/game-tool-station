@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { restore, search, storageKey, toggleFound, type Entry, type Plan } from "@/lib/planner";
+import { useEffect, useRef, useState } from "react";
+import { CharacterPanel } from "./CharacterPanel";
+import { initialLibrary, libraryKey, loadLibrary, updateCharacter, type Library, type Template } from "@/lib/characters";
+import { search, storageKey, toggleFound, type Entry, type Plan } from "@/lib/planner";
 
 const button = "min-h-11 rounded-md border px-3 py-2 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-200";
 const off = " border-white/15 bg-white/5 text-zinc-200 hover:border-cyan-200/60";
@@ -16,10 +18,14 @@ function event(name: "gem_select" | "gem_save" | "gem_resume" | "gem_check") {
   window.gtag?.("event", name, { tool: "support_gems" });
 }
 
-export function GemPlanner({ entries }: { entries: Entry[] }) {
-  const [plans, setPlans] = useState<Plan[]>([]);
+export function GemPlanner({ entries, templates }: { entries: Entry[]; templates: Template[] }) {
+  const [library, setLibrary] = useState<Library>(() => initialLibrary());
+  const [preset, setPreset] = useState("");
+  const plans = library.characters[library.active].plans;
   const [ready, setReady] = useState(false);
-  const [local, setLocal] = useState(true);
+  const [storageError, setStorageError] = useState("");
+  const snapshot = useRef<string | null>(null);
+  const storageWarning = "Storage unavailable. Export a backup before leaving this page.";
   const [current, setCurrent] = useState("rapid-shot");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
@@ -33,27 +39,66 @@ export function GemPlanner({ entries }: { entries: Entry[] }) {
   const groups = Array.from(new Set(entries.map(e => e.group))).sort();
 
   useEffect(() => {
-    let previous: Plan[] = [];
+    let previous = initialLibrary();
     try {
-      previous = restore(localStorage.getItem(storageKey), entries);
-      setPlans(previous);
-    } catch { setLocal(false); }
+      const raw = localStorage.getItem(libraryKey);
+      snapshot.current = raw;
+      const legacy = localStorage.getItem(storageKey);
+      previous = loadLibrary(raw, legacy, entries, templates);
+      setLibrary(previous);
+      // 新存档写入并回读成功后才移除旧清单。
+      if (raw === null && legacy !== null) {
+        const migrated = JSON.stringify({version:2,...previous});
+        localStorage.setItem(libraryKey,migrated);
+        if (localStorage.getItem(libraryKey) === migrated) {
+          snapshot.current = migrated;
+          localStorage.removeItem(storageKey);
+        }
+      }
+    } catch { setStorageError(storageWarning); }
+    setCurrent(previous.characters[previous.active].plans[0]?.slug ?? "rapid-shot");
     function openHash() {
       const slug = window.location.hash.slice(1);
-      setCurrent(entries.find(e => e.slug === slug)?.slug ?? previous[0]?.slug ?? "rapid-shot");
+      setPreset(slug.startsWith("build=") ? slug.slice(6) : "");
+      if (entries.some(e => e.slug === slug)) setCurrent(slug);
     }
     openHash();
     setReady(true);
     window.addEventListener("hashchange", openHash);
     return () => window.removeEventListener("hashchange", openHash);
-  }, [entries]);
+  }, [entries,templates]);
 
-  function commit(next: Plan[]) {
-    setPlans(next);
-    if (local) {
-      try { localStorage.setItem(storageKey, JSON.stringify(next)); }
-      catch { setLocal(false); }
+  function dismiss() {
+    setPreset("");
+    if (location.hash.startsWith("#build=")) window.history.replaceState(null,"",location.pathname+location.search);
+  }
+
+  function save(next: Library, switchCharacter = false) {
+    setLibrary(next);
+    if (switchCharacter) {
+      const slug = next.characters[next.active].plans[0]?.slug ?? "rapid-shot";
+      setCurrent(slug);
+      filter("", "", false);
+      setMessage("");
+      setPreset("");
+      window.history.replaceState(null, "", location.pathname + location.search);
     }
+    if (!storageError) {
+      try {
+        // 防止旧标签页覆盖另一标签页刚更新的角色。
+        if (localStorage.getItem(libraryKey) !== snapshot.current) {
+          setStorageError("Another tab changed this list. Changes here are temporary. Export a backup before reloading.");
+          return;
+        }
+        const nextRaw = JSON.stringify({version:2,...next});
+        localStorage.setItem(libraryKey, nextRaw);
+        snapshot.current = nextRaw;
+      } catch { setStorageError(storageWarning); }
+    }
+  }
+
+  function commit(plans: Plan[]) {
+    save(updateCharacter(library, {plans}));
   }
 
   function choose(slug: string, resume = false) {
@@ -80,11 +125,14 @@ export function GemPlanner({ entries }: { entries: Entry[] }) {
   }
 
   return <div className="mt-7 space-y-5">
+    {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
+    {ready && <CharacterPanel entries={entries} templates={templates} library={library}
+      save={save} preset={preset} dismiss={dismiss} />}
     <section className={panel} aria-label="Saved skills">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold text-white">My checklist <span className="text-amber-200">· {plans.length}</span></h2>
-        <p className={local ? "text-xs text-zinc-400" : "text-sm text-amber-200"} role="status">
-          {local ? "Saved in this browser only" : "Storage unavailable. Changes will be lost on reload."}
+        <p className={!storageError ? "text-xs text-zinc-400" : "text-sm text-amber-200"} role="status">
+          {!storageError ? "Saved in this browser only" : "Changes in this tab only"}
         </p>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">

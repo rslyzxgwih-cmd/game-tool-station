@@ -29,6 +29,12 @@ export function GuideData({ group, slug, title, children }: {
       ] },
       { "@type": "Article", headline: title, mainEntityOfPage: url, inLanguage: "en" },
     ] }} />
+    {group === "builds" && (
+      <aside className="border-b border-amber-200/15 bg-zinc-950 px-4 py-2 text-sm text-amber-200">
+        <Link className="mx-auto flex min-h-10 max-w-6xl items-center justify-center text-center font-bold hover:underline"
+          href={`/tools/support-gems#build=${slug}`}>Plan this build · Track skills and leveling goals →</Link>
+      </aside>
+    )}
     {children}
     {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-6 text-sm text-zinc-300">

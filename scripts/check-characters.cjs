@@ -1,0 +1,55 @@
+// 测试角色隔离、跨版本迁移、导入校验与全部攻略入口。
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const ts = require("typescript");
+const read = file => fs.readFileSync(file, "utf8");
+require.extensions[".ts"] = (m,file) => m._compile(ts.transpileModule(read(file), {
+  compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2020, esModuleInterop:true }
+}).outputText,file);
+const { skills,builds } = require("../src/lib/content.ts");
+const options = require("../src/lib/supportOptions.json");
+const { toggleFound } = require("../src/lib/planner.ts");
+const { addCore,appendCharacter,updateCharacter,removeCharacter,loadLibrary,
+  exportCharacter,importCharacter } = require("../src/lib/characters.ts");
+const root = ".next/server/app/";
+const entries = skills.map(s => ({...s,supports:(s.gem ?? options[s.slug])?.supports ?? []}));
+const templates = builds.map(b => ({
+  slug:b.slug,hero:b.class,steps:b.levelingPlan,core:b.coreSkills.map(name=>skills.find(s=>s.name===name).slug)
+}));
+const rapid = entries.find(e=>e.slug==="rapid-shot");
+const legacy = toggleFound([],rapid,rapid.supports[0]);
+const library = loadLibrary(null,JSON.stringify(legacy),entries,templates);
+assert.deepEqual(library.characters[0].plans,legacy);
+assert.equal(library.characters[0].name,"Original checklist");
+const roundTrip = c => importCharacter(exportCharacter(c),entries,templates);
+for (const t of templates) {
+  assert(read(root+"builds/"+t.slug+".html").includes('href="/tools/support-gems#build='+t.slug+'"'),t.slug);
+  const plans = addCore(legacy,t);
+  assert.deepEqual(addCore(plans,t),plans);
+  assert.deepEqual(plans[0],legacy[0]);
+  const character = {name:"Rook",hero:t.hero,build:t.slug,level:24,
+    goals:t.steps.map((text,i)=>({text,done:i===0})),plans};
+  assert.deepEqual(roundTrip(character),character);
+  const two = appendCharacter(library,character);
+  const edited = updateCharacter(two,{level:25,plans:[]});
+  assert.deepEqual(edited.characters[0],library.characters[0]);
+  assert.equal(edited.characters[1].level,25);
+  assert.equal(two.characters[1].level,24);
+  assert.deepEqual(loadLibrary(JSON.stringify({version:2,...edited}),null,entries,templates),edited);
+  const copied = appendCharacter(edited,roundTrip(edited.characters[1]));
+  assert.equal(copied.characters[2].name,"Rook (2)");
+  assert.deepEqual(removeCharacter(copied),edited);
+  assert.deepEqual(removeCharacter(edited),library);
+}
+const c=library.characters[0];
+for(const patch of [{name:""},{name:"A".repeat(33)},{level:0},{level:101},{level:1.25},
+  {hero:"unknown"},{build:"unknown"},{goals:[{text:"goal",done:"yes"}]},
+  {plans:[{slug:"rapid-shot",found:["unknown"]}]},{plans:[{slug:"missing",found:[]}]}]) {
+  assert.throws(()=>roundTrip({...c,...patch}));
+}
+for(const text of ["bad","null","[]",'{"version":3}']) {
+  assert.throws(()=>importCharacter(text,entries,templates));
+  assert.throws(()=>loadLibrary(text,null,entries,templates));
+}
+assert.equal(removeCharacter(library).characters.length,1);
+console.log({templates:templates.length,classes:new Set(templates.map(t=>t.hero)).size,checks:"通过"});

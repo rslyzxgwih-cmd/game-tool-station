@@ -20,7 +20,7 @@ export default function WeaponPage() {
       <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-200">Path of Exile 2 · Gear tools</p>
       <h1 className="mt-3 text-3xl font-black sm:text-5xl">POE2 Weapon DPS Calculator</h1>
       <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Hover over a weapon in game, press Ctrl+C and paste its tooltip below. Check the imported values against your item. You can also type the final weapon stats directly.</p>
-      <p className="mt-2 text-sm leading-6 text-zinc-400">Use ranges like 80-120. Separate elemental ranges with commas. Leave missing types blank. Weapon text stays in this tab.</p>
+      <p className="mt-2 text-sm leading-6 text-zinc-400">Use ranges like 80-120. Separate elemental ranges with commas. Leave missing types blank. Raw tooltip text stays in this tab. Save favorites and comparisons locally to revisit them.</p>
       <WeaponDps/>
       <div className="mt-8 grid gap-6 border-t border-white/15 pt-6 text-sm leading-6 text-zinc-300 md:grid-cols-2">
         <section><h2 className="mb-2 text-lg font-bold text-white">How weapon DPS works</h2>

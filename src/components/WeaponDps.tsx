@@ -1,5 +1,7 @@
 "use client";
 
+import { WeaponShelf } from "./WeaponShelf";
+import { emptyPrice } from "@/lib/weaponShelf";
 import { useRef, useState } from "react";
 import { blankWeapon, parseWeapon, weaponDps, type Weapon } from "@/lib/weaponDps";
 
@@ -43,6 +45,7 @@ function PasteStats({apply,label}:{apply:(weapon:Weapon)=>void;label:string}) {
 }
 
 export function WeaponDps() {
+  const [price,setPrice]=useState(emptyPrice);
   const [items,setItems]=useState([blankWeapon,blankWeapon]);
   const [session,setSession]=useState(0);
   const [demo,setDemo]=useState(false);
@@ -53,6 +56,7 @@ export function WeaponDps() {
   function change(i:number,item:Weapon) {
     const next=items.map((old,j)=>i===j?item:old);
     setItems(next);
+    setPrice(p=>({...p,amount:""}));
     if(demo || !window.gtag) return;
     const count=next.filter(n=>weaponDps(n)?.total).length;
     const event=count===2?"weapon_dps_compare":"weapon_dps_calculate";
@@ -62,6 +66,7 @@ export function WeaponDps() {
     }
   }
   function reset(sample:boolean) {
+    setPrice(emptyPrice);
     setItems(sample?example:[blankWeapon,blankWeapon]);
     setSession(s=>s+1); setDemo(sample); seen.current.clear();
   }
@@ -116,5 +121,8 @@ export function WeaponDps() {
         </div>
       </> : <p>Complete both weapons to compare total DPS and see which damage types change.</p>}
     </div>
+    <WeaponShelf items={items} price={price} setPrice={setPrice} restore={(saved,cost)=>{
+      setItems(saved);setPrice(cost);setDemo(false);setSession(s=>s+1);
+    }}/>
   </section>;
 }

@@ -51,7 +51,7 @@ export function ItemPaste({apply,applyRes}:{apply:(side:Side,value:Bonuses)=>voi
         <summary className="cursor-pointer py-2 text-amber-200">Skipped lines · {preview.skipped.length}</summary>
         <ul className="max-h-40 overflow-y-auto text-zinc-300">{preview.skipped.map((line,i)=><li key={i}>{line}</li>)}</ul>
       </details>}
-      <p>Replace only checked groups on the {side.toLowerCase()} item. Missing values in those groups become zero. Other groups and caps stay unchanged.</p>
+      <p>Replace only checked groups on the {side.toLowerCase()} item. Missing values in those groups become zero. Applying resistances switches from After totals to item bonuses. Caps stay unchanged.</p>
       <div className="flex flex-wrap gap-2">
         <button className={button+" bg-cyan-100 text-zinc-950"} disabled={!!preview.error || (!useStats && !useRes)} onClick={()=>{
           if(useStats) apply(side,preview.bonuses);

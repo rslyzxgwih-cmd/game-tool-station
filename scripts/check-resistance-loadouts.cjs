@@ -1,0 +1,37 @@
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const ts = require("typescript");
+const read = file => fs.readFileSync(file, "utf8");
+require.extensions[".ts"] = (m,file) => m._compile(ts.transpileModule(read(file), {
+  compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2020, esModuleInterop:true }
+}).outputText,file);
+const {points,readProfile,baseline,initialRows,compareResistance,types}=require("../src/lib/resistances.ts");
+const {initialLibrary,appendCharacter,updateCharacter,importCharacter,exportCharacter,loadLibrary}=require("../src/lib/characters.ts");
+const {afterProfile,loadResistanceRows,clearResistanceRows}=require("../src/lib/resistances.ts");
+const {putLoadout,readLoadouts}=require("../src/lib/loadouts.ts");
+const stats={Str:20,Dex:25,Int:10};
+const rows=initialRows().map((r,i)=>({...r,total:["92","75","62","-15"][i],newCap:i===0?"80":"",old:"5",next:"10"}));
+const profile=afterProfile(rows,"15","5");
+assert.deepEqual(profile,[{total:87,cap:80},{total:70,cap:75},{total:57,cap:75},{total:-10,cap:75}]);
+const old=putLoadout([],"Old",stats);
+const sets=putLoadout(old,"Boss",stats,undefined,profile);
+const other=putLoadout(sets,"Maps",stats,undefined,baseline(rows));
+const current=initialRows().map(r=>({...r,total:"40"}));
+const restored=loadResistanceRows(current,sets[1].resistances);
+assert.deepEqual(afterProfile(restored,"",""),profile);
+assert.deepEqual(afterProfile(loadResistanceRows(initialRows(),profile),"",""),profile);
+assert.equal(restored[0].total,"40");
+assert.equal(compareResistance("Fire",restored[0],"","").change,40);
+const legacy=loadResistanceRows(restored,sets[0].resistances);
+assert.equal(afterProfile(legacy,"",""),undefined);
+assert.equal(legacy[0].newCap,"");
+assert(compareResistance("Fire",legacy[0],"","").error);
+assert.deepEqual(clearResistanceRows(legacy),current);
+assert.deepEqual(afterProfile(loadResistanceRows(restored,other[2].resistances),"",""),baseline(rows));
+const lib=appendCharacter(updateCharacter(initialLibrary(),{loadouts:other}),initialLibrary().characters[0]);
+assert.equal(lib.characters[1].loadouts,undefined);
+assert.deepEqual(importCharacter(exportCharacter(lib.characters[0]),[],[]),lib.characters[0]);
+assert.deepEqual(loadLibrary(JSON.stringify({version:2,...lib}),null,[],[]),lib);
+assert.throws(()=>readLoadouts([{...sets[1],resistances:[profile[0]]}]));
+assert.throws(()=>readLoadouts([{...sets[1],resistances:profile.map(r=>({...r,cap:91}))}]));
+console.log("Loadout snapshots, cap changes, legacy clearing, isolation, validation and restore passed");

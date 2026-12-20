@@ -1,7 +1,7 @@
 export const types = ["Fire","Cold","Lightning","Chaos"] as const;
 export type Resistance = {total:number; cap:number};
 export type Profile = Resistance[];
-export type SwapRow = {total:string;cap:string;old:string;next:string;newCap:string};
+export type SwapRow = {total:string;cap:string;old:string;next:string;newCap:string; direct?:string};
 
 export function readProfile(value:unknown):Profile {
   if (!Array.isArray(value) || value.length!==types.length || !value.every(r=>
@@ -35,7 +35,26 @@ export function compareResistance(type:typeof types[number],row:SwapRow,oldAll:s
   if (removed===undefined || added===undefined) return {error:"Check the All elemental fields."} as const;
   if (old===undefined || next===undefined) return {error:"Use whole numbers for item bonuses."} as const;
   if (total===undefined) return {error:row.total.trim()?"Check the uncapped total.":"Enter an uncapped total."} as const;
-  const after=total-old-removed+next+added;
+  const after=row.direct===undefined ? total-old-removed+next+added : points(row.direct);
+  if (after===undefined) return {error:"Enter the uncapped After total."} as const;
   const current=Math.min(total,cap), effective=Math.min(after,newCap);
   return {after,current,effective,change:effective-current,margin:after-newCap,previous:total-cap};
+}
+
+// 方案保留换装后的绝对数值，重新载入时不会重复套用装备词缀。
+export function loadResistanceRows(rows:SwapRow[],profile?:Profile):SwapRow[] {
+  return rows.map((r,i)=>({total:r.total,cap:r.cap,old:"",next:"",
+    newCap:String(profile?.[i].cap??""),direct:String(profile?.[i].total??"")}));
+}
+
+export function clearResistanceRows(rows:SwapRow[]):SwapRow[] {
+  return rows.map(r=>({total:r.total,cap:r.cap,old:"",next:"",newCap:""}));
+}
+
+export function afterProfile(rows:SwapRow[],oldAll:string,newAll:string):Profile|undefined {
+  const values=rows.map((r,i)=>({
+    total:r.direct===undefined ? compareResistance(types[i],r,oldAll,newAll).after : points(r.direct),
+    cap:points(r.newCap,points(r.cap))
+  }));
+  try { return readProfile(values); } catch { return undefined; }
 }

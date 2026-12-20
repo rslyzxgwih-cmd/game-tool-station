@@ -1,3 +1,4 @@
+import type { Profile } from "@/lib/resistances";
 import type { ItemRes } from "@/lib/resistanceText";
 import { SwapReview } from "./SwapReview";
 import type { ResistanceResults } from "@/lib/swapReview";
@@ -17,7 +18,8 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts,applyRes,children,res,resOpen}:{
+export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
+  snapshot?:Profile;loadResistance:(values?:Profile)=>void;
   children: React.ReactNode;res:ResistanceResults;resOpen:boolean;
   applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];saveLoadouts:(list:Loadout[])=>void;
@@ -101,7 +103,10 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
       </div>
       <a href="#swap-review" className="inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Review skills and resistances ↓</a>
       <p className="text-xs text-zinc-400">Current totals and named loadouts are saved separately for each character.</p>
-      <GearLoadouts list={loadouts} save={saveLoadouts} load={value=>{setByItem(false);setProposed(fields(value));}}
+      <GearLoadouts list={loadouts} save={saveLoadouts} snapshot={snapshot} load={item=>{
+          setByItem(false);setProposed(fields(item.totals));setOld(emptyBonuses);setNew(emptyBonuses);
+          loadResistance(item.resistances);
+        }}
         before={before} after={after} entries={entries} level={level}/>
       {result && <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">{result.rows.map(({entry,state,gaps,prior})=>
         <li className="py-3" key={entry.slug}>

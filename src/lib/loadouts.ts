@@ -1,13 +1,14 @@
+import { readProfile, type Profile } from "./resistances";
 import { validTotals, type Totals } from "./gear";
 
-export type Loadout = {name:string; totals:Totals};
+export type Loadout = {name:string; totals:Totals; resistances?:Profile};
 export const nameLimit = 40;
 
 export function nameKey(name:string) {
   return name.trim().normalize("NFKC").toLowerCase();
 }
 
-// 旧存档没有此字段。导入时只保留名称和三项属性。
+// 旧方案不含抗性。保留缺失状态，不用角色当前抗性代填。
 export function readLoadouts(value:unknown):Loadout[] {
   if (!Array.isArray(value)) throw new Error("Invalid loadout list");
   const names = new Set<string>();
@@ -16,12 +17,14 @@ export function readLoadouts(value:unknown):Loadout[] {
         names.has(nameKey(item.name)) || !validTotals(item.totals)) throw new Error("Invalid gear loadout");
     names.add(nameKey(item.name));
     const {Str,Dex,Int} = item.totals;
-    return {name:item.name.trim(),totals:{Str,Dex,Int}};
+    return {name:item.name.trim(),totals:{Str,Dex,Int},
+      ...(item.resistances===undefined ? {} : {resistances:readProfile(item.resistances)})};
   });
 }
 
-export function putLoadout(list:Loadout[],name:string,totals:Totals,original?:string) {
-  if (original===undefined) return readLoadouts([...list,{name,totals}]);
+export function putLoadout(list:Loadout[],name:string,totals:Totals,original?:string,resistances?:Profile) {
+  const next={name,totals,resistances};
+  if (original===undefined) return readLoadouts([...list,next]);
   if (!list.some(l=>l.name===original)) throw new Error("Unknown gear loadout");
-  return readLoadouts(list.map(l=>l.name===original ? {name,totals} : l));
+  return readLoadouts(list.map(l=>l.name===original ? next : l));
 }

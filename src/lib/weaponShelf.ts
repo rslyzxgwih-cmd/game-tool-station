@@ -61,3 +61,32 @@ export function updateShelf(storage:Storage,change:(s:Shelf)=>Shelf) {
   else storage.removeItem(shelfKey);
   return next;
 }
+
+// 候选武器的报价只用于当前基准，空报价与零成本分开处理。
+export const metrics=["total","physical","elemental","chaos"] as const;
+export type Metric=typeof metrics[number];
+export function candidateKey(f:Favorite){
+  return JSON.stringify([f.name,f.weapon.aps,f.weapon.physical,f.weapon.elemental,f.weapon.chaos]);
+}
+
+export function rankWeapons(base:Weapon,favorites:Favorite[],quotes:Map<string,string>,
+  metric:Metric,byCost:boolean,budget:string,gainsOnly:boolean){
+  const start=weaponDps(base)?.[metric];
+  if(start===undefined) return null;
+  const limit=priceNumber(budget);
+  const rows=favorites.map(f=>{
+    const key=candidateKey(f);
+    const amount=quotes.get(key)??"";
+    const score=weaponDps(f.weapon)![metric]!;
+    // 伤害上限、下限为整数，攻速最多三位小数，最小 DPS 步长为 1/2000。
+    const gain=(Math.round(score*2000)-Math.round(start*2000))/2000;
+    let cost:number|null=null,invalid=false;
+    try {cost=priceNumber(amount);} catch {invalid=true;}
+    const rate=cost!==null && gain>0 ? cost/gain : null;
+    return {f,key,amount,score,gain,cost,rate,invalid};
+  });
+  const ranked=rows.filter(r=>(!gainsOnly || r.gain>0) && (!byCost || r.rate!==null) &&
+    (limit===null || (r.cost!==null && r.cost<=limit)));
+  ranked.sort((a,b)=>(byCost ? a.rate!-b.rate! : 0) || b.score-a.score || a.f.name.localeCompare(b.f.name,"en"));
+  return {start,rows,ranked};
+}

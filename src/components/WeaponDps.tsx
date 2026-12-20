@@ -111,7 +111,7 @@ export function WeaponDps() {
         </section>;
       })}
     </div>
-    <div role="status" className="rounded-xl border border-cyan-200/30 bg-cyan-950/30 p-5">
+    <div id="weapon-result" tabIndex={-1} role="status" className="scroll-mt-40 rounded-xl border border-cyan-200/30 bg-cyan-950/30 p-5">
       {a?.total && b?.total ? <>
         <h2 className="text-lg font-black text-cyan-100">{a.total===b.total?"Equal weapon DPS":
           "Weapon B has "+format(Math.abs(b.total-a.total))+(b.total>a.total?" more":" less")+" DPS than A"}</h2>

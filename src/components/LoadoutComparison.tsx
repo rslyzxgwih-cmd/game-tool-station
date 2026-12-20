@@ -67,7 +67,7 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
       <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
         onClick={()=>{setAdded("");save(list,[b.name,a.name]);}}>Swap sides</button>
     </div>
-    <LoadoutRanking key={loadoutKey(a)} base={a} list={list} entries={entries} level={level}
+    <LoadoutRanking key={loadoutKey(a)} selected={b.name} base={a} list={list} entries={entries} level={level}
       review={row=>{
         setAdded("");setPending(row);
         if(row.name!==b.name)save(list,[a.name,row.name]);

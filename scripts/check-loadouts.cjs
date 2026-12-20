@@ -216,3 +216,41 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(loadoutKey({...safe,draft:{}}),loadoutKey(safe));
   console.log("Loadout ranking, strict coverage, incomplete quotes, numeric sorts and budget passed");
 }
+
+{
+  const {readRankings,resumeRanking}=require("../src/lib/rankingArchive.ts");
+  const {loadoutKey}=require("../src/lib/loadoutRanking.ts");
+  const ex="Exalted Orb",div="Divine Orb";
+  const third={...left,name:"Spare"};
+  const sample={title:"Pinned",time:123,pinned:true,base:{...left,draft:{}},start:"100",unit:ex,mode:"rate",strict:true,
+    budgets:{[ex]:"15",[div]:"0"},rows:[{item:right,dps:"120",prices:{[ex]:"12",[div]:"0.25"}},{item:third,dps:"90",prices:{[ex]:"0"}}]};
+  const [record]=readRankings([sample]);
+  assert.equal(record.base.draft,undefined);
+  const saved=roundTrip({...original.characters[0],rankings:[record]});
+  assert.deepEqual(saved.rankings,[record]);
+  assert.equal(original.characters[0].rankings,undefined);
+  const changed={...right,totals:base};
+  const restored=resumeRanking(record,[left,changed,third]);
+  assert.equal(restored.first,"Spare");
+  assert.deepEqual(restored.skipped,["Maps"]);
+  assert.equal(restored.prices.get(ex+loadoutKey(third)),"0");
+  assert.equal(restored.prices.size,1);
+  assert.equal(restored.scores.size,1);
+  const [chosen]=readRankings([{...sample,selected:"Spare"}]);
+  assert.equal(resumeRanking(chosen,[left,right,third]).first,"Spare");
+  assert.equal(resumeRanking(chosen,[left,right]).first,right.name);
+  assert.throws(()=>readRankings([{...sample,selected:"Deleted"}]));
+  const full=resumeRanking(record,[left,right,third]);
+  assert.equal(full.prices.get(div+loadoutKey(right)),"0.25");
+  assert.equal(full.scores.get(loadoutKey(right)),"120");
+  for(const list of [[right,third],[{...left,resistances:right.resistances},right],[left,changed]]){
+    const r=resumeRanking(record,list);
+    assert(r.blocked);assert.equal(r.prices.size,0);assert.equal(r.scores.size,0);
+  }
+  for(const patch of [{time:-2},{pinned:1},{mode:"bad"},{start:"-1"},{budgets:{[div]:"oops"}},{rows:[]},
+      {rows:[{...sample.rows[0],item:left}]},{rows:[{...sample.rows[0],prices:{[ex]:"-2"}}]}])
+    assert.throws(()=>readRankings([{...sample,...patch}]));
+  assert.throws(()=>readRankings([record,record]));
+  assert.throws(()=>readRankings(Array.from({length:11},(_,i)=>({...sample,time:i+1}))));
+  console.log("Plan backup, currency history, stale baselines and partial restoration passed");
+}

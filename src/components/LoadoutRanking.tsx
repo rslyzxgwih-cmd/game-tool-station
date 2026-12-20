@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { RankingContext, SaveRanking } from "./PlanHistory";
+import { resumeRanking } from "@/lib/rankingArchive";
+import { useContext, useState } from "react";
 import { currencies, priceNumber, type Price } from "@/lib/weaponShelf";
 import { loadoutKey, rankLoadouts, type Estimate, type SortMode } from "@/lib/loadoutRanking";
 import type { Loadout } from "@/lib/loadouts";
@@ -10,16 +12,19 @@ const invalid=(s:string)=>{try{priceNumber(s);return false;}catch{return true;}}
 type Unit=Price["unit"];
 export type RankedSwap=Price & {from:string;to:string;name:string};
 
-export function LoadoutRanking({base,list,entries,level,review}:{
-  base:Loadout;list:Loadout[];entries:Entry[];level:number;review:(row:RankedSwap)=>void;
+export function LoadoutRanking({selected,base,list,entries,level,review}:{
+  selected:string;base:Loadout;list:Loadout[];entries:Entry[];level:number;review:(row:RankedSwap)=>void;
 }){
-  const [start,setStart]=useState("");
-  const [unit,setUnit]=useState<Unit>(currencies[0]);
-  const [mode,setMode]=useState<SortMode>("risk");
-  const [strict,setStrict]=useState(false);
-  const [budgets,setBudgets]=useState<Partial<Record<Unit,string>>>({});
-  const [prices,setPrices]=useState(new Map<string,string>());
-  const [scores,setScores]=useState(new Map<string,string>());
+  const archive=useContext(RankingContext);
+  const [initial]=useState(()=>archive?.restore);
+  const [restored]=useState(()=>initial && resumeRanking(initial,list));
+  const [start,setStart]=useState(initial?.start??"");
+  const [unit,setUnit]=useState<Unit>(initial?.unit??currencies[0]);
+  const [mode,setMode]=useState<SortMode>(initial?.mode??"risk");
+  const [strict,setStrict]=useState(initial?.strict??false);
+  const [budgets,setBudgets]=useState<Partial<Record<Unit,string>>>(initial?.budgets??{});
+  const [prices,setPrices]=useState(()=>restored?.prices??new Map<string,string>());
+  const [scores,setScores]=useState(()=>restored?.scores??new Map<string,string>());
   const budget=budgets[unit]??"";
   const badStart=invalid(start),badBudget=invalid(budget);
   const estimates=new Map<string,Estimate>();
@@ -28,10 +33,11 @@ export function LoadoutRanking({base,list,entries,level,review}:{
     estimates.set(key,{dps:scores.get(key)??"",amount:prices.get(unit+key)??""});
   }
   const {rows,ranked}=rankLoadouts(base,list,entries,level,estimates,badStart?"":start,badBudget?"":budget,mode,strict);
-  return <details className="mb-4 rounded-lg border border-cyan-300/25 bg-cyan-950/20 px-3 text-sm"
+  return <details id="all-alternatives" className="scroll-mt-40 mb-4 rounded-lg border border-cyan-300/25 bg-cyan-950/20 px-3 text-sm"
     onToggle={e=>{if(e.currentTarget.open)window.gtag?.("event","gear_rank_open",{tool:"support_gems"});}}>
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Rank all alternatives · {rows.length}</summary>
-    <p className="mb-3 break-words">Baseline · {base.name}. Use From above to change it. Changing the baseline clears estimates. Each currency keeps separate temporary prices and budgets.</p>
+    {initial && <p className="mb-3 break-words text-amber-100" role="status">Restored {initial.title} · {new Date(initial.time).toLocaleString()}. Verify old prices before buying.{restored?.skipped.length?" Skipped: "+restored.skipped.join(", "):""}</p>}
+    <p className="mb-3 break-words">Baseline · {base.name}. Use From above to change it. Changing the baseline clears unsaved estimates. Save a plan to keep prices and budgets across visits.</p>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <label className="min-w-0">Baseline weapon DPS
         <input className={field} inputMode="decimal" placeholder="Unknown" maxLength={24} value={start} aria-invalid={badStart} onChange={e=>setStart(e.target.value)}/>
@@ -66,6 +72,10 @@ export function LoadoutRanking({base,list,entries,level,review}:{
         </label>
       </div>)}
     </div>
+    <SaveRanking capture={title=>({
+      title,time:Date.now(),pinned:false,base,selected,start,unit,mode,strict,budgets,
+      rows:rows.map(({item,key,dps})=>({item,dps,prices:Object.fromEntries(currencies.map(c=>[c,prices.get(c+key)??""]))}))
+    })}/>
     <p className="text-zinc-300">Loss checks put fully checked swaps first, then incomplete data, then known losses. Ties favor fewer skill gaps. A budget requires a price. Cost per DPS requires a positive gain. Compare weapon DPS only, without skill modifiers.</p>
     <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={strict} onChange={e=>setStrict(e.target.checked)}/>Only complete checks with no new losses</label>
     {(badBudget||badStart||rows.some(r=>r.invalid)) && <p role="alert" className="text-amber-200">Check highlighted values. Use up to 9 whole digits and 4 decimals. Invalid entries are excluded.</p>}

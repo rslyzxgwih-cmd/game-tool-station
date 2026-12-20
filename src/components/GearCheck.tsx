@@ -7,7 +7,9 @@ import { ItemPaste } from "./ItemPaste";
 import { emptyBonuses, itemSwap, modifiers, validBonus } from "@/lib/affixes";
 import { GearLoadouts } from "./GearLoadouts";
 import type { Loadout, Pair, SaveLoadouts } from "@/lib/loadouts";
-import { useState } from "react";
+import { PlanHistory, RankingContext } from "./PlanHistory";
+import type { RankingArchive, RankingRecord } from "@/lib/rankingArchive";
+import { useEffect, useState } from "react";
 import { compareGear, parseTotals, stats, type Totals } from "@/lib/gear";
 import type { Entry } from "@/lib/planner";
 
@@ -19,14 +21,27 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({owner,entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
-  owner:ListOwner;
+export function GearCheck({archive,owner,entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
+  archive:RankingArchive;owner:ListOwner;
   snapshot?:Profile;loadResistance:(values?:Profile)=>void;
   children: React.ReactNode;res:ResistanceResults;resOpen:boolean;
   applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];comparison?:Pair;saveLoadouts:SaveLoadouts;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
 }) {
+  const [restore,setRestore]=useState<RankingRecord>();
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    if(!restore)return;
+    const parent=document.getElementById("saved-comparison");
+    const ranking=document.getElementById("all-alternatives");
+    if(parent instanceof HTMLDetailsElement && ranking instanceof HTMLDetailsElement){
+      parent.open=true;ranking.open=true;
+      ranking.querySelector("summary")?.focus({preventScroll:true});
+      ranking.scrollIntoView({block:"start"});
+    }
+    setRestore(undefined);
+  },[restore]);
   const [showList,setShowList]=useState(false);
   const [open,setOpen] = useState(false);
   const [current,setCurrent] = useState(()=>fields(baseline));
@@ -59,6 +74,11 @@ export function GearCheck({owner,entries,level,baseline,save,savedOnly,loadouts,
         setOpen(!open);
       }}>{open?"Close gear check":"Compare gear"}</button>
     </div>
+    <PlanHistory archive={archive} list={loadouts} restore={(record,first)=>{
+      setOpen(true);setRevision(v=>v+1);setRestore(record);
+      saveLoadouts(loadouts,[record.base.name,first]);
+      window.gtag?.("event","gear_plan_restore",{tool:"support_gems"});
+    }}/>
     {!open && (comparison || single) && <button className="mt-3 min-h-11 w-full break-words rounded-md border border-cyan-300/30 bg-cyan-950/40 px-3 py-2 text-left text-cyan-100"
       onClick={()=>{
         setOpen(true);
@@ -129,11 +149,13 @@ export function GearCheck({owner,entries,level,baseline,save,savedOnly,loadouts,
       </div>
       <a href="#swap-review" className="inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Review skills and resistances ↓</a>
       <p className="text-xs text-zinc-400">Current totals and named loadouts are saved separately for each character.</p>
-      <GearLoadouts comparison={comparison} list={loadouts} save={saveLoadouts} snapshot={snapshot} load={item=>{
+      <RankingContext.Provider value={{...archive,restore,temporary:owner.temporary}}>
+      <GearLoadouts revision={revision} comparison={comparison} list={loadouts} save={saveLoadouts} snapshot={snapshot} load={item=>{
           setByItem(false);setProposed(fields(item.totals));setOld(emptyBonuses);setNew(emptyBonuses);
           loadResistance(item.resistances);
         }}
         before={before} after={after} entries={entries} level={level}/>
+      </RankingContext.Provider>
       {result && <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">{result.rows.map(({entry,state,gaps,prior})=>
         <li className="py-3" key={entry.slug}>
           <div className="flex flex-wrap justify-between gap-2"><strong>{entry.name}</strong>

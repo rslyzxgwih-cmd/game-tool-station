@@ -7,8 +7,8 @@ import type { Entry } from "@/lib/planner";
 
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 
-export function GearLoadouts({list,comparison,save,load,before,after,entries,level,snapshot}:{
-  snapshot?:Profile;
+export function GearLoadouts({revision,list,comparison,save,load,before,after,entries,level,snapshot}:{
+  revision:number;snapshot?:Profile;
   list:Loadout[];comparison?:Pair;save:SaveLoadouts;load:(item:Loadout)=>void;
   before:Totals|null;after:Totals|null;entries:Entry[];level:number;
 }) {
@@ -55,7 +55,7 @@ export function GearLoadouts({list,comparison,save,load,before,after,entries,lev
     </div>
     {duplicate && duplicate!==active && <p className="text-amber-200" role="alert">That name is in use. Choose another name or load the existing set.</p>}
     {active && <p className="break-words text-cyan-100" role="status">Selected · {active.name}{changed?" · Unsaved changes":""}</p>}
-    {list.length>0 && <LoadoutComparison comparison={comparison} list={list} entries={entries} level={level} save={save}/>}
+    {list.length>0 && <LoadoutComparison key={revision} comparison={comparison} list={list} entries={entries} level={level} save={save}/>}
     {!!list.length && <ul className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
       {list.map(l=>{
         const result = before && compareGear(entries,level,before,l.totals);

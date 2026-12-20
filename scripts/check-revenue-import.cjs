@@ -35,3 +35,4 @@ const newReport=importWeeks(csv(keys,[{...one,upgrade_suggest:10,pick_users:7,pa
 assert.equal(newReport.pick_users,7);
 assert.equal(newReport.partner_users,1);
 assert.equal(newReport.upgrade_suggest,10);
+assert.equal(importWeeks(csv(keys.slice(0,-1),[one]),[]).additions[0].gear_value_open,null);

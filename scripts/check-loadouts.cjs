@@ -151,6 +151,7 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   const vm=require("node:vm");
   const react={useState:v=>[v,()=>{}],useRef:()=>({current:null}),useEffect:()=>{}};
   const ctx={exports:{},window:{},require:id=>id==="react"?react:
+    id==="./UpgradeValue"?{UpgradeValue:"value"}:
     id==="./NetChanges"?{NetChanges:"preview"}:
     id.startsWith("@/lib/")?require("../src/"+id.slice(2)+".ts"):require(id)};
   const code=ts.transpileModule(read("src/components/LoadoutComparison.tsx"),{compilerOptions:{
@@ -170,5 +171,13 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(list[1].draft,undefined);
   assert.equal(list[1].totals.Dex,21);
   assert.equal(render().type,"details");
+  const value=()=>render().props.children.find(c=>c?.type==="value");
+  assert.equal(value().props.before.Dex,left.totals.Dex);
+  assert.equal(value().props.after.Dex,21);
+  const firstKey=value().key;
+  comparison=["Trial",left.name];
+  assert.notEqual(value().key,firstKey);
+  assert.equal(value().props.before.Dex,21);
+  assert.equal(value().props.after.Dex,left.totals.Dex);
   console.log("Single set draft and first upgrade comparison passed");
 }

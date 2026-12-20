@@ -110,3 +110,4 @@ console.log("Referral stages, repeat answers, consent off, comparison, CSV and r
 assert.equal(report.extract("upgrade_suggest,20\nupgrade_pick_done,4\nupgrade_target_add,18").upgrade_suggest,20);
 assert(report.analysisOf({pick_users:2,partner_users:3}).some(note=>note.includes("去重")));
 assert.equal(report.rate(0,null),"—");
+assert.equal(report.extract("gear_value_open,8").gear_value_open,8);

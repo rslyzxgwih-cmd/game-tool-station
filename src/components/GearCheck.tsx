@@ -146,8 +146,8 @@ export function GearCheck({owner,entries,level,baseline,save,savedOnly,loadouts,
     </div>
   </section>
   {children}
-  {(open || resOpen || showList) && <UpgradeList owner={owner}/>}
   {(open || resOpen) && <SwapReview before={before} after={after} gear={result} res={res}
     scope={(savedOnly?"Saved skills":entries[0].name)+" · Lv "+level} />}
+  {(open || resOpen || showList) && <UpgradeList owner={owner}/>}
   </>;
 }

@@ -32,3 +32,25 @@ assert.equal(excluded.missing.length,2);
 assert.equal(excluded.fix.length,0);
 assert.equal(reviewSwap(null,null,null,[]).heading,"Partial comparison");
 console.log("Swap review passed: overlapping gaps, mixed tradeoffs, overcap, cap changes and partial data");
+
+const {damageReturn,swapImpact,savedDamage}=require("../src/lib/upgradeValue.ts");
+const priced=damageReturn("150","180","15").damage;
+assert.deepEqual(priced,{delta:30,percent:20,rate:0.5});
+assert.equal(damageReturn("0","20","0").damage.percent,null);
+assert.equal(damageReturn("10","9","3").damage.rate,null);
+assert.equal(damageReturn("10","15","").damage.rate,null);
+assert.equal(damageReturn("10","15","0").damage.rate,0);
+assert.equal(damageReturn("0.1","0.3","0.1").damage.rate,0.5);
+assert.equal(damageReturn("","","10").damage,null);
+for(const values of [["10","","1"],["","9","2"],["0","2","-3"],["4e5","5","1"]])assert.throws(()=>damageReturn(...values));
+const w={physical:"80-120",chaos:"",elemental:"",aps:"1.5"};
+const price={unit:"Chaos Orb",amount:"15"};
+assert.deepEqual(savedDamage({a:w,b:{...w,physical:"100-140"},price}),{from:"150",to:"180",...price});
+const impact=swapImpact(after,before,compareGear([rapid,rapid],14,after,before),
+  res({Fire:{total:"70",next:"15"},Cold:{old:"10"},Lightning:{total:"90",next:"5"}}));
+assert.equal(impact.losses,true);
+assert.equal(impact.partial,false);
+assert.deepEqual(impact.lines.map(line=>[line.label,line.delta]),[["Dex gap",1],["Fire",5],["Cold",-10]]);
+assert.equal(swapImpact(null,null,null,[]).partial,true);
+assert.equal(swapImpact(before,after,compareGear([rapid],14,before,after),[]).losses,true);
+console.log("Upgrade value checks passed");

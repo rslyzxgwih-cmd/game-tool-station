@@ -1,3 +1,4 @@
+import { UpgradeValue } from "./UpgradeValue";
 import { NetChanges } from "./NetChanges";
 import { useEffect, useRef, useState } from "react";
 import { stats } from "@/lib/gear";
@@ -76,6 +77,10 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
         </label>)}
     </section>
     {added===b.name && <p role="status" className="mb-3 break-words text-sm text-cyan-200">Added {added} to this character. Comparing it with {a.name}.</p>}
+    <UpgradeValue key={JSON.stringify([a.name,b.name,a.totals,b.totals,a.resistances,b.resistances])}
+      scope={a.name+" → "+b.name} before={a.totals} after={b.totals} gear={gear}
+      res={resists?.map((r,i)=>({after:b.resistances![i].total,current:r.before,effective:r.after,
+        change:r.delta,margin:r.margin,previous:a.resistances![i].total-r.oldCap}))??[]}/>
     {simulator}
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">

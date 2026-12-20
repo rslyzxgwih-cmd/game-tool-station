@@ -1,3 +1,4 @@
+import { UpgradeValue } from "./UpgradeValue";
 import { useState } from "react";
 import { reviewSwap, type ResistanceResults } from "@/lib/swapReview";
 import type { compareGear, Totals } from "@/lib/gear";
@@ -17,7 +18,7 @@ export function SwapReview({before,after,gear,res,scope}:{
   ];
   const coverage=scope+" · "+r.checked+(r.checked===1?" skill checked · ":" skills checked · ")+r.resCount+"/4 resistances";
   const fix=r.fix.length?"To cover starting attributes at this level · "+r.fix.join(", "):"";
-  const note="Uses the displayed values. Check that both panels describe the same swap. Blank item bonuses count as zero. Damage, life, weapon type and conditional effects are excluded.";
+  const note="Uses the displayed values. Check that both panels describe the same swap. Blank item bonuses count as zero. The checklist excludes damage, life, weapon type and conditional effects.";
   const text=[r.heading,coverage,r.changes.join(" · "),fix,...groups.flatMap(([title,items])=>items.length?[title,...items]:[]),note].filter(Boolean).join("\n");
   return <section id="swap-review" className="scroll-mt-40 space-y-3 rounded-xl border border-cyan-200/25 bg-zinc-950 p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -38,6 +39,7 @@ export function SwapReview({before,after,gear,res,scope}:{
         <h3 className={"font-semibold "+color}>{title}</h3>
         <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto text-zinc-300">{items.map(item=><li key={item}>{item}</li>)}</ul>
       </div>)}</div>
+    <UpgradeValue scope="Current → After" before={before} after={after} gear={gear} res={res}/>
     <p className="text-xs leading-5 text-zinc-400">{note} Changes in resistance use percentage points (pp).</p>
   </section>;
 }

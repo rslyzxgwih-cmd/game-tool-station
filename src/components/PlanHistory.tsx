@@ -6,7 +6,7 @@ import { currencies } from "@/lib/weaponShelf";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-cyan-200 disabled:opacity-50";
 export const RankingContext=createContext<RankingArchive & {temporary:boolean;restore?:RankingRecord} | null>(null);
 
-export function SaveRanking({capture}:{capture:(title:string)=>RankingRecord}){
+export function SaveRanking({capture,onSaved}:{onSaved:()=>void;capture:(title:string)=>RankingRecord}){
   const archive=useContext(RankingContext);
   const [title,setTitle]=useState("");
   const [notice,setNotice]=useState("");
@@ -21,7 +21,7 @@ export function SaveRanking({capture}:{capture:(title:string)=>RankingRecord}){
       <button disabled={full||!title.trim()} className={btn+" text-cyan-100"} onClick={()=>{
         try{
           const records=readRankings([capture(title),...archive.records]);
-          archive.update(records);setTitle("");setNotice("Added "+records[0].title+" to plan history.");
+          archive.update(records);onSaved();setTitle("");setNotice("Added "+records[0].title+" to plan history.");
           window.gtag?.("event","gear_plan_save",{tool:"support_gems"});
         }catch{setNotice("Check prices, budgets and DPS in every currency before saving.");}
       }}>Save plan</button>

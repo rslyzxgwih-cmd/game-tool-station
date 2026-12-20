@@ -52,7 +52,9 @@ events.gear_rank_open="展开多套配装排行";
 const rankKeys=[...valueKeys,"gear_rank_open"];
 events.gear_plan_save="保存升级方案";
 events.gear_plan_restore="恢复升级方案";
-const keys=[...rankKeys,"gear_plan_save","gear_plan_restore"];
+const planKeys=[...rankKeys,"gear_plan_save","gear_plan_restore"];
+events.gear_prices_open="展开历史报价";
+const keys=[...planKeys,"gear_prices_open"];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -149,7 +151,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

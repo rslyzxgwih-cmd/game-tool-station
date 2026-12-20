@@ -254,3 +254,40 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.throws(()=>readRankings(Array.from({length:11},(_,i)=>({...sample,time:i+1}))));
   console.log("Plan backup, currency history, stale baselines and partial restoration passed");
 }
+
+{
+  const {quoteTrends}=require("../src/lib/quoteTrends.ts");
+  const {loadoutKey}=require("../src/lib/loadoutRanking.ts");
+  const ex="Exalted Orb",div="Divine Orb",key=loadoutKey(right);
+  const quote=(time,cost,dps="120",base=left,item=right)=>({time,title:"Plan "+time,base,start:"100",
+    rows:[{item,dps,prices:{[ex]:cost,[div]:"1"}}]});
+  const records=[quote(1,"12"),quote(5,""),quote(4,"9"),quote(3,"4","130"),
+    quote(10,"2","120",right),quote(11,"7","120",left,{...right,totals:left.totals})];
+  const run=(amount="12",touched=false,unit=ex,dps="120",start="100",data=records)=>quoteTrends(data,left,[left,right],unit,
+    new Map([[key,{amount,dps}]]),new Set(touched?[unit+key]:[]),start,"8")[0];
+  const saved=run();
+  assert.equal(saved.current,9);
+  assert.equal(saved.previous,12);
+  assert.equal(saved.change,-3);
+  assert.equal(saved.percent,-25);
+  assert.equal(saved.skipped,1);
+  assert.equal(saved.balance,-1);
+  assert.deepEqual(saved.points.map(p=>p.time),[4,1]);
+  assert.equal(records[0].time,1);
+  const live=run("6",true);
+  assert.equal(live.balance,2);
+  assert.equal(live.low,6);
+  assert.equal(live.high,12);
+  assert.equal(live.previous,9);
+  assert.equal(run("0",true).percent,-100);
+  assert.equal(run("",true).draft,false);
+  assert.equal(run("-1",true),undefined);
+  assert.equal(run("1",true,div).change,0);
+  assert.equal(run("2",true,"Chaos Orb"),undefined);
+  assert.equal(run("10",true,ex,"130").change,6);
+  assert.equal(run("10",true,ex,"150").change,null);
+  assert.equal(run("10",true,ex,"120","90").change,null);
+  assert.equal(run("10",true,ex,"120","100",[quote(2,"0")]).percent,null);
+  assert.equal(run("0.2",true,ex,"120","100",[quote(2,"0.3")]).change,-0.1);
+  console.log("Quote history: saved vs edited, currency, loadout identity, DPS, zero and missing prices passed");
+}

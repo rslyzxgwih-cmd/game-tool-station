@@ -37,4 +37,5 @@ assert.equal(newReport.partner_users,1);
 assert.equal(newReport.upgrade_suggest,10);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_value_open")),[one]),[]).additions[0].gear_value_open,null);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_rank_open")),[one]),[]).additions[0].gear_rank_open,null);
-assert.equal(importWeeks(csv(keys.slice(0,-2),[one]),[]).additions[0].gear_plan_save,null);
+assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_plan_save")),[one]),[]).additions[0].gear_plan_save,null);
+assert.equal(importWeeks(csv(keys.slice(0,-1),[one]),[]).additions[0].gear_prices_open,null);

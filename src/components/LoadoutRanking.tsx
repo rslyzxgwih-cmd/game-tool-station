@@ -1,3 +1,5 @@
+import { PriceHistory } from "./PriceHistory";
+import { quoteTrends } from "@/lib/quoteTrends";
 import { RankingContext, SaveRanking } from "./PlanHistory";
 import { resumeRanking } from "@/lib/rankingArchive";
 import { useContext, useState } from "react";
@@ -23,6 +25,7 @@ export function LoadoutRanking({selected,base,list,entries,level,review}:{
   const [mode,setMode]=useState<SortMode>(initial?.mode??"risk");
   const [strict,setStrict]=useState(initial?.strict??false);
   const [budgets,setBudgets]=useState<Partial<Record<Unit,string>>>(initial?.budgets??{});
+  const [edited,setEdited]=useState(new Set<string>());
   const [prices,setPrices]=useState(()=>restored?.prices??new Map<string,string>());
   const [scores,setScores]=useState(()=>restored?.scores??new Map<string,string>());
   const budget=budgets[unit]??"";
@@ -33,6 +36,7 @@ export function LoadoutRanking({selected,base,list,entries,level,review}:{
     estimates.set(key,{dps:scores.get(key)??"",amount:prices.get(unit+key)??""});
   }
   const {rows,ranked}=rankLoadouts(base,list,entries,level,estimates,badStart?"":start,badBudget?"":budget,mode,strict);
+  const trends=quoteTrends(archive?.records??[],base,list,unit,estimates,edited,start,badBudget?"":budget);
   return <details id="all-alternatives" className="scroll-mt-40 mb-4 rounded-lg border border-cyan-300/25 bg-cyan-950/20 px-3 text-sm"
     onToggle={e=>{if(e.currentTarget.open)window.gtag?.("event","gear_rank_open",{tool:"support_gems"});}}>
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Rank all alternatives · {rows.length}</summary>
@@ -67,12 +71,14 @@ export function LoadoutRanking({selected,base,list,entries,level,review}:{
         <label className="min-w-0">Net cost
           <input className={field} aria-label={"Price for "+item.name} inputMode="decimal" placeholder="Unknown" maxLength={24} value={amount}
             aria-invalid={invalid(amount)} onChange={e=>{
+              setEdited(new Set(edited).add(unit+key));
               setPrices(new Map(prices).set(unit+key,e.target.value));
             }}/>
         </label>
       </div>)}
     </div>
-    <SaveRanking capture={title=>({
+    <PriceHistory trends={trends} unit={unit}/>
+    <SaveRanking onSaved={()=>setEdited(new Set())} capture={title=>({
       title,time:Date.now(),pinned:false,base,selected,start,unit,mode,strict,budgets,
       rows:rows.map(({item,key,dps})=>({item,dps,prices:Object.fromEntries(currencies.map(c=>[c,prices.get(c+key)??""]))}))
     })}/>

@@ -11,6 +11,8 @@ type GoogleAnalyticsProps = {
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    lagEntry?: { placement:string; until:number };
+    lagPlacement?:string;
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -35,6 +37,11 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       const internal = link.origin === location.origin && link.pathname === "/tools/exitlag";
       const external = link.origin === "https://www.exitlag.com" && link.pathname.startsWith("/refer/");
       if (!internal && !external) return;
+      const placement=link.dataset.placement ?? (internal ? "recommendation" : "guide");
+      // 只在同标签页短暂传递固定入口类型，不带角色信息或查询参数。
+      if (internal && !view) {
+        window.lagEntry={placement:["skills","builds","planner","class_picker"].includes(placement)?placement:"recommendation",until:Date.now()+15000};
+      }
       const name = internal
         ? (view ? "lag_cta_view" : "lag_guide_open")
         : (view ? "affiliate_cta_view" : "affiliate_click");
@@ -42,13 +49,16 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         send_to: measurementId,
         partner: "exitlag",
         source_path: location.pathname,
-        placement: link.dataset.placement ?? (internal ? "recommendation" : "guide"),
+        placement,
+        ...(!internal && {entry_placement:window.lagPlacement ?? "unattributed"}),
       });
     }
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>(selector);
-      if (link) track(link, false);
+      if (!link) return;
+      track(link, false);
+      if (event.ctrlKey || event.metaKey || event.shiftKey || link.target==="_blank") delete window.lagEntry;
     }
     document.addEventListener("click", click, true);
 
@@ -80,6 +90,8 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     if (observer) document.addEventListener("visibilitychange", scan);
     scan();
     return () => {
+      delete window.lagEntry;
+      delete window.lagPlacement;
       document.removeEventListener("click", click, true);
       document.removeEventListener("visibilitychange", scan);
       observer?.disconnect();

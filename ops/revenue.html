@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>POE2 Starter Tools · 变现周报</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 16px 60px;max-width:1100px;background:#f1f5f6;color:#132c37;font:15px/1.6 system-ui,sans-serif}
+h1,h2,p{margin:0 0 12px}h1{font-size:28px}h2{font-size:17px}small,p{color:#49606c}small{display:block;overflow-wrap:anywhere}
+section,header{background:white;padding:20px;border-radius:14px;margin:14px 0;border:1px solid #d6e2e6}
+header{background:#102f3a;color:white;border:none}header p,header small{color:#add9dc}strong{font-size:22px;color:#9cf3d2;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+input,select,textarea,button{font:inherit;max-width:100%;padding:9px;border-radius:7px;border:1px solid #b6cbd2;background:#fafcfc;color:inherit}
+input,textarea,select{display:block;width:100%;margin:4px 0}button{cursor:pointer;background:#086758;color:white;border:none;padding:10px 15px;margin:5px 5px 5px 0}button.alt{color:#164c59;background:#e7f1f1}
+summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px;text-align:left;border-bottom:1px solid #d6e2e6}
+</style>
+<header><small>POE2 STARTER TOOLS　/　EXITLAG</small><h1>变现周报</h1>
+<div class="grid" id="cards"></div></header>
+<section><h2>01　记录周期</h2><p>每周一为起始日。仅在本浏览器保存，未核实的数字留空，确认为零才填 0。此页面不会登录或请求任何后台。</p>
+<div class="grid"><label>周一日期<input id="week" type="date"></label><label>结算币种<select id="currency"><option value="">请选择币种</option><option>SGD</option><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>BRL</option></select></label></div></section>
+<section><h2>02　GA4 事件次数</h2>
+<p>选同一完整周，使用事件次数。只统计同意分析的访问。站外直达排查页的玩家也可能开始排查，不能将各阶段视为同一批人。</p>
+<details><summary>从 GA4 事件报表粘贴数据</summary><p>每行前两列为事件名称和次数，支持制表符或逗号。只填入识别出的项目，重复事件名会提示检查。</p><textarea id="paste" rows="4" placeholder="事件名称,事件次数"></textarea><button id="extract">识别数据</button><span id="importStatus" role="status"></span></details>
+<p>新版本每轮排查的开始、完成、路由建议和对比各计一次，重置后另计。旧版完成次数可能包含改选答案，跨版本请分开复盘。</p>
+<div class="grid" id="metrics"></div></section>
+<section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
+<section><h2>04　本周复盘</h2><div id="advice"></div>
+<p>外链曝光和点击按事件计数，修改答案、重新展示或重复点击可能造成差异。每次合作方点击对应的核准佣金仅供同周期比较。</p>
+<button id="save">保存本周</button><button class="alt" id="fresh">清空输入</button><span id="notice" role="status"></span></section>
+<section><h2>历史记录</h2><p>点击日期载入。不同币种分开显示。清除浏览器数据或移动文件可能导致历史不可见，建议定期导出。</p>
+<div style="overflow:auto"><table><thead><tr><th>周一</th><th>币种</th><th>排查完成率</th><th>外链点击 / 曝光</th><th>核准订单</th><th>核准佣金</th><th>到账</th></tr></thead><tbody id="history"></tbody></table></div>
+<button id="download" class="alt">导出历史 CSV</button></section>
+<script>
+const events={lag_cta_view:"站内排查入口曝光",lag_guide_open:"点击排查入口",lag_check_start:"开始排查",lag_check_complete:"完成排查",lag_route_ready:"出现路由测试建议",affiliate_cta_view:"推广链接曝光",affiliate_click:"推广链接点击",lag_comparison_done:"填完对比读数"};
+const sales={clicks:"合作方记录的点击",orders:"核准首订订单",commission:"核准佣金",paid:"本周实际到账"};
+const keys=Object.keys({...events,...sales});
+function numberValue(s,money=false){
+ if(s==null||String(s).trim()==="")return null;
+ const str=String(s).trim();
+ if(!(money?/^\d{1,10}(?:\.\d{1,2})?$/:/^\d{1,10}$/).test(str))throw Error("请输入非负整数，金额最多两位小数。");
+ return Number(str);
+}
+function extract(raw){
+ const out={};
+ for(const line of raw.split(/\r?\n/)){
+  const m=line.trim().match(/^"?([a-z_]+)"?\s*[,\t]\s*(?:"([\d,]+)"|([\d,]+))\s*$/);
+  if(!m||!Object.hasOwn(events,m[1]))continue;
+  if(Object.hasOwn(out,m[1]))throw Error("发现重复事件，请使用按事件名汇总的报表。");
+  const n=m[2]||m[3];
+  if(!/^\d+$|^\d{1,3}(,\d{3})+$/.test(n))throw Error("次数格式有误，请核对数据。");
+  out[m[1]]=numberValue(n.replaceAll(",",""));
+ }
+ if(!Object.keys(out).length)throw Error("未识别到事件，请仅复制前两列。");
+ return out;
+}
+const show=n=>n==null?"—":String(n);
+const money=n=>n==null?"—":Number(n).toFixed(2);
+const rate=(a,b)=>a==null||!b?"—":(a/b*100).toFixed(1)+"%";
+function analysisOf(d){
+ const notes=[];
+ if(d.lag_check_complete>d.lag_check_start&&d.lag_check_start!=null)notes.push("完成次数高于开始次数，请检查统计版本和所选周期。");
+ if(d.lag_check_start>0&&d.lag_check_complete===0)notes.push("已有排查开始记录，但没有完成。优先检查手机端问题流程。");
+ if(d.lag_route_ready>0&&d.affiliate_cta_view===0)notes.push("已出现路由建议但没有曝光记录，请检查按钮位置和曝光统计。");
+ if(d.affiliate_cta_view>0&&d.affiliate_click===0)notes.push("已有推广曝光但没有点击。检查适用场景和价格说明是否清楚。");
+ if(d.affiliate_click>0&&d.clicks===0)notes.push("站内有外链点击，合作方尚未记录。核对时区、归因延迟和推荐链接。");
+ if(d.orders==null||d.commission==null)notes.push("核准订单或佣金待核实，请查看合作后台。");
+ if(d.orders>0&&d.commission>0)notes.push("该周期有核准订单和佣金，请另核实际到账。");
+ return notes.length?notes:["暂无明确异常，继续积累可比的完整周数据。"];
+}
+const el=id=>document.getElementById(id);
+const add=(node,tag,text)=>{const e=document.createElement(tag);e.textContent=text;node.append(e);return e};
+const storeKey="poe2-revenue-weekly-v1";
+let reports=[];
+function read(){
+ const data={week:el("week").value,currency:el("currency").value};
+ for(const k of keys)data[k]=numberValue(el(k).value,["paid","commission"].includes(k));
+ return data;
+}
+function render(){
+ el("notice").textContent="";
+ el("cards").replaceChildren();el("advice").replaceChildren();
+ try{
+  const d=read();
+  for(const [label,val] of [["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
+   const div=add(el("cards"),"div",label);add(div,"strong",val);
+  }
+  add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
+  for(const s of analysisOf(d))add(el("advice"),"p",s);
+ }catch(e){el("notice").textContent=e.message}
+}
+function load(d){
+ for(const k of ["week","currency",...keys])el(k).value=d[k]??"";
+ el("paste").value="";el("importStatus").textContent="";render();
+}
+function historyTable(){
+ const h=el("history");h.replaceChildren();
+ if(!reports.length)add(add(h,"tr",""),"td","尚无已保存记录").colSpan=7;
+ for(const d of reports){
+  const tr=add(h,"tr","");
+  const button=add(add(tr,"td",""),"button",d.week);
+  button.className="alt";button.onclick=()=>{load(d);window.scrollTo(0,0)};
+  for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid)])add(tr,"td",value);
+ }
+}
+for(const [id,group] of [["metrics",events],["sales",sales]])for(const [key,label] of Object.entries(group)){
+ const box=add(el(id),"label",label);
+ const input=add(box,"input","");input.id=key;input.inputMode=["paid","commission"].includes(key)?"decimal":"numeric";input.placeholder="待核实";
+ if(id==="metrics")add(box,"small",key);
+}
+document.addEventListener("input",render);
+el("extract").onclick=()=>{
+ try{
+  const data=extract(el("paste").value);
+  if(Object.keys(events).some(k=>el(k).value)&&!confirm("用本次导入替换所有事件次数？未识别的项目将留空。"))return;
+  for(const k of Object.keys(events))el(k).value=data[k]??"";
+  el("importStatus").textContent="已填入 "+Object.keys(data).length+" 项，未识别事件已留空，订单和佣金保留原值。";render();
+ }catch(e){el("importStatus").textContent=e.message}
+};
+el("fresh").onclick=()=>load({currency:el("currency").value});
+function validate(d){
+ if(!/^\d{4}-\d\d-\d\d$/.test(d.week)||new Date(d.week+"T00:00:00Z").getUTCDay()!==1)throw Error("请选择周一作为周期起点。");
+ if(!d.currency||![...el("currency").options].some(o=>o.value===d.currency))throw Error("请确认币种。");
+ if(keys.every(k=>d[k]==null))throw Error("请至少录入一项数据。");
+ return Object.fromEntries([["week",d.week],["currency",d.currency],...keys.map(k=>[k,numberValue(d[k],["paid","commission"].includes(k))])]);
+}
+let raw=null;
+el("save").onclick=()=>{
+ try{
+  const d=validate(read());
+  const match=r=>r.week===d.week&&r.currency===d.currency;
+  if(reports.some(match)&&!confirm("更新该周同币种的已有记录？"))return;
+  const next=[...reports.filter(r=>!match(r)),d].sort((a,b)=>b.week.localeCompare(a.week));
+  if(localStorage.getItem(storeKey)!==raw)throw Error("历史记录已变化，请先核对其他窗口并刷新。");
+  const value=JSON.stringify(next);localStorage.setItem(storeKey,value);raw=value;
+  reports=next;historyTable();el("notice").textContent="已保存到本浏览器。";
+ }catch(e){el("notice").textContent="未保存。"+e.message}
+};
+el("download").onclick=()=>{
+ if(!reports.length){el("notice").textContent="请先保存一条记录。";return;}
+ const cols=["week","currency",...keys];
+ const lines=[cols.join(","),...reports.map(d=>cols.map(k=>d[k]??"").join(","))];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+ a.download="poe2-weekly.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+try{raw=localStorage.getItem(storeKey);reports=JSON.parse(raw??"[]").map(validate);}
+catch{raw=null;el("notice").textContent="无法读取历史记录，请检查浏览器存储权限或备份。";}
+historyTable();
+</script></html>

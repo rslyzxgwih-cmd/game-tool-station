@@ -6,7 +6,7 @@ import { LagCheck } from "@/components/LagCheck";
 export const metadata: Metadata = {
   title: "POE2 Lag Guide: Ping and Frame Drops",
   description:
-    "Compare ping and frame time in POE2, test your connection, and decide whether a network routing tool is worth trying.",
+    "Diagnose POE2 lag and compare ping and spike counts with and without a routing service on the same gateway.",
   alternates: {
     canonical: "/tools/exitlag",
   },

@@ -1,0 +1,123 @@
+"use client";
+
+import { useEffect, useImperativeHandle, useState, type Ref } from "react";
+import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
+import { listKey, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+
+const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
+const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
+const primary=btn+" bg-amber-200 text-zinc-950";
+const fmt=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:4});
+const blank={...emptyPrice,name:"",bought:false};
+export type ListActions={add:(name:string,price:Price)=>void};
+
+function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
+  const [value,setValue]=useState(plan.budgets[unit]??"");
+  const [invalid,setInvalid]=useState(false);
+  const {spent,planned,unknown,balance}=totals(plan,unit);
+  return <div className="min-w-0 rounded-lg border border-white/10 bg-black/25 p-3">
+    <div className="flex items-end gap-2">
+      <label className="min-w-0 grow font-semibold">{unit} budget
+        <input className={field} placeholder="No limit" inputMode="decimal" maxLength={24} value={value}
+          onChange={e=>{setValue(e.target.value);setInvalid(false);}} aria-invalid={invalid}/>
+      </label>
+      <button className={btn} aria-label={"Set "+unit+" budget"} onClick={()=>{
+        try{priceNumber(value);}catch{setInvalid(true);return;}
+        save({...plan,budgets:{...plan.budgets,[unit]:value}},unit+" budget updated.");
+      }}>Set</button>
+    </div>
+    {invalid && <p role="alert" className="text-amber-200">Use a positive number or zero, up to 4 decimals.</p>}
+    <p className="mt-3 tabular-nums">Spent {fmt(spent)} · Planned {fmt(planned)}</p>
+    <p className={balance!==null && balance<0?"text-amber-200":"text-cyan-100"}>
+      {balance===null?"No budget set":(balance<0?"Short by ":"Left after plan ")+fmt(Math.abs(balance))}</p>
+    {!!unknown && <p className="text-amber-200">{unknown} unpriced · excluded from totals</p>}
+  </div>;
+}
+
+export function UpgradeList({ref}:{ref?:Ref<ListActions>}){
+  const [plan,setPlan]=useState<Plan>(()=>readPlan(null));
+  const [draft,setDraft]=useState<Target>(blank);
+  const [editing,setEditing]=useState("");
+  const [removing,setRemoving]=useState("");
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+  function reset(){setEditing("");setDraft(blank);}
+  useEffect(()=>{
+    function load(event?:StorageEvent){
+      if(event && event.key!==listKey && event.key!==null)return;
+      try{
+        setPlan(readPlan(localStorage.getItem(listKey)));setError("");
+        if(event){reset();setRemoving("");setMessage("List updated in another tab. Recheck before editing.");}
+      }catch{setError("Cannot read your list. Saved data was left untouched.");}
+    }
+    load();window.addEventListener("storage",load);
+    return ()=>window.removeEventListener("storage",load);
+  },[]);
+  function save(next:Plan,msg:string){
+    try{
+      setPlan(savePlan(localStorage,plan,next));setMessage(msg);setRemoving("");setError("");return true;
+    }catch{setError("Could not save. Reload to check for changes or check browser storage.");return false;}
+  }
+  function submit(target:Target,original=""){
+    if(!nameId(target.name)){setError("Enter an item name.");return;}
+    if(plan.items.some(i=>i.name!==original && nameId(i.name)===nameId(target.name))){
+      setError("Already on your list. Edit the existing item or choose another name.");return;
+    }
+    if(!original && plan.items.length>=50){setError("List full. Remove an item first.");return;}
+    try{priceNumber(target.amount);}catch{setError("Enter a non-negative cost with up to 9 whole digits and 4 decimals.");return;}
+    const items=original?plan.items.map(i=>i.name===original?target:i):[target,...plan.items];
+    return save({...plan,items},target.name+(original?" updated.":" added to your list."));
+  }
+  useImperativeHandle(ref,()=>({add(name,price){
+    submit({...price,name,bought:false});
+    document.getElementById("upgrade-list")?.focus();
+  }}));
+  const done=plan.items.filter(i=>i.bought).length;
+  return <section id="upgrade-list" tabIndex={-1} className="my-5 space-y-4 rounded-xl border border-amber-200/25 bg-zinc-900/70 p-4 text-sm text-zinc-100">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-xl font-bold">Gear shopping list</h2>
+      <span className="rounded-full bg-cyan-200/10 px-3 py-1 font-semibold text-cyan-100">{done} of {plan.items.length} bought</span>
+    </div>
+    <p className="text-zinc-300">Track up to 50 gear upgrades in this browser. Set a total budget for each currency. Use net costs and count each resale only once. Edit the price when you buy.</p>
+    <div className="grid gap-3 lg:grid-cols-3">
+      {currencies.map(unit=><Budget key={unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
+    </div>
+    <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="min-w-0">Gear target
+        <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>
+      </label>
+      <label className="min-w-0">Net upgrade cost
+        <input className={field} inputMode="decimal" maxLength={24} placeholder="Unknown" value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}/>
+      </label>
+      <label>Target currency
+        <select className={field} value={draft.unit} onChange={e=>setDraft({...draft,unit:e.target.value as Price["unit"],amount:""})}>
+          {currencies.map(c=><option key={c}>{c}</option>)}
+        </select>
+      </label>
+      <div className="flex gap-2">
+        <button className={primary} onClick={()=>{if(submit(draft,editing))reset();}}>{editing?"Save changes":"Add target"}</button>
+        {editing && <button className={btn} onClick={reset}>Cancel</button>}
+      </div>
+    </div>
+    <p role="status" className="break-words text-cyan-100">{error?"":message}</p>
+    {error && <p role="alert" className="text-amber-200">{error}</p>}
+    <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">
+      {plan.items.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
+        <label className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3">
+          <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}
+            onChange={()=>{if(save({...plan,items:plan.items.map(i=>i===item?{...i,bought:!i.bought}:i)},item.bought?"Back on your list.":"Marked as bought.") && editing===item.name)setDraft({...draft,bought:!item.bought});}}/>
+          <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
+            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit}</span></span>
+        </label>
+        <button className={btn} aria-label={"Edit "+item.name} onClick={()=>{
+          setEditing(item.name);setDraft(item);setError("");setMessage("Editing "+item.name);
+          document.querySelector<HTMLInputElement>("#upgrade-editor input")?.focus();
+        }}>Edit</button>
+        {removing===item.name?<><button className={btn} onClick={()=>setRemoving("")}>Keep</button>
+          <button className={btn+" text-amber-200"} onClick={()=>{
+            if(save({...plan,items:plan.items.filter(i=>i!==item)},"Target removed.") && editing===item.name)reset();
+          }}>Confirm removal</button></>:<button className={btn} aria-label={"Remove "+item.name} onClick={()=>setRemoving(item.name)}>Remove</button>}
+      </li>)}
+    </ul>
+  </section>;
+}

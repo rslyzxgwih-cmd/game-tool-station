@@ -1,3 +1,4 @@
+import { UpgradeList } from "./UpgradeList";
 import type { Profile } from "@/lib/resistances";
 import type { ItemRes } from "@/lib/resistanceText";
 import { SwapReview } from "./SwapReview";
@@ -135,6 +136,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,compar
     </div>
   </section>
   {children}
+  {(open || resOpen) && <UpgradeList/>}
   {(open || resOpen) && <SwapReview before={before} after={after} gear={result} res={res}
     scope={(savedOnly?"Saved skills":entries[0].name)+" · Lv "+level} />}
   </>;

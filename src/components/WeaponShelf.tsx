@@ -1,5 +1,6 @@
+import { UpgradeList, type ListActions } from "./UpgradeList";
 import { WeaponRanking } from "./WeaponRanking";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { weaponDps, type Weapon } from "@/lib/weaponDps";
 import { currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Shelf } from "@/lib/weaponShelf";
 
@@ -19,6 +20,7 @@ export function WeaponShelf({items,price,setPrice,restore}:{
   items:Weapon[];price:Price;setPrice:(p:Price)=>void;
   restore:(items:Weapon[],price:Price)=>void;
 }){
+  const list=useRef<ListActions>(null);
   const [shelf,setShelf]=useState<Shelf>({favorites:[],history:[]});
   const [name,setName]=useState("");
   const [notice,setNotice]=useState("");
@@ -98,6 +100,7 @@ export function WeaponShelf({items,price,setPrice,restore}:{
     </section>
     {!!shelf.favorites.length && (a ?
       <WeaponRanking key={JSON.stringify(items[0])} base={items[0]} favorites={shelf.favorites} initialUnit={price.unit}
+        addTarget={(name,cost)=>list.current?.add(name,cost)}
         choose={(f,cost)=>{
           restore([items[0],f.weapon],cost);
           setNotice(f.name+" loaded into B with the ranking quote.");
@@ -106,6 +109,7 @@ export function WeaponShelf({items,price,setPrice,restore}:{
           result?.scrollIntoView({block:"start"});
         }}/> :
       <p className="rounded-md border border-cyan-200/25 p-3 text-cyan-100">Load or enter Weapon A to rank your favorites by damage and upgrade cost.</p>)}
+    <UpgradeList ref={list}/>
     {!!shelf.history.length && <section>
       <h2 className="text-lg font-bold">Saved comparisons</h2>
       <ul className="max-h-96 overflow-y-auto">{shelf.history.map(h=>{

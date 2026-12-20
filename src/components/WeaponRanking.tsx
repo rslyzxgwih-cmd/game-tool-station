@@ -6,8 +6,8 @@ const input="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/2
 const fmt=(v:number)=>v.toLocaleString("en-US",{maximumFractionDigits:4});
 const metricNames={total:"Total",physical:"Physical",elemental:"Elemental",chaos:"Chaos"};
 
-export function WeaponRanking({base,favorites,initialUnit,choose}:{
-  base:Weapon;favorites:Favorite[];initialUnit:Price["unit"];choose:(f:Favorite,price:Price)=>void;
+export function WeaponRanking({base,favorites,initialUnit,choose,addTarget}:{
+  addTarget:(name:string,price:Price)=>void;base:Weapon;favorites:Favorite[];initialUnit:Price["unit"];choose:(f:Favorite,price:Price)=>void;
 }){
   const [quotes,setQuotes]=useState(new Map<string,string>());
   const [unit,setUnit]=useState(initialUnit);
@@ -97,11 +97,13 @@ export function WeaponRanking({base,favorites,initialUnit,choose}:{
               <p className="text-xs leading-5 text-zinc-300">{invalid?"Invalid price":cost===null?"Price unknown":fmt(cost)+" "+unit}
                 {rate!==null?" · "+(rate>0 && rate<0.0001?"<0.0001":fmt(rate))+" per extra DPS":""}</p>
             </div>
+            <button className="min-h-11 rounded-md border border-amber-200/40 px-3 font-semibold text-amber-100 disabled:opacity-40" disabled={invalid}
+              aria-label={"Add "+f.name+" to shopping list"} onClick={()=>addTarget(f.name,{unit,amount})}>Add to list</button>
             <button disabled={invalid} className="min-h-11 rounded-md border border-cyan-200/40 px-3 font-bold text-cyan-100 disabled:opacity-40"
               aria-label={"Compare "+f.name+" as Weapon B"} onClick={()=>choose(f,{unit,amount})}>Use as B</button>
           </li>)}
       </ol>
-      <p className="text-xs text-zinc-400">Use as B opens the full comparison with this quote. The main upgrade cost uses total DPS.</p>
+      <p className="text-xs text-zinc-400">Add to list saves the name and current net cost separately from temporary quotes. Use as B opens the full comparison with this quote. The main upgrade cost uses total DPS.</p>
     </>}
   </section>;
 }

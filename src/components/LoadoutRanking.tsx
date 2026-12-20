@@ -1,3 +1,4 @@
+import { WatchInput } from "./PriceTargets";
 import { PriceHistory } from "./PriceHistory";
 import { quoteTrends } from "@/lib/quoteTrends";
 import { RankingContext, SaveRanking } from "./PlanHistory";
@@ -75,6 +76,7 @@ export function LoadoutRanking({selected,base,list,entries,level,review}:{
               setPrices(new Map(prices).set(unit+key,e.target.value));
             }}/>
         </label>
+        {archive && <WatchInput archive={archive} pair={{base,item,from:start,to:dps,unit}} draft={edited.has(unit+key)?amount:undefined}/>}
       </div>)}
     </div>
     <PriceHistory trends={trends} unit={unit}/>

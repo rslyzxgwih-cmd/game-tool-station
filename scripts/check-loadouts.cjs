@@ -291,3 +291,33 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(run("0.2",true,ex,"120","100",[quote(2,"0.3")]).change,-0.1);
   console.log("Quote history: saved vs edited, currency, loadout identity, DPS, zero and missing prices passed");
 }
+
+{
+  const {readWatches,watchResults,priceGap}=require("../src/lib/priceWatch.ts");
+  const unit="Exalted Orb";
+  const watch={base:left,item:right,from:"100",to:"120",unit,target:"10"};
+  const restored=roundTrip({...original.characters[0],watches:[watch]});
+  assert.deepEqual(restored.watches,[watch]);
+  assert.equal(original.characters[0].watches,undefined);
+  const record=(time,cost,dps="120",currency=unit)=>({base:left,time,start:"100.0",title:"Plan",
+    rows:[{item:right,dps,prices:{[currency]:cost}}]});
+  const run=(records,list=[left,right],w=watch)=>watchResults([w],records,list)[0];
+  const prior=record(2,"9"),later=record(3,"11");
+  assert.equal(run([prior,later]).gap,1);
+  assert.equal(run([later,prior]).hit,false);
+  assert.equal(run([prior,record(4,"10")]).hit,true);
+  assert.equal(run([prior,record(4,"10")]).gap,0);
+  assert.equal(run([prior,record(4,"15","120","Divine Orb")]).gap,-1);
+  assert.equal(run([prior,record(4,"3","150")]).hit,false);
+  assert.equal(run([prior,record(4,"3","150")]).quote,undefined);
+  assert.equal(run([prior],[left,{...right,totals:base}]).hit,false);
+  assert.equal(run([prior],[right]).hit,false);
+  assert.equal(run([]).gap,null);
+  assert.equal(run([record(1,"0")],undefined,{...watch,target:"0"}).hit,true);
+  assert.equal(priceGap(0.3,"0.2"),0.1);
+  assert.throws(()=>readWatches([watch,{...watch,from:"100.00"}]));
+  for(const patch of [{unit:"gold"},{target:""},{target:"-1"},{target:"0.12345"},{to:"NaN"},{base:right}])
+    assert.throws(()=>readWatches([{...watch,...patch}]));
+  assert.throws(()=>readWatches(Array.from({length:31},(_,i)=>({...watch,from:String(i)}))));
+  console.log("Price targets, character backup, exact matches, DPS changes and stale quote checks passed");
+}

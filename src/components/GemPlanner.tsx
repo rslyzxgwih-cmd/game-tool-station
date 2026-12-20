@@ -135,7 +135,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     {ready && <CharacterPanel entries={entries} templates={templates} library={library}
       save={save} preset={preset} dismiss={dismiss} />}
     {ready && <GearTools key={"gear-"+session} level={character.level} baseline={character.baseline}
-      archive={{records:character.rankings??[],update:rankings=>save(updateCharacter(library,{rankings}))}}
+      archive={{watches:character.watches??[],saveWatches:watches=>save(updateCharacter(library,{watches})),
+        records:character.rankings??[],update:rankings=>save(updateCharacter(library,{rankings}))}}
       owner={{name:character.name,plan:character.shopping,temporary:!!storageError,
         save:shopping=>save(updateCharacter(library,{shopping}))}}
       savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}

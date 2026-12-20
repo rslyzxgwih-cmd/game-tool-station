@@ -7,6 +7,7 @@ import { ItemPaste } from "./ItemPaste";
 import { emptyBonuses, itemSwap, modifiers, validBonus } from "@/lib/affixes";
 import { GearLoadouts } from "./GearLoadouts";
 import type { Loadout, Pair, SaveLoadouts } from "@/lib/loadouts";
+import { WatchSummary } from "./PriceTargets";
 import { PlanHistory, RankingContext } from "./PlanHistory";
 import type { RankingArchive, RankingRecord } from "@/lib/rankingArchive";
 import { useEffect, useState } from "react";
@@ -74,6 +75,7 @@ export function GearCheck({archive,owner,entries,level,baseline,save,savedOnly,l
         setOpen(!open);
       }}>{open?"Close gear check":"Compare gear"}</button>
     </div>
+    <WatchSummary archive={archive} list={loadouts} temporary={owner.temporary}/>
     <PlanHistory archive={archive} list={loadouts} restore={(record,first)=>{
       setOpen(true);setRevision(v=>v+1);setRestore(record);
       saveLoadouts(loadouts,[record.base.name,first]);

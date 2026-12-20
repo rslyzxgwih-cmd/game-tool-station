@@ -1,3 +1,4 @@
+import { readWatches, type PriceWatch } from "./priceWatch";
 import { readRankings, type RankingRecord } from "./rankingArchive";
 import { readPlan, type Plan as ShoppingPlan } from "./upgradePlan";
 import { readProfile, type Profile } from "./resistances";
@@ -13,6 +14,7 @@ export type Template = {
   steps: string[];
 };
 export type Character = {
+  watches?: PriceWatch[];
   rankings?: RankingRecord[];
   shopping?: ShoppingPlan;
   resistances?: Profile;
@@ -83,7 +85,8 @@ function decode(value: unknown, entries: Entry[], templates: Template[], strict:
   const baseline = c.baseline;
   const loadouts=c.loadouts===undefined ? undefined : readLoadouts(c.loadouts);
   const comparison=readPair(loadouts??[],c.comparison);
-  return { ...(c.rankings===undefined ? {} : {rankings:readRankings(c.rankings)}),
+  return { ...(c.watches===undefined ? {} : {watches:readWatches(c.watches)}),
+    ...(c.rankings===undefined ? {} : {rankings:readRankings(c.rankings)}),
     ...(c.shopping===undefined ? {} : {shopping:readPlan(JSON.stringify(c.shopping))}),
     ...(c.resistances===undefined ? {} : {resistances:readProfile(c.resistances)}),
     ...(loadouts ? {loadouts} : {}), ...(comparison ? {comparison} : {}),

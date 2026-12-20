@@ -1,3 +1,4 @@
+import type { PriceWatch } from "./priceWatch";
 import { currencies, priceNumber, type Price } from "./weaponShelf";
 import { loadoutKey, type SortMode } from "./loadoutRanking";
 import { readLoadouts, type Loadout } from "./loadouts";
@@ -8,7 +9,7 @@ export type RankingRecord={
   mode:SortMode;strict:boolean;budgets:Money;
   rows:{item:Loadout;dps:string;prices:Money}[];
 };
-export type RankingArchive={records:RankingRecord[];update:(records:RankingRecord[])=>void};
+export type RankingArchive={watches:PriceWatch[];saveWatches:(watches:PriceWatch[])=>void;records:RankingRecord[];update:(records:RankingRecord[])=>void};
 export const maxRecords=10;
 function numberText(s:string){
   if(typeof s!=="string"||s.length>24)throw Error("Invalid estimate");

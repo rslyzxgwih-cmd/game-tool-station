@@ -129,11 +129,11 @@ export function CharacterPanel({entries,templates,library,save,preset,dismiss}: 
             const data=e.target.files?.[0]; e.target.value=""; if(data) void readFile(data);
           }}/>
           <button className={base+" border-red-200/20 text-red-200 sm:ml-auto"} onClick={()=>{
-            if(!confirm("Delete "+character.name+" and its goals, gear, upgrade plans, shopping list and checklist? This cannot be undone.")) return;
+            if(!confirm("Delete "+character.name+" and its goals, gear, upgrade plans, price targets, shopping list and checklist? This cannot be undone.")) return;
             save(removeCharacter(library),true); setTask("");setNotice("Character deleted.");
           }}>Delete character</button>
         </div>
-        <p className="text-xs leading-5 text-zinc-400">Export saves this character, goals, resistance baseline, gear loadouts, saved upgrade plans, personal shopping list and gem checklist to a JSON file. Import adds a copy. Keep your backup private.</p>
+        <p className="text-xs leading-5 text-zinc-400">Export saves this character, goals, resistance baseline, gear loadouts, saved upgrade plans, price targets, personal shopping list and gem checklist to a JSON file. Import adds a copy. Keep your backup private.</p>
       </fieldset>}
     </>}
     {notice && <p role="status" className="mt-3 text-sm text-cyan-100">{notice}</p>}

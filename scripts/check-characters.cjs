@@ -53,3 +53,19 @@ for(const text of ["bad","null","[]",'{"version":3}']) {
 }
 assert.equal(removeCharacter(library).characters.length,1);
 console.log({templates:templates.length,classes:new Set(templates.map(t=>t.hero)).size,checks:"通过"});
+
+const shopping={items:[{name:"Bow",unit:"Exalted Orb",amount:"12.5",bought:true}],budgets:{"Exalted Orb":"15"}};
+const tracked=updateCharacter(library,{shopping});
+const renamed=updateCharacter(tracked,{name:"Ranger"});
+assert.deepEqual(roundTrip(renamed.characters[0]).shopping,shopping);
+const second=appendCharacter(renamed,{...library.characters[0],name:"Monk"});
+assert.equal(second.characters[1].shopping,undefined);
+const other=updateCharacter(second,{shopping:{items:[],budgets:{"Divine Orb":"4"}}});
+const resumed=loadLibrary(JSON.stringify({version:2,...other}),null,entries,templates);
+assert.deepEqual(resumed.characters[0].shopping,shopping);
+assert.equal(resumed.characters[1].shopping.budgets["Divine Orb"],"4");
+assert.deepEqual(removeCharacter(resumed).characters[0].shopping,shopping);
+assert.equal(library.characters[0].shopping,undefined);
+for(const bad of [null,{...shopping,budgets:{"Divine Orb":"-1"}},{...shopping,items:[...shopping.items,...shopping.items]}])
+  assert.throws(()=>roundTrip({...library.characters[0],shopping:bad}));
+console.log("Character shopping list isolation, validation and backups passed");

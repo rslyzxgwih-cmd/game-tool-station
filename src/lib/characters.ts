@@ -1,3 +1,4 @@
+import { readPlan, type Plan as ShoppingPlan } from "./upgradePlan";
 import { readProfile, type Profile } from "./resistances";
 import { readLoadouts, readPair, type Pair, type Loadout } from "./loadouts";
 import { validTotals, type Totals } from "./gear";
@@ -11,6 +12,7 @@ export type Template = {
   steps: string[];
 };
 export type Character = {
+  shopping?: ShoppingPlan;
   resistances?: Profile;
   baseline?: Totals;
   loadouts?: Loadout[];
@@ -79,7 +81,8 @@ function decode(value: unknown, entries: Entry[], templates: Template[], strict:
   const baseline = c.baseline;
   const loadouts=c.loadouts===undefined ? undefined : readLoadouts(c.loadouts);
   const comparison=readPair(loadouts??[],c.comparison);
-  return { ...(c.resistances===undefined ? {} : {resistances:readProfile(c.resistances)}),
+  return { ...(c.shopping===undefined ? {} : {shopping:readPlan(JSON.stringify(c.shopping))}),
+    ...(c.resistances===undefined ? {} : {resistances:readProfile(c.resistances)}),
     ...(loadouts ? {loadouts} : {}), ...(comparison ? {comparison} : {}),
     ...(baseline ? {baseline:{Str:baseline.Str,Dex:baseline.Dex,Int:baseline.Int}} : {}), name:c.name.trim(), level:c.level, hero:c.hero, build:c.build, plans,
     goals:c.goals.map(({text,done}) => ({text,done})) };

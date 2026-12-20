@@ -1,4 +1,4 @@
-import { UpgradeList } from "./UpgradeList";
+import { UpgradeList, type ListOwner } from "./UpgradeList";
 import type { Profile } from "@/lib/resistances";
 import type { ItemRes } from "@/lib/resistanceText";
 import { SwapReview } from "./SwapReview";
@@ -19,13 +19,15 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
+export function GearCheck({owner,entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
+  owner:ListOwner;
   snapshot?:Profile;loadResistance:(values?:Profile)=>void;
   children: React.ReactNode;res:ResistanceResults;resOpen:boolean;
   applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];comparison?:Pair;saveLoadouts:SaveLoadouts;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
 }) {
+  const [showList,setShowList]=useState(false);
   const [open,setOpen] = useState(false);
   const [current,setCurrent] = useState(()=>fields(baseline));
   const [proposed,setProposed] = useState(()=>fields(baseline));
@@ -44,6 +46,14 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,compar
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-base font-bold">Gear swap check</h2>
         <p className="text-zinc-300">{savedOnly ? entries.length+" saved skills" : "Selected skill · "+entries[0].name} · Level {level}</p></div>
+      <button className={button+" text-amber-200"} aria-expanded={showList||open||resOpen}
+        onClick={()=>{
+          if(showList && !open && !resOpen){setShowList(false);return;}
+          if(!open && !resOpen)setShowList(true);
+          requestAnimationFrame(()=>document.getElementById("upgrade-list")?.focus());
+        }}>
+        {open||resOpen?"Go to shopping list":showList?"Hide shopping list":"Shopping list"} · {owner.plan?.items.filter(i=>i.bought).length??0}/{owner.plan?.items.length??0} bought
+      </button>
       <button aria-expanded={open} className={button+" bg-cyan-100 text-zinc-950"} onClick={()=>{
         if (!open) window.gtag?.("event","gear_check_open",{tool:"support_gems"});
         setOpen(!open);
@@ -136,7 +146,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,compar
     </div>
   </section>
   {children}
-  {(open || resOpen) && <UpgradeList/>}
+  {(open || resOpen || showList) && <UpgradeList owner={owner}/>}
   {(open || resOpen) && <SwapReview before={before} after={after} gear={result} res={res}
     scope={(savedOnly?"Saved skills":entries[0].name)+" · Lv "+level} />}
   </>;

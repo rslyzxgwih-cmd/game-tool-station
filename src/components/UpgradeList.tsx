@@ -34,8 +34,13 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
   </div>;
 }
 
-export function UpgradeList({ref}:{ref?:Ref<ListActions>}){
-  const [plan,setPlan]=useState<Plan>(()=>readPlan(null));
+export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
+
+export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
+  const [personal,setPersonal]=useState(!!owner);
+  const [shared,setShared]=useState<Plan>(()=>readPlan(null));
+  const [sharedError,setSharedError]=useState("");
+  const plan=personal && owner ? owner.plan??readPlan(null) : shared;
   const [draft,setDraft]=useState<Target>(blank);
   const [editing,setEditing]=useState("");
   const [removing,setRemoving]=useState("");
@@ -46,16 +51,18 @@ export function UpgradeList({ref}:{ref?:Ref<ListActions>}){
     function load(event?:StorageEvent){
       if(event && event.key!==listKey && event.key!==null)return;
       try{
-        setPlan(readPlan(localStorage.getItem(listKey)));setError("");
-        if(event){reset();setRemoving("");setMessage("List updated in another tab. Recheck before editing.");}
-      }catch{setError("Cannot read your list. Saved data was left untouched.");}
+        setShared(readPlan(localStorage.getItem(listKey)));setSharedError("");
+        if(event && !personal){setError("");reset();setRemoving("");setMessage("List updated in another tab. Recheck before editing.");}
+      }catch{setSharedError("Cannot read the shared list. Saved data was left untouched.");}
     }
     load();window.addEventListener("storage",load);
     return ()=>window.removeEventListener("storage",load);
-  },[]);
+  },[personal]);
   function save(next:Plan,msg:string){
     try{
-      setPlan(savePlan(localStorage,plan,next));setMessage(msg);setRemoving("");setError("");return true;
+      if(personal && owner)owner.save(readPlan(JSON.stringify(next)));
+      else setShared(savePlan(localStorage,plan,next));
+      setMessage(msg);setRemoving("");setError("");return true;
     }catch{setError("Could not save. Reload to check for changes or check browser storage.");return false;}
   }
   function submit(target:Target,original=""){
@@ -78,9 +85,32 @@ export function UpgradeList({ref}:{ref?:Ref<ListActions>}){
       <h2 className="text-xl font-bold">Gear shopping list</h2>
       <span className="rounded-full bg-cyan-200/10 px-3 py-1 font-semibold text-cyan-100">{done} of {plan.items.length} bought</span>
     </div>
+    {owner?<div className="space-y-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Shopping list scope">
+        {[true,false].map(isOwn=><button key={String(isOwn)} aria-pressed={personal===isOwn}
+          className={(personal===isOwn?primary:btn)+" min-w-0 break-words"}
+          onClick={()=>{if(personal!==isOwn){reset();setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
+          {isOwn?owner.name:"Shared · all characters"}</button>)}
+      </div>
+      {personal && owner.temporary && <p role="alert" className="text-amber-200">Temporary changes only. Export this character before leaving.</p>}
+      <p className="text-zinc-300">{personal?"Saved with this character, including exports. Copy a shared target to start tracking it here separately.":"Shared with the weapon calculator. Each character has a separate budget and purchase history."}</p>
+      {personal && !!shared.items.length && !sharedError && <details className="rounded-lg border border-white/15 px-3">
+        <summary className="cursor-pointer py-3 text-cyan-100">Copy from shared list · {shared.items.length}</summary>
+        <p className="text-zinc-400">Copies the name and price as an unbought target. Shared items stay unchanged.</p>
+        <ul className="max-h-64 overflow-y-auto">{shared.items.map(item=>{
+          const exists=plan.items.some(i=>nameId(i.name)===nameId(item.name));
+          return <li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
+            <span className="min-w-0 flex-1 basis-36 break-words">{item.name} · {item.amount||"Unpriced"} {item.unit}</span>
+            <button className={btn+" disabled:opacity-50"} disabled={exists} aria-label={"Copy "+item.name+" to character"}
+              onClick={()=>submit({...item,bought:false})}>{exists?"Already listed":"Copy target"}</button>
+          </li>;
+        })}</ul>
+      </details>}
+    </div>:<p className="text-zinc-300">Shared list · <a className="text-cyan-200 underline" href="/tools/support-gems">Open character planner</a> to copy targets into a personal shopping list.</p>}
+    {sharedError && <p role="alert" className="text-amber-200">{sharedError}</p>}
     <p className="text-zinc-300">Track up to 50 gear upgrades in this browser. Set a total budget for each currency. Use net costs and count each resale only once. Edit the price when you buy.</p>
     <div className="grid gap-3 lg:grid-cols-3">
-      {currencies.map(unit=><Budget key={unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
+      {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <label className="min-w-0">Gear target

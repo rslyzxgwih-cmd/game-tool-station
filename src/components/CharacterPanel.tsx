@@ -1,5 +1,7 @@
 "use client";
 
+import { CharacterDashboard } from "./CharacterDashboard";
+import type { Destination } from "@/lib/dashboard";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { addCore, appendCharacter, exportCharacter, importCharacter, removeCharacter, updateCharacter,
@@ -12,6 +14,7 @@ const primary = base + " border-amber-300 bg-amber-200 text-zinc-950 hover:bg-am
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-base text-white focus:border-amber-200";
 const caption = "block min-w-0 text-xs font-semibold text-zinc-300";
 type Props = {
+  index:Map<string,Entry>; jump:(key:Exclude<Destination,"goals">)=>void;
   entries: Entry[];
   templates: Template[];
   library: Library;
@@ -20,7 +23,7 @@ type Props = {
   dismiss: () => void;
 };
 
-export function CharacterPanel({entries,templates,library,save,preset,dismiss}: Props) {
+export function CharacterPanel({index,jump,entries,templates,library,save,preset,dismiss}: Props) {
   const character = library.characters[library.active];
   const template = templates.find(t => t.slug === character.build);
   const [editor,setEditor] = useState<"new" | "edit" | null>(null);
@@ -33,7 +36,6 @@ export function CharacterPanel({entries,templates,library,save,preset,dismiss}: 
   const file = useRef<HTMLInputElement>(null);
   const done = character.goals.filter(g => g.done).length;
   const total = character.goals.length;
-  const next = character.goals.find(g => !g.done);
   const patch = (p:Partial<Character>) => save(updateCharacter(library,p));
 
   function closeEditor() {
@@ -99,10 +101,17 @@ export function CharacterPanel({entries,templates,library,save,preset,dismiss}: 
         {total>0 && <span className="tabular-nums text-amber-100">{done} / {total} goals</span>}
       </div>
       {total>0 && <progress aria-label="Leveling progress" value={done} max={total} className="mt-2 block h-1.5 w-full accent-amber-200" />}
-      {!expanded && total>0 && <p className="mt-2 line-clamp-2 break-words text-sm text-zinc-300">{next ? "Next · "+next.text : "All goals complete"}</p>}
+      <CharacterDashboard character={character} index={index} jump={key=>{
+        if(key!=="goals"){jump(key);return;}
+        setExpanded(true);
+        requestAnimationFrame(()=>{
+          const goals=document.getElementById("leveling-goals");
+          goals?.focus({preventScroll:true});goals?.scrollIntoView({block:"start"});
+        });
+      }}/>
       {expanded && <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4 border-t border-white/10 pt-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="mr-auto font-bold">Leveling goals</h3>
+          <h3 id="leveling-goals" tabIndex={-1} className="mr-auto scroll-mt-40 font-bold">Leveling goals</h3>
           <button aria-label="Decrease level" className={secondary} disabled={character.level<=1} onClick={()=>patch({level:character.level-1})}>−</button>
           <span className="font-bold tabular-nums">Lv {character.level}</span>
           <button aria-label="Increase level" className={secondary} disabled={character.level>=100} onClick={()=>patch({level:character.level+1})}>+</button>

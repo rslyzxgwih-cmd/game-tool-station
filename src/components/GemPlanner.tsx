@@ -1,5 +1,6 @@
 "use client";
 
+import type { GearDestination } from "@/lib/dashboard";
 import { CharacterRoute } from "./CharacterRoute";
 import { GearTools } from "./ResistanceCheck";
 import { SkillCompare } from "./SkillCompare";
@@ -22,6 +23,7 @@ function event(name: "gem_select" | "gem_save" | "gem_resume" | "gem_check") {
 }
 
 export function GemPlanner({ entries, templates }: { entries: Entry[]; templates: Template[] }) {
+  const navigateGear=useRef<((key:GearDestination)=>void)|null>(null);
   const [library, setLibrary] = useState<Library>(() => initialLibrary());
   const [preset, setPreset] = useState("");
   const character = library.characters[library.active];
@@ -132,9 +134,13 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
 
   return <div className="mt-7 space-y-5">
     {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
-    {ready && <CharacterPanel entries={entries} templates={templates} library={library}
+    {ready && <CharacterPanel index={index} jump={key=>{
+      if(key!=="skills"){navigateGear.current?.(key);return;}
+      const target=document.getElementById(plans.length?"saved-skills":"support-search");
+      target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});
+    }} entries={entries} templates={templates} library={library}
       save={save} preset={preset} dismiss={dismiss} />}
-    {ready && <GearTools key={"gear-"+session} level={character.level} baseline={character.baseline}
+    {ready && <GearTools navigateGear={navigateGear} key={"gear-"+session} level={character.level} baseline={character.baseline}
       archive={{watches:character.watches??[],saveWatches:watches=>save(updateCharacter(library,{watches})),
         records:character.rankings??[],update:rankings=>save(updateCharacter(library,{rankings}))}}
       owner={{name:character.name,plan:character.shopping,temporary:!!storageError,
@@ -148,7 +154,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
       add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}
-    <section className={panel} aria-label="Saved skills">
+    <section id="saved-skills" tabIndex={-1} className={panel+" scroll-mt-40"} aria-label="Saved skills">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold text-white">My checklist <span className="text-amber-200">· {plans.length}</span></h2>
         <p className={!storageError ? "text-xs text-zinc-400" : "text-sm text-amber-200"} role="status">

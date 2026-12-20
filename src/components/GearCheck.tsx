@@ -1,4 +1,5 @@
-import { UpgradeList, type ListOwner } from "./UpgradeList";
+import type { GearDestination } from "@/lib/dashboard";
+import { UpgradeList, type ListOwner, type ListActions } from "./UpgradeList";
 import type { Profile } from "@/lib/resistances";
 import type { ItemRes } from "@/lib/resistanceText";
 import { SwapReview } from "./SwapReview";
@@ -10,7 +11,7 @@ import type { Loadout, Pair, SaveLoadouts } from "@/lib/loadouts";
 import { WatchSummary } from "./PriceTargets";
 import { PlanHistory, RankingContext } from "./PlanHistory";
 import type { RankingArchive, RankingRecord } from "@/lib/rankingArchive";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useImperativeHandle, useRef, type Ref } from "react";
 import { compareGear, parseTotals, stats, type Totals } from "@/lib/gear";
 import type { Entry } from "@/lib/planner";
 
@@ -22,14 +23,33 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({archive,owner,entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
-  archive:RankingArchive;owner:ListOwner;
+export function GearCheck({navigateGear,archive,owner,entries,level,baseline,save,savedOnly,loadouts,comparison,saveLoadouts,applyRes,children,res,resOpen,snapshot,loadResistance}:{
+  navigateGear:Ref<(key:GearDestination)=>void>;archive:RankingArchive;owner:ListOwner;
   snapshot?:Profile;loadResistance:(values?:Profile)=>void;
   children: React.ReactNode;res:ResistanceResults;resOpen:boolean;
   applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];comparison?:Pair;saveLoadouts:SaveLoadouts;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
 }) {
+  const shopping=useRef<ListActions>(null);
+  useImperativeHandle(navigateGear,()=>(key:GearDestination)=>{
+    if(key==="shopping")setShowList(true);
+    if(key==="gear")setOpen(true);
+    requestAnimationFrame(()=>{
+      if(key==="shopping")shopping.current?.personal();
+      const id=key==="shopping"?"upgrade-list":key==="history"?"upgrade-history":key==="targets"?"price-targets":
+        loadouts.length>1?"all-alternatives":"gear-check";
+      if(id==="all-alternatives"){
+        const parent=document.getElementById("saved-comparison");
+        if(parent instanceof HTMLDetailsElement)parent.open=true;
+      }
+      const section=document.getElementById(id);
+      if(section instanceof HTMLDetailsElement)section.open=true;
+      const focus=section instanceof HTMLDetailsElement?section.querySelector("summary"):section;
+      focus?.focus({preventScroll:true});
+      section?.scrollIntoView({block:"start"});
+    });
+  });
   const [restore,setRestore]=useState<RankingRecord>();
   const [revision,setRevision]=useState(0);
   useEffect(()=>{
@@ -58,7 +78,7 @@ export function GearCheck({archive,owner,entries,level,baseline,save,savedOnly,l
   const single=loadouts.length===1 ? loadouts[0] : undefined;
   const matches = !!baseline && !!before && stats.every(k=>before[k]===baseline[k]);
   return <>
-  <section className="rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
+  <section id="gear-check" tabIndex={-1} className="scroll-mt-40 rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-base font-bold">Gear swap check</h2>
         <p className="text-zinc-300">{savedOnly ? entries.length+" saved skills" : "Selected skill · "+entries[0].name} · Level {level}</p></div>
@@ -172,6 +192,6 @@ export function GearCheck({archive,owner,entries,level,baseline,save,savedOnly,l
   {children}
   {(open || resOpen) && <SwapReview before={before} after={after} gear={result} res={res}
     scope={(savedOnly?"Saved skills":entries[0].name)+" · Lv "+level} />}
-  {(open || resOpen || showList) && <UpgradeList owner={owner}/>}
+  {(open || resOpen || showList) && <UpgradeList ref={shopping} owner={owner}/>}
   </>;
 }

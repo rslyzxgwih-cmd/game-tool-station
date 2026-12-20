@@ -55,7 +55,7 @@ export function WatchSummary({archive,list,temporary}:{archive:RankingArchive;li
   if(!archive.watches.length)return null;
   const rows=watchResults(archive.watches,archive.records,list);
   const hits=rows.filter(r=>r.hit);
-  return <details className="mt-3 rounded-lg border border-cyan-200/30 bg-cyan-950/25 px-3 text-sm"
+  return <details id="price-targets" className="scroll-mt-40 mt-3 rounded-lg border border-cyan-200/30 bg-cyan-950/25 px-3 text-sm"
     onToggle={e=>{if(e.currentTarget.open)window.gtag?.("event","gear_price_targets_open",{tool:"support_gems"});}}>
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Price targets · {hits.length} of {rows.length} met</summary>
     <p className="text-zinc-300">Based on the latest saved net cost per pair and currency. Verify prices in game. No live feed or background alerts.</p>

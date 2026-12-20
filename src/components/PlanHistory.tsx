@@ -37,7 +37,7 @@ export function PlanHistory({archive,list,restore}:{archive:RankingArchive;list:
   const [removing,setRemoving]=useState<number>();
   const {records,update}=archive;
   if(!records.length)return null;
-  return <details className="mt-3 rounded-lg border border-amber-200/30 bg-amber-100/5 px-3 text-sm">
+  return <details id="upgrade-history" className="scroll-mt-40 mt-3 rounded-lg border border-amber-200/30 bg-amber-100/5 px-3 text-sm">
     <summary className="cursor-pointer py-3 font-semibold text-amber-100">Saved upgrade plans · {records.length}</summary>
     <p className="text-zinc-300">Restore replaces temporary comparisons and recalculates checks for your current skills and level. Only unchanged sets receive quotes. Prices are historical.</p>
     <ul className="max-h-96 divide-y divide-white/15 overflow-y-auto">

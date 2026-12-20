@@ -9,7 +9,7 @@ const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:b
 const primary=btn+" bg-amber-200 text-zinc-950";
 const fmt=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:4});
 const blank={...emptyPrice,name:"",bought:false};
-export type ListActions={add:(name:string,price:Price)=>void};
+export type ListActions={personal:()=>void;add:(name:string,price:Price)=>void};
 
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
@@ -19,7 +19,7 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
   return <div className="min-w-0 rounded-lg border border-white/10 bg-black/25 p-3">
     <div className="flex items-end gap-2">
       <label className="min-w-0 grow font-semibold">{unit} budget
-        <input className={field} placeholder="No limit" inputMode="decimal" maxLength={24} value={value}
+        <input className={field} data-budget-dirty={value!==(plan.budgets[unit]??"")} placeholder="No limit" inputMode="decimal" maxLength={24} value={value}
           onChange={e=>{setValue(e.target.value);setInvalid(false);}} aria-invalid={invalid}/>
       </label>
       <button className={btn} aria-label={"Set "+unit+" budget"} onClick={()=>{
@@ -94,12 +94,19 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(ok && !original)track("upgrade_target_add");
     return ok;
   }
-  useImperativeHandle(ref,()=>({add(name,price){
+  useImperativeHandle(ref,()=>({personal(){
+    if(!owner || personal)return;
+    if(editing || draft.name || draft.amount || document.querySelector("#upgrade-list [data-budget-dirty=true]")){
+      setMessage("Finish or cancel shared edits, then select "+owner.name+" to view the personal list.");
+      return;
+    }
+    reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
+  },add(name,price){
     submit({...price,name,bought:false});
     document.getElementById("upgrade-list")?.focus();
   }}));
   const done=plan.items.filter(i=>i.bought).length;
-  return <section id="upgrade-list" tabIndex={-1} className="my-5 space-y-4 rounded-xl border border-amber-200/25 bg-zinc-900/70 p-4 text-sm text-zinc-100">
+  return <section id="upgrade-list" tabIndex={-1} className="scroll-mt-40 my-5 space-y-4 rounded-xl border border-amber-200/25 bg-zinc-900/70 p-4 text-sm text-zinc-100">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-bold">Gear shopping list</h2>
       <span className="rounded-full bg-cyan-200/10 px-3 py-1 font-semibold text-cyan-100">{done} of {plan.items.length} bought</span>

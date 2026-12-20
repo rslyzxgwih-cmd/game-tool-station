@@ -321,3 +321,34 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.throws(()=>readWatches(Array.from({length:31},(_,i)=>({...watch,from:String(i)}))));
   console.log("Price targets, character backup, exact matches, DPS changes and stale quote checks passed");
 }
+
+// 仪表盘复用角色存档，不将共享清单、跨通货金额或未知价格混入余额。
+{
+  const {dashboardData}=require("../src/lib/dashboard.ts");
+  const initial=original.characters[0];
+  const ex="Exalted Orb",div="Divine Orb",chaos="Chaos Orb";
+  const skill={name:"A",slug:"a",level:12,supports:["X","Y"]},index=new Map([["a",skill]]);
+  const record={title:"Trial",time:1,base:left,pinned:true,start:"100",rows:[{item:right,dps:"150",prices:{[ex]:"10"}}]};
+  const watch={base:left,item:right,from:"100",to:"150",unit:ex,target:"10"};
+  const items=[{unit:ex,bought:true,amount:"0.1"},{unit:ex,bought:false,amount:"0.2"},
+    {unit:div,bought:false,amount:""},{unit:chaos,bought:true,amount:""}];
+  const char={...initial,plans:[{slug:"a",found:["X"]}],goals:[{text:"Done",done:true},{text:"Next",done:false}],
+    shopping:{items,budgets:{[ex]:"0.3",[div]:"0",[chaos]:"5"}},loadouts:[left,right],rankings:[record],watches:[watch]};
+  const d=dashboardData(char,index);
+  assert.equal(d.done,1);
+  assert.equal(d.next,"Next");
+  assert.equal(d.missing,1);
+  assert.equal(d.nextLevel,12);
+  assert.equal(d.met,1);
+  assert.equal(d.firstHit,right.name);
+  assert.equal(d.resume.title,"Trial");
+  assert.equal(d.bought,2);
+  assert.deepEqual(d.balances.map(b=>[b.left,b.after]),[[0.2,0],[0,null],[null,null]]);
+  const stale=dashboardData({...char,loadouts:[left]},index);
+  assert.equal(stale.met,0);
+  assert.equal(stale.unverified,1);
+  assert.equal(stale.resume,undefined);
+  assert.equal(dashboardData(initial,index).balances.length,0);
+  assert.equal(dashboardData(initial,index).met,0);
+  console.log("Dashboard progress, target visibility and currency balances passed");
+}

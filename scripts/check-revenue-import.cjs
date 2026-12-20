@@ -39,4 +39,5 @@ assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_value_open")),[one]
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_rank_open")),[one]),[]).additions[0].gear_rank_open,null);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_plan_save")),[one]),[]).additions[0].gear_plan_save,null);
 assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_prices_open")),[one]),[]).additions[0].gear_prices_open,null);
-assert.equal(importWeeks(csv(keys.slice(0,-2),[one]),[]).additions[0].gear_price_target_save,null);
+assert.equal(importWeeks(csv(keys.slice(0,keys.indexOf("gear_price_target_save")),[one]),[]).additions[0].gear_price_target_save,null);
+assert.equal(importWeeks(csv(keys.slice(0,-1),[one]),[]).additions[0].character_dashboard_open,null);

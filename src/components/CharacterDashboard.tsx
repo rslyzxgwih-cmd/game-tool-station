@@ -1,0 +1,51 @@
+import type { Character } from "@/lib/characters";
+import type { Entry } from "@/lib/planner";
+import { dashboardData, type Destination } from "@/lib/dashboard";
+
+const fmt=(n:number)=>Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:4});
+const countLabel=(n:number,label:string)=>n+" "+label+(n===1?"":"s");
+const balance=(n:number)=>n<0?"Short "+fmt(n):fmt(n)+" left";
+
+export function CharacterDashboard({character,index,jump}:{
+  character:Character;index:Map<string,Entry>;jump:(key:Destination)=>void;
+}){
+  const d=dashboardData(character,index);
+  function go(key:Destination){
+    jump(key);
+    window.gtag?.("event","character_dashboard_open",{tool:"support_gems",destination:key});
+  }
+  function shortcut(key:Destination,title:string,count:string,detail:string,highlight=false){
+    return <button onClick={()=>go(key)} className={"min-w-0 rounded-lg border p-2 text-left sm:p-3 last:col-span-2 lg:last:col-span-1 transition hover:border-cyan-200 focus-visible:outline-cyan-200 "+
+      (highlight?"border-amber-200/50 bg-amber-100/10":"border-white/15 bg-black/25")}>
+      <span className="flex flex-wrap items-center justify-between gap-1 text-xs font-bold text-zinc-300">{title}<span aria-hidden="true">↗</span></span>
+      <strong className={"mt-0.5 block break-words text-sm sm:text-base tabular-nums "+(highlight?"text-amber-100":"text-cyan-100")}>{count}</strong>
+      <span className="mt-0.5 line-clamp-2 break-words text-xs leading-4 text-zinc-300">{detail}</span>
+    </button>;
+  }
+  return <section aria-label="Character dashboard" className="mt-4 space-y-3 border-t border-white/10 pt-4 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="font-bold text-white">Character dashboard</h2>
+      <span className="min-w-0 break-words text-xs text-zinc-300">{character.name} · Level {character.level}</span>
+    </div>
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+      {shortcut("goals","Leveling",character.goals.length?d.done+"/"+countLabel(character.goals.length,"goal"):"Add goals",
+        d.next??(character.goals.length?"All goals complete":"Plan your next milestone"))}
+      {shortcut("skills","Skill checklist",character.plans.length?character.plans.length+" saved":"Find a skill",
+        [d.groups?countLabel(d.missing,"missing support"):"Explore support gems",d.nextLevel?"Next skill level "+d.nextLevel:""].filter(Boolean).join(" · "))}
+      {shortcut(d.records?"history":"gear","Gear upgrades",d.records?countLabel(d.records,"saved plan"):countLabel(d.sets,"loadout"),
+        d.resume?(d.resume.pinned?"Pinned · ":"Latest · ")+d.resume.title:d.records?"Review changed loadouts":d.sets>1?"Compare alternatives":"Check a gear swap")}
+      {shortcut("shopping","Personal shopping",d.items?d.bought+"/"+d.items+" bought":"Add gear",
+        d.items?d.items===d.bought?"All targets bought":(d.items-d.bought)+" still planned":"Set a currency budget")}
+      {shortcut(d.watchCount?"targets":"gear","Price targets",d.watchCount?d.met+"/"+d.watchCount+" met":"Track a price",
+        d.firstHit?"Saved quote · "+d.firstHit:d.unverified?d.unverified+" to verify":d.watchCount?"Above target":"Rank two saved loadouts",d.met>0)}
+    </div>
+    {!!d.balances.length && <button className="block w-full rounded-lg border border-white/10 bg-zinc-950/70 p-3 text-left hover:border-cyan-200" onClick={()=>go("shopping")}>
+      <span className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-zinc-300">Personal budgets<span className="text-cyan-100">Manage →</span></span>
+      {d.balances.map(({unit,budget,left,after,unknown})=><span key={unit} className="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-2 text-xs tabular-nums sm:grid-cols-3">
+        <strong className="col-span-2 sm:col-span-1">{unit}</strong>
+        <span className={left!==null&&left<0?"text-amber-200":"text-white"}>{budget===null?"No budget set":left===null?"Check purchase costs":"Now · "+balance(left)}</span>
+        <span className={unknown || (after!==null&&after<0)?"text-amber-200":"text-zinc-300"}>{unknown?unknown+" unpriced":after===null?"Set budget →":"After plan · "+balance(after)}</span>
+      </span>)}
+    </button>}
+  </section>;
+}

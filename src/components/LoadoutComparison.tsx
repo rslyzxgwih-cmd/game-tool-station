@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { stats } from "@/lib/gear";
-import { compareLoadouts, type Loadout } from "@/lib/loadouts";
+import { compareLoadouts, loadoutChecklist, type Loadout } from "@/lib/loadouts";
 import type { Entry } from "@/lib/planner";
 
 const signed=(n:number)=>n>0?"+"+n:String(n);
@@ -13,6 +13,8 @@ export function LoadoutComparison({list,entries,level}:{
   const a=list.find(l=>l.name===from)??list[0];
   const b=list.find(l=>l.name===to && l!==a)??list.find(l=>l!==a)!;
   const {gear,resists}=compareLoadouts(a,b,entries,level);
+  const [copy,setCopy]=useState<{text:string;ok:boolean}|null>(null);
+  const checklist=loadoutChecklist(b,gear,level);
   const excluded=gear.rows.filter(r=>r.state==="unknown" || r.state==="future").length;
   const affected=gear.rows.filter(r=>["lost","gained","short"].includes(r.state));
   return <details className="rounded-lg border border-cyan-300/25 bg-zinc-950 px-3">
@@ -33,6 +35,25 @@ export function LoadoutComparison({list,entries,level}:{
       <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
         onClick={()=>{setFrom(b.name);setTo(a.name);}}>Swap sides</button>
     </div>
+    <section className="mb-4 rounded-md border border-cyan-200/20 bg-cyan-950/30 p-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="min-w-0 break-words font-bold text-cyan-100">{checklist.title}</h4>
+        <button className="min-h-11 rounded-md bg-cyan-100 px-3 font-bold text-zinc-950" onClick={async()=>{
+          const text=checklist.text;
+          try {await navigator.clipboard.writeText(text);setCopy({text,ok:true});}
+          catch {setCopy({text,ok:false});}
+        }}>Copy checklist</button>
+      </div>
+      <div className="mt-2 space-y-1" aria-live="polite">
+        {checklist.lines.map((line,i)=><p key={i} className={i<2?"text-white":"text-zinc-300"}>{line}</p>)}
+      </div>
+      {copy?.text===checklist.text && (copy.ok ?
+        <p className="mt-2 text-cyan-100" role="status">Checklist copied.</p> :
+        <label className="mt-2 block">Copy manually
+          <textarea className="block w-full rounded bg-black p-2" rows={6} readOnly
+            value={checklist.text} onFocus={e=>e.currentTarget.select()}/>
+        </label>)}
+    </section>
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
         <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>

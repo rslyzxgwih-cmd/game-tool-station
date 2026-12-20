@@ -1,6 +1,6 @@
 import type { Entry } from "./planner";
 import { types, readProfile, type Profile } from "./resistances";
-import { compareGear, validTotals, type Totals } from "./gear";
+import { compareGear, stats, validTotals, type Totals } from "./gear";
 
 export type Loadout = {name:string; totals:Totals; resistances?:Profile};
 export const nameLimit = 40;
@@ -38,4 +38,26 @@ export function compareLoadouts(a:Loadout,b:Loadout,entries:Entry[],level:number
     return {type,oldCap,cap,before,after,delta:after-before,margin:right[i].total-cap};
   }) : null;
   return {gear:compareGear(entries,level,a.totals,b.totals),resists};
+}
+
+export function loadoutChecklist(destination:Loadout,gear:ReturnType<typeof compareGear>,level:number) {
+  const checked=gear.rows.filter(r=>r.state!=="unknown" && r.state!=="future").length;
+  const attributes=stats.flatMap(k=>{
+    const gap=gear.target[k]-destination.totals[k];
+    return gap>0 ? ["+"+gap+" "+k] : [];
+  });
+  // 即使起始方案缺少抗性，目标方案也可以独立计算距上限的差值。
+  const resistances=destination.resistances?.flatMap(({total,cap},i)=>
+    total<cap ? [types[i]+" +"+(cap-total)+(cap-total===1?" pt":" pts")] : []);
+  const lines=[
+    checked ? "Starting attributes: "+(attributes.join(", ") || "Requirements met for checked skills.")
+      : "Starting attributes: No eligible skills to check.",
+    "Resistance caps: "+(resistances ? resistances.join(", ") || "All four reached." : "No data saved for this set."),
+    checked+" of "+gear.rows.length+" skills checked at level "+level+"."
+  ];
+  const skipped=gear.rows.flatMap(({entry,state})=>state==="future" ?
+    [entry.name+" (level "+entry.level+")"] : state==="unknown" ? [entry.name+" (unverified)"] : []);
+  if (skipped.length) lines.push("Excluded: "+skipped.join(", "));
+  const title="Gear checklist · "+destination.name;
+  return {title,lines,text:[title,...lines].join("\n")};
 }

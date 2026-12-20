@@ -151,6 +151,7 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   const vm=require("node:vm");
   const react={useState:v=>[v,()=>{}],useRef:()=>({current:null}),useEffect:()=>{}};
   const ctx={exports:{},window:{},require:id=>id==="react"?react:
+    id==="./LoadoutRanking"?{LoadoutRanking:"ranking"}:
     id==="./UpgradeValue"?{UpgradeValue:"value"}:
     id==="./NetChanges"?{NetChanges:"preview"}:
     id.startsWith("@/lib/")?require("../src/"+id.slice(2)+".ts"):require(id)};
@@ -180,4 +181,38 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(value().props.before.Dex,21);
   assert.equal(value().props.after.Dex,left.totals.Dex);
   console.log("Single set draft and first upgrade comparison passed");
+}
+
+// 报价按完整配装区分，改动抗性或属性后不可复用旧报价。
+{
+  const {rankLoadouts,loadoutKey}=require("../src/lib/loadoutRanking.ts");
+  const safe={...left,name:"Safe"},unknown={...first[0],name:"Legacy"},free={...safe,name:"Free"};
+  const sets=[left,right,safe,unknown,free];
+  const quotes=new Map([[right,{dps:"200",amount:"25"}],[safe,{dps:"140",amount:"8"}],
+    [unknown,{dps:"160",amount:""}],[free,{dps:"100",amount:"0"}]].map(([item,v])=>[loadoutKey(item),v]));
+  const run=(mode="risk",budget="",strict=false,dps="100",entries=skills.slice(0,1))=>
+    rankLoadouts(left,sets,entries,14,quotes,dps,budget,mode,strict);
+  const names=(...args)=>run(...args).ranked.map(r=>r.item.name);
+  assert.deepEqual(names(),["Safe","Free","Legacy","Maps"]);
+  assert.deepEqual(names("risk","",true),["Safe","Free"]);
+  assert.deepEqual(names("damage"),["Maps","Legacy","Safe","Free"]);
+  assert.deepEqual(names("cost","0"),["Free"]);
+  assert.deepEqual(names("rate"),["Safe","Maps"]);
+  assert.deepEqual(names("rate","8"),["Safe"]);
+  assert.deepEqual(names("risk","",true,"100",skills),[]);
+  assert.deepEqual(names("damage","","", ""),[]);
+  assert.deepEqual(names("cost","8"),["Free","Safe"]);
+  assert.throws(()=>run("risk","-1"));
+  assert.throws(()=>run("risk","",false,"20e1"));
+  const risk=run().ranked.at(-1);
+  assert.equal(risk.lost,1);
+  assert.equal(risk.impact.lines.find(l=>l.label==="Lightning").delta,-5);
+  assert.equal(run().ranked[0].damage.rate,0.2);
+  quotes.set(loadoutKey(safe),{amount:"?",dps:"20"});
+  assert(!names().includes("Safe"));
+  quotes.set(loadoutKey(safe),{amount:"0",dps:"98"});
+  assert.equal(run().rows.find(r=>r.item===safe).risk,true);
+  assert.notEqual(loadoutKey({...safe,totals:alt}),loadoutKey(safe));
+  assert.equal(loadoutKey({...safe,draft:{}}),loadoutKey(safe));
+  console.log("Loadout ranking, strict coverage, incomplete quotes, numeric sorts and budget passed");
 }

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import type { RankedSwap } from "./LoadoutRanking";
+import { useState, useImperativeHandle, useRef, type Ref } from "react";
 import { currencies, emptyPrice, readShelf, shelfKey, type Comparison, type Price } from "@/lib/weaponShelf";
 import { damageReturn, savedDamage, swapImpact } from "@/lib/upgradeValue";
 import type { Totals, compareGear } from "@/lib/gear";
@@ -8,13 +9,28 @@ const field="mt-1 block w-full min-h-11 rounded border border-white/20 bg-zinc-9
 const fmt=(n:number)=>n!==0 && Math.abs(n)<0.0001?(n<0?"−":"")+"<0.0001":n.toLocaleString("en-US",{maximumFractionDigits:4});
 const signed=(n:number)=>(n>0?"+":"")+fmt(n);
 
-export function UpgradeValue({before,after,gear,res,scope}:{
+export function UpgradeValue({before,after,gear,res,scope,analysis}:{
+  analysis?:Ref<(row:RankedSwap)=>void>;
   before:Totals|null;after:Totals|null;gear:ReturnType<typeof compareGear>|null;res:ResistanceResults;scope:string;
 }){
   const [values,setValues]=useState({...emptyPrice,from:"",to:""});
   const [history,setHistory]=useState<Comparison[]>([]);
   const [unavailable,setUnavailable]=useState(false);
   const [open,setOpen]=useState(false);
+  const panel=useRef<HTMLElement>(null);
+  function loadHistory(){
+    try{setHistory(readShelf(localStorage.getItem(shelfKey)).history);setUnavailable(false);}
+    catch{setHistory([]);setUnavailable(true);}
+  }
+  useImperativeHandle(analysis,()=>({from,to,unit,amount}:RankedSwap)=>{
+    setValues({from,to,unit,amount});
+    loadHistory();setOpen(true);
+    window.gtag?.("event","gear_value_open",{tool:"support_gems",placement:"loadout_rank"});
+    requestAnimationFrame(()=>{
+      panel.current?.focus({preventScroll:true});
+      panel.current?.scrollIntoView({block:"start"});
+    });
+  });
   const {from,to,amount,unit}=values;
   const impact=swapImpact(before,after,gear,res);
   let result:ReturnType<typeof damageReturn>|undefined,error="";
@@ -22,11 +38,10 @@ export function UpgradeValue({before,after,gear,res,scope}:{
   catch(e){error=(e as Error).message.replace("price","number");}
   const damage=result?.damage;
   const loss=impact.losses || (damage && damage.delta<0);
-  return <section className="mb-3 rounded-lg border border-amber-200/25 bg-amber-100/5 p-3 text-sm">
+  return <section ref={panel} tabIndex={-1} className="scroll-mt-40 mb-3 rounded-lg border border-amber-200/25 bg-amber-100/5 p-3 text-sm">
     <button className="min-h-11 w-full text-left font-bold text-amber-100" aria-expanded={open} onClick={()=>{
       if(!open){
-        try{setHistory(readShelf(localStorage.getItem(shelfKey)).history);setUnavailable(false);}
-        catch{setHistory([]);setUnavailable(true);}
+        loadHistory();
         window.gtag?.("event","gear_value_open",{tool:"support_gems"});
       }
       setOpen(!open);

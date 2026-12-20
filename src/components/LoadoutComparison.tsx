@@ -1,3 +1,5 @@
+import { LoadoutRanking, type RankedSwap } from "./LoadoutRanking";
+import { loadoutKey, resistanceChanges } from "@/lib/loadoutRanking";
 import { UpgradeValue } from "./UpgradeValue";
 import { NetChanges } from "./NetChanges";
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +16,14 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
   const b=list.find(l=>l.name===comparison?.[1] && l!==a)??list.find(l=>l!==a)??a;
   const panel=useRef<HTMLDetailsElement>(null);
   const [copy,setCopy]=useState<{text:string;ok:boolean}|null>(null);
+  const [pending,setPending]=useState<RankedSwap|null>(null);
+  const analysis=useRef<((row:RankedSwap)=>void)|null>(null);
+  useEffect(()=>{
+    if(pending && pending.name===b.name && analysis.current){
+      analysis.current(pending);
+      setPending(null);
+    }
+  },[pending,b.name]);
   const [added,setAdded]=useState("");
   useEffect(()=>{
     if (added && panel.current) {
@@ -57,6 +67,11 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
       <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
         onClick={()=>{setAdded("");save(list,[b.name,a.name]);}}>Swap sides</button>
     </div>
+    <LoadoutRanking key={loadoutKey(a)} base={a} list={list} entries={entries} level={level}
+      review={row=>{
+        setAdded("");setPending(row);
+        if(row.name!==b.name)save(list,[a.name,row.name]);
+      }}/>
     <section className="mb-4 rounded-md border border-cyan-200/20 bg-cyan-950/30 p-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="min-w-0 break-words font-bold text-cyan-100">{checklist.title}</h4>
@@ -79,8 +94,7 @@ export function LoadoutComparison({list,entries,level,save,comparison}:{
     {added===b.name && <p role="status" className="mb-3 break-words text-sm text-cyan-200">Added {added} to this character. Comparing it with {a.name}.</p>}
     <UpgradeValue key={JSON.stringify([a.name,b.name,a.totals,b.totals,a.resistances,b.resistances])}
       scope={a.name+" → "+b.name} before={a.totals} after={b.totals} gear={gear}
-      res={resists?.map((r,i)=>({after:b.resistances![i].total,current:r.before,effective:r.after,
-        change:r.delta,margin:r.margin,previous:a.resistances![i].total-r.oldCap}))??[]}/>
+      analysis={analysis} res={resistanceChanges(b,resists)}/>
     {simulator}
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">

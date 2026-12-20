@@ -111,3 +111,4 @@ assert.equal(report.extract("upgrade_suggest,20\nupgrade_pick_done,4\nupgrade_ta
 assert(report.analysisOf({pick_users:2,partner_users:3}).some(note=>note.includes("去重")));
 assert.equal(report.rate(0,null),"—");
 assert.equal(report.extract("gear_value_open,8").gear_value_open,8);
+assert.equal(report.extract("gear_rank_open,3").gear_rank_open,3);

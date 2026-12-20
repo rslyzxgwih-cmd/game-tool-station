@@ -3,7 +3,7 @@ import Link from "next/link";
 const navItems = [
   { href: "/builds", label: "Builds" },
   { href: "/skills", label: "Skills" },
-  { href: "/builds/beginner", label: "Beginner Builds" },
+  { href: "/tools/support-gems", label: "Gem Finder" },
   { href: "/class-picker", label: "Class Picker" },
 ];
 

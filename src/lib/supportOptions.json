@@ -1,0 +1,890 @@
+{
+  "arc": {
+    "supports": [
+      "Controlled Destruction",
+      "Arcane Surge",
+      "Innervate"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Arc"
+  },
+  "armour-breaker": {
+    "supports": [
+      "Rapid Attacks I",
+      "Armour Demolisher I",
+      "Armour Explosion",
+      "Stunforged"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Armour_Breaker"
+  },
+  "armour-piercing-rounds": {
+    "supports": [
+      "Multishot I",
+      "Armour Demolisher I",
+      "Armour Explosion"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Armour_Piercing_Rounds"
+  },
+  "artillery-ballista": {
+    "supports": [
+      "Brutality I",
+      "Breaking Pin",
+      "Font of Anger"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Artillery_Ballista"
+  },
+  "blood-hunt": {
+    "supports": [
+      "Rapid Attacks I",
+      "Magnified Area I",
+      "Vampirism"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Blood_Hunt"
+  },
+  "bone-cage": {
+    "supports": [
+      "Brutality I",
+      "Spell Cascade",
+      "Breaking Pin"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Bone_Cage"
+  },
+  "boneshatter": {
+    "supports": [
+      "Brutality I",
+      "Impact Shockwave",
+      "Enduring Impact I",
+      "Stunforged"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Boneshatter"
+  },
+  "bonestorm": {
+    "supports": [
+      "Rapid Casting I",
+      "Minion Pact I",
+      "Zenith I"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Bonestorm"
+  },
+  "charged-staff": {
+    "supports": [
+      "Prolonged Duration I",
+      "Perpetual Charge",
+      "Innervate"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Charged_Staff"
+  },
+  "contagion": {
+    "supports": [
+      "Magnified Area I",
+      "Unleash",
+      "Profanity"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Contagion"
+  },
+  "cross-slash": {
+    "supports": [
+      "Execute I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Cross_Slash"
+  },
+  "cull-the-weak": {
+    "supports": [
+      "Rapid Attacks I",
+      "Charge Profusion I",
+      "Thrill of the Kill I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Cull_The_Weak"
+  },
+  "dark-effigy": {
+    "supports": [
+      "Efficiency I",
+      "Concentrated Area",
+      "Withering Touch"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Dark_Effigy"
+  },
+  "detonate-dead": {
+    "supports": [
+      "Magnified Area I",
+      "Controlled Destruction",
+      "Spell Cascade"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Detonate_Dead"
+  },
+  "devour": {
+    "supports": [
+      "Rapid Attacks I",
+      "Charge Profusion I",
+      "Thrill of the Kill I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Devour"
+  },
+  "disengage": {
+    "supports": [
+      "Rapid Attacks I",
+      "Magnified Area I",
+      "Impact Shockwave"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Disengage"
+  },
+  "earthquake": {
+    "supports": [
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Earthquake"
+  },
+  "electrocuting-arrow": {
+    "supports": [
+      "Rapid Attacks I",
+      "Multishot I",
+      "Prolonged Duration I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Electrocuting_Arrow"
+  },
+  "elemental-weakness": {
+    "supports": [
+      "Efficiency I",
+      "Impending Doom",
+      "Expanse"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Elemental_Weakness"
+  },
+  "ember-fusillade": {
+    "supports": [
+      "Concentrated Area",
+      "Controlled Destruction",
+      "Unleash"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Ember_Fusillade"
+  },
+  "enfeeble": {
+    "supports": [
+      "Efficiency I",
+      "Impending Doom",
+      "Expanse"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Enfeeble"
+  },
+  "escape-shot": {
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I",
+      "Deep Freeze"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Escape_Shot"
+  },
+  "essence-drain": {
+    "supports": [
+      "Swift Affliction I",
+      "Zenith I",
+      "Profanity"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Essence_Drain"
+  },
+  "explosive-grenade": {
+    "supports": [
+      "Fire Attunement",
+      "Magnified Area I",
+      "Elemental Armament I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Explosive_Grenade"
+  },
+  "explosive-shot": {
+    "supports": [
+      "Fire Attunement",
+      "Elemental Armament I",
+      "Double Barrel I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Explosive_Shot"
+  },
+  "explosive-spear": {
+    "supports": [
+      "Fire Attunement",
+      "Overabundance I",
+      "Elemental Armament I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Explosive_Spear"
+  },
+  "falling-thunder": {
+    "supports": [
+      "Lightning Attunement",
+      "Perpetual Charge",
+      "Combo Finisher I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Falling_Thunder"
+  },
+  "fangs-of-frost": {
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I",
+      "Elemental Armament I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Fangs_of_Frost"
+  },
+  "fireball": {
+    "supports": [
+      "Fire Attunement",
+      "Controlled Destruction",
+      "Arcane Surge"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Fireball"
+  },
+  "flame-wall": {
+    "supports": [
+      "Efficiency I",
+      "Prolonged Duration I",
+      "Fortress I"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Flame_Wall"
+  },
+  "flash-grenade": {
+    "supports": [
+      "Magnified Area I",
+      "Brutality I",
+      "Pin"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Flash_Grenade"
+  },
+  "fragmentation-rounds": {
+    "supports": [
+      "Rapid Attacks I",
+      "Cold Attunement",
+      "Double Barrel I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Fragmentation_Rounds"
+  },
+  "freezing-salvo": {
+    "supports": [
+      "Cold Attunement",
+      "Concentrated Area",
+      "Ice Bite I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Freezing_Salvo"
+  },
+  "frost-bomb": {
+    "supports": [
+      "Cold Attunement",
+      "Magnified Area I",
+      "Find Weakness"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Frost_Bomb"
+  },
+  "frost-darts": {
+    "supports": [
+      "Cold Attunement",
+      "Rapid Casting I",
+      "Find Weakness"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Frost_Darts"
+  },
+  "frostbolt": {
+    "supports": [
+      "Projectile Acceleration",
+      "Cold Attunement",
+      "Rapid Casting I"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Frostbolt"
+  },
+  "frozen-locus": {
+    "supports": [
+      "Elemental Armament I",
+      "Crystalline Shards",
+      "Splintering Ice"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Frozen_Locus"
+  },
+  "furious-slam": {
+    "supports": [
+      "Magnified Area I",
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Furious_Slam"
+  },
+  "fury-of-the-mountain": {
+    "supports": [
+      "Fire Attunement",
+      "Rage I",
+      "Upheaval"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Fury_of_the_Mountain"
+  },
+  "galvanic-rounds": {
+    "supports": [
+      "Rapid Attacks I",
+      "Lightning Attunement",
+      "Shock"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Galvanic_Rounds"
+  },
+  "gas-arrow": {
+    "supports": [
+      "Fire Attunement",
+      "Prolonged Duration I",
+      "Corrosion"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Gas_Arrow"
+  },
+  "gas-grenade": {
+    "supports": [
+      "Fire Attunement",
+      "Prolonged Duration I",
+      "Corrosion"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Gas_Grenade"
+  },
+  "glacial-bolt": {
+    "supports": [
+      "Fortress I",
+      "Crystalline Shards",
+      "Splintering Ice"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Glacial_Bolt"
+  },
+  "glacial-cascade": {
+    "supports": [
+      "Cold Attunement",
+      "Concentrated Area",
+      "Combo Finisher I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Glacial_Cascade"
+  },
+  "glacial-lance": {
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I",
+      "Elemental Armament I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Glacial_Lance"
+  },
+  "high-velocity-rounds": {
+    "supports": [
+      "Brutality I",
+      "Hourglass",
+      "Double Barrel I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/High_Velocity_Rounds"
+  },
+  "ice-nova": {
+    "supports": [
+      "Ice Bite I",
+      "Arcane Surge",
+      "Unleash"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Ice_Nova"
+  },
+  "ice-shards": {
+    "supports": [
+      "Ice Bite I",
+      "Elemental Armament I",
+      "Rearm I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Ice_Shards"
+  },
+  "ice-shot": {
+    "supports": [
+      "Cold Attunement",
+      "Chain I",
+      "Ice Bite I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Ice_Shot"
+  },
+  "ice-strike": {
+    "supports": [
+      "Cold Attunement",
+      "Crescendo I",
+      "Elemental Armament I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Ice_Strike"
+  },
+  "incendiary-shot": {
+    "supports": [
+      "Fire Attunement",
+      "Ignite I",
+      "Elemental Armament I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Incendiary_Shot"
+  },
+  "infernal-cry": {
+    "supports": [
+      "Battershout",
+      "Tireless"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Infernal_Cry"
+  },
+  "killing-palm": {
+    "supports": [
+      "Life Drain",
+      "Charge Profusion I",
+      "Thrill of the Kill I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Killing_Palm"
+  },
+  "lightning-arrow": {
+    "supports": [
+      "Lightning Attunement",
+      "Chain I",
+      "Innervate"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Lightning_Arrow"
+  },
+  "lightning-rod": {
+    "supports": [
+      "Multishot I",
+      "Elemental Armament I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Lightning_Rod"
+  },
+  "lightning-spear": {
+    "supports": [
+      "Lightning Attunement",
+      "Innervate",
+      "Elemental Armament I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Lightning_Spear"
+  },
+  "living-bomb": {
+    "supports": [
+      "Concentrated Area",
+      "Overabundance I",
+      "Spell Cascade"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Living_Bomb"
+  },
+  "lunar-assault": {
+    "supports": [
+      "Rapid Attacks I",
+      "Ice Bite I",
+      "Deep Freeze"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Lunar_Assault"
+  },
+  "molten-blast": {
+    "supports": [
+      "Fire Attunement",
+      "Multishot I",
+      "Ignite I"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Molten_Blast"
+  },
+  "orb-of-storms": {
+    "supports": [
+      "Lightning Attunement",
+      "Prolonged Duration I",
+      "Overabundance I"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Orb_of_Storms"
+  },
+  "perfect-strike": {
+    "supports": [
+      "Fire Attunement",
+      "Eternal Flame I",
+      "Window of Opportunity I"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Perfect_Strike"
+  },
+  "permafrost-bolts": {
+    "supports": [
+      "Cold Attunement",
+      "Ice Bite I",
+      "Elemental Armament I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Permafrost_Bolts"
+  },
+  "poisonburst-arrow": {
+    "supports": [
+      "Pierce I",
+      "Prolonged Duration I",
+      "Escalating Poison"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Poisonburst_Arrow"
+  },
+  "primal-strikes": {
+    "supports": [
+      "Rapid Attacks I",
+      "Lightning Attunement",
+      "Crescendo I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Primal_Strikes"
+  },
+  "profane-ritual": {
+    "supports": [
+      "Rapid Casting I",
+      "Charge Profusion I",
+      "Spell Cascade"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Profane_Ritual"
+  },
+  "rain-of-arrows": {
+    "supports": [
+      "Brutality I",
+      "Perpetual Charge",
+      "Pin"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Rain_of_Arrows"
+  },
+  "raise-zombie": {
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I",
+      "Prolonged Duration I"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Raise_Zombie"
+  },
+  "rake": {
+    "supports": [
+      "Brutality I",
+      "Rage I",
+      "Open Wound"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Rake"
+  },
+  "rapid-assault": {
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I",
+      "Rage I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Rapid_Assault"
+  },
+  "rapid-shot": {
+    "supports": [
+      "Fire Attunement",
+      "Rapid Attacks I",
+      "Multishot I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Rapid_Shot"
+  },
+  "resonating-shield": {
+    "supports": [
+      "Rage I",
+      "Armour Demolisher I"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Resonating_Shield"
+  },
+  "rolling-magma": {
+    "supports": [
+      "Multishot I",
+      "Heavy Projectiles I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Rolling_Magma"
+  },
+  "rolling-slam": {
+    "supports": [
+      "Brutality I",
+      "Fist of War I"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Rolling_Slam"
+  },
+  "shield-charge": {
+    "supports": [
+      "Stomping Ground",
+      "Vanguard I",
+      "Opening Move"
+    ],
+    "group": "Mace",
+    "source": "https://poe2db.tw/us/Shield_Charge"
+  },
+  "shockwave-totem": {
+    "supports": [
+      "Magnified Area I",
+      "Prolonged Duration I",
+      "Overabundance I"
+    ],
+    "group": "Mace / Primal",
+    "source": "https://poe2db.tw/us/Shockwave_Totem"
+  },
+  "siphoning-strike": {
+    "supports": [
+      "Lightning Attunement",
+      "Charge Profusion I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Siphoning_Strike"
+  },
+  "skeletal-arsonist": {
+    "supports": [
+      "Fire Attunement",
+      "Multishot I",
+      "Elemental Armament I"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Skeletal_Arsonist"
+  },
+  "skeletal-sniper": {
+    "supports": [
+      "Meat Shield I",
+      "Last Gasp",
+      "Sacrificial Lamb I"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Skeletal_Sniper"
+  },
+  "snipe": {
+    "supports": [
+      "Brutality I",
+      "Hourglass",
+      "Window of Opportunity I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Snipe"
+  },
+  "spark": {
+    "supports": [
+      "Projectile Acceleration",
+      "Efficiency I",
+      "Arcane Surge"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Spark"
+  },
+  "spearfield": {
+    "supports": [
+      "Rage I",
+      "Slow Potency",
+      "Rearm I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Spearfield"
+  },
+  "staggering-palm": {
+    "supports": [
+      "Brutality I",
+      "Prolonged Duration I",
+      "Impact Shockwave"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Staggering_Palm"
+  },
+  "storm-lance": {
+    "supports": [
+      "Lightning Attunement",
+      "Innervate",
+      "Elemental Armament I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Storm_Lance"
+  },
+  "stormcaller-arrow": {
+    "supports": [
+      "Lightning Attunement",
+      "Shock",
+      "Elemental Armament I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Stormcaller_Arrow"
+  },
+  "tempest-bell": {
+    "supports": [
+      "Rage I",
+      "Prolonged Duration I",
+      "Overabundance I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Tempest_Bell"
+  },
+  "tempest-flurry": {
+    "supports": [
+      "Lightning Attunement",
+      "Shock",
+      "Crescendo I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Tempest_Flurry"
+  },
+  "temporal-chains": {
+    "supports": [
+      "Impending Doom",
+      "Slow Potency",
+      "Imminent Doom"
+    ],
+    "group": "Elemental",
+    "source": "https://poe2db.tw/us/Temporal_Chains"
+  },
+  "thunderstorm": {
+    "supports": [
+      "Prolonged Duration I",
+      "Coursing Current"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Thunderstorm"
+  },
+  "toxic-growth": {
+    "supports": [
+      "Corrosion",
+      "Escalating Poison",
+      "Swift Affliction I"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Toxic_Growth"
+  },
+  "twister": {
+    "supports": [
+      "Projectile Acceleration",
+      "Prolonged Duration I",
+      "Retreat I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Twister"
+  },
+  "unearth": {
+    "supports": [
+      "Brutality I",
+      "Prolonged Duration I",
+      "Minion Pact I"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Unearth"
+  },
+  "vaulting-impact": {
+    "supports": [
+      "Fist of War I",
+      "Combo Finisher I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Vaulting_Impact"
+  },
+  "vine-arrow": {
+    "supports": [
+      "Prolonged Duration I",
+      "Slow Potency"
+    ],
+    "group": "Bow",
+    "source": "https://poe2db.tw/us/Vine_Arrow"
+  },
+  "volcano": {
+    "supports": [
+      "Prolonged Duration I",
+      "Overabundance I",
+      "Burgeon I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Volcano"
+  },
+  "voltaic-grenade": {
+    "supports": [
+      "Lightning Attunement",
+      "Innervate",
+      "Elemental Armament I"
+    ],
+    "group": "Crossbow",
+    "source": "https://poe2db.tw/us/Voltaic_Grenade"
+  },
+  "vulnerability": {
+    "supports": [
+      "Efficiency I",
+      "Impending Doom",
+      "Expanse"
+    ],
+    "group": "Occult",
+    "source": "https://poe2db.tw/us/Vulnerability"
+  },
+  "whirling-slash": {
+    "supports": [
+      "Rapid Attacks I",
+      "Rage I",
+      "Pursuit I"
+    ],
+    "group": "Spear",
+    "source": "https://poe2db.tw/us/Whirling_Slash"
+  },
+  "wind-blast": {
+    "supports": [
+      "Rapid Attacks I",
+      "Brutality I"
+    ],
+    "group": "Quarterstaff",
+    "source": "https://poe2db.tw/us/Wind_Blast"
+  },
+  "wing-blast": {
+    "supports": [
+      "Impact Shockwave",
+      "Charge Profusion I"
+    ],
+    "group": "Primal",
+    "source": "https://poe2db.tw/us/Wing_Blast"
+  },
+  "skeletal-warrior": {
+    "supports": [
+      "Rage I",
+      "Meat Shield I",
+      "Sacrificial Lamb I"
+    ],
+    "group": "Minion",
+    "source": "https://poe2db.tw/us/Skeletal_Warrior"
+  }
+}

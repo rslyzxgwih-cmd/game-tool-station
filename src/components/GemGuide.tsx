@@ -17,6 +17,7 @@ export function GemGuide({ skill }: { skill: Skill }) {
           {[["Minimum level",gem.level],["Starting attributes",gem.attributes],["Weapon",gem.weapon]].map(([label,value])=>
             <div key={label}><dt className="text-sm text-zinc-400">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}
         </dl>
+        <Link className="mt-5 inline-block font-bold text-cyan-200 underline" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>
       </header>
       <div className="grid gap-6 md:grid-cols-2">
         {[["Campaign setup",gem.campaign],["Boss timing",gem.boss]].map(([title,text])=>

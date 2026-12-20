@@ -58,6 +58,12 @@ export default function SkillsPage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
+              href="/tools/support-gems"
+              className="inline-flex min-h-11 items-center border border-amber-300/60 bg-amber-100 px-4 py-2 text-sm font-black text-black"
+            >
+              Match and save support gems
+            </Link>
+            <Link
               href="/builds"
               className="inline-flex min-h-11 items-center justify-center border border-amber-300/50 bg-amber-300 px-4 py-2 text-sm font-black text-zinc-950 transition hover:bg-amber-200"
             >

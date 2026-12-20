@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 type SkillDetailV2Skill = {
+  slug: string;
   name: string;
   description: string;
   tags: string[];
@@ -73,6 +74,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <a className="text-cyan-200 underline underline-offset-4" href={content.reference}>Skill data on PoE2DB</a>
             </div>
           )}
+          <Link className="mt-5 inline-block font-bold text-cyan-200 underline" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">

@@ -156,6 +156,9 @@ export default function HomePage() {
               <Link href="/builds/beginner" className="inline-flex min-h-14 items-center justify-center bg-amber-200 px-6 py-4 text-xs font-black uppercase tracking-[0.16em] text-zinc-950 shadow-[0_0_56px_rgba(245,158,11,0.36)] ring-1 ring-amber-100/60 hover:bg-white">
                 Start with a build
               </Link>
+              <Link href="/tools/support-gems" className="inline-flex min-h-14 items-center justify-center border border-amber-200/70 bg-black/60 px-6 py-4 text-xs font-black uppercase tracking-[0.16em] text-amber-100 hover:bg-amber-200 hover:text-black">
+                Support Gem Finder
+              </Link>
               <Link href="/skills" className="inline-flex min-h-14 items-center justify-center bg-black/32 px-6 py-4 text-xs font-black uppercase tracking-[0.16em] text-white/90 ring-1 ring-white/28 backdrop-blur hover:bg-white hover:text-zinc-950">
                 Explore skills
               </Link>

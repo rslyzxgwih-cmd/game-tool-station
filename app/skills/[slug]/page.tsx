@@ -904,6 +904,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
   return (
     <SkillDetailV2
       skill={{
+        slug: skill.slug,
         name: skill.name,
         description: skillDetailV2Content.intro ?? skill.description,
         tags: skill.tags,

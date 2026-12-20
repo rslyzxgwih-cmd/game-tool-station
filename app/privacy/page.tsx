@@ -9,11 +9,13 @@ export const metadata = {
 
 export default function Page() {
   return <InfoPage title="Privacy and cookies">
-    <p>Updated 19 December 2026 · Applies to poe2startertools.com.</p>
+    <p>Updated 20 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Site delivery</h2>
     <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
+    <h2>Saved skills</h2>
+    <p>Gem Finder stores your saved skills and checkmarks in this browser under poe2-support-plans-v1. Remove a skill to delete its progress or clear site data to remove the entire list. A copied skill link contains only the skill identifier.</p>
     <h2>Optional measurement</h2>
-    <p>If you choose Allow analytics, Google Analytics 4 may use cookies such as _ga to distinguish visits. We use page URLs, referring sources, device information, approximate location and events such as links entering the viewport, guide opens and referral clicks to understand which pages help players.</p>
+    <p>If you choose Allow analytics, Google Analytics 4 may use cookies such as _ga to distinguish visits. We use page URLs, referring sources, device information, approximate location and events such as selecting, saving or reopening a skill, checking a support, links entering the viewport, guide opens and referral clicks to understand which pages help players.</p>
     <p>Referral events can include the partner name, the source page path and link placement. A click does not tell us whether you paid for anything. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a>.</p>
     <h2>Change your mind</h2>
     <p>Choose No analytics to browse without loading our analytics tag. Your browser stores your preference locally under poe2-analytics-v1 until you change it or clear site data. If storage is blocked, the choice may only last until the page reloads.</p>

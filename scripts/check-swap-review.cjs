@@ -1,0 +1,34 @@
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const ts = require("typescript");
+const read = file => fs.readFileSync(file, "utf8");
+require.extensions[".ts"] = (m,file) => m._compile(ts.transpileModule(read(file), {
+  compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2020, esModuleInterop:true }
+}).outputText,file);
+const {initialRows,types,compareResistance}=require("../src/lib/resistances.ts");
+const {compareGear}=require("../src/lib/gear.ts");
+const {reviewSwap}=require("../src/lib/swapReview.ts");
+const rapid={...require("../src/lib/supportOptions.json")["rapid-shot"],name:"Rapid Shot"};
+const before={Str:17,Dex:17,Int:10},after={...before,Dex:16};
+const res=(opts={})=>types.map((type,i)=>compareResistance(type,{...initialRows()[i],total:"75",...opts[type]},"",""));
+const run=(a,b,values,skills=[rapid])=>reviewSwap(a,b,compareGear(skills,14,a,b),values);
+const mixed=run(before,after,res({Fire:{total:"92",old:"10"},Cold:{old:"10"},Chaos:{total:"-15",next:"5"}}),[rapid,{...rapid,name:"Second"}]);
+assert.equal(mixed.risks.length,3);
+assert.equal(mixed.gains.length,1);
+assert.equal(mixed.remaining.length,2);
+assert.deepEqual(mixed.fix,["+1 Dex"]);
+assert.deepEqual(mixed.buffer,["Fire · 17 → 7 pp above cap"]);
+assert.equal(mixed.heading,"Review losses before swapping");
+assert.equal(run(after,before,res()).gains.length,1);
+assert.equal(run(after,{...after,Dex:15},res()).risks.length,1);
+assert.equal(run(after,after,res()).heading,"Shortfalls remain");
+assert.equal(run(before,before,res({Fire:{newCap:"65"}})).risks.length,1);
+assert.equal(run(before,before,res({Fire:{total:"92",old:"10"}})).risks.length,0);
+assert.equal(run(before,before,res({Chaos:{total:""}})).resCount,3);
+assert.equal(run(before,before,res({Fire:{total:"invalid"}})).heading,"Partial comparison");
+const excluded=run(before,after,res(),[{...rapid,level:20},{name:"Unknown"}]);
+assert.equal(excluded.checked,0);
+assert.equal(excluded.missing.length,2);
+assert.equal(excluded.fix.length,0);
+assert.equal(reviewSwap(null,null,null,[]).heading,"Partial comparison");
+console.log("Swap review passed: overlapping gaps, mixed tradeoffs, overcap, cap changes and partial data");

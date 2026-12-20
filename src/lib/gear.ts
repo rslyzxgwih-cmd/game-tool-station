@@ -39,7 +39,8 @@ export function compareGear(entries:Entry[],level:number,before:Totals,after:Tot
     const deficit = (totals:Totals)=>stats.filter(k=>totals[k]<req[k]).map(k=>(req[k]-totals[k])+" "+k);
     const prior = deficit(before), gaps = deficit(after);
     const state = future ? "future" : gaps.length ? (prior.length?"short":"lost") : (prior.length?"gained":"met");
-    return {entry,state,gaps,prior};
+    const worsening = stats.some(k=>after[k]<req[k] && after[k]<before[k]);
+    return {entry,state,gaps,prior,worsening};
   });
   const order = ["lost","short","gained","met","future","unknown"];
   rows.sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state)||a.entry.name.localeCompare(b.entry.name));

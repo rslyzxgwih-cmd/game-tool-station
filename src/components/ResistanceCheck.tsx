@@ -15,7 +15,7 @@ function field(label:string,name:string,value:string,change:(v:string)=>void,pla
   </label>;
 }
 
-export function GearTools({profile,saveResistance,temporary,...gear}:Omit<ComponentProps<typeof GearCheck>,"applyRes"> & {
+export function GearTools({profile,saveResistance,temporary,...gear}:Omit<ComponentProps<typeof GearCheck>,"applyRes"|"children"|"res"|"resOpen"> & {
   profile?:Profile;saveResistance:(p?:Profile)=>void;temporary:boolean;
 }) {
   const [open,setOpen]=useState(false);
@@ -30,12 +30,11 @@ export function GearTools({profile,saveResistance,temporary,...gear}:Omit<Compon
     setOldAll("");setNewAll("");
     setRows(rows.map(r=>({...r,old:"",next:"",newCap:""})));
   }
-  return <>
-  <GearCheck {...gear} applyRes={(side,res)=>{
+  return <GearCheck {...gear} res={results} resOpen={open} applyRes={(side,res)=>{
     setRows(previous=>replaceSide(previous,side,res));
     (side==="Old"?setOldAll:setNewAll)(res.Elemental);
     setOpen(true);
-  }}/>
+  }}>
   <section id="resistance-check" className="scroll-mt-40 rounded-xl border border-white/15 bg-zinc-950 p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-base font-bold">Resistance calculator</h2>
@@ -79,10 +78,11 @@ export function GearTools({profile,saveResistance,temporary,...gear}:Omit<Compon
       <div className="flex flex-wrap gap-2">
         <button className={button+" text-cyan-100"} disabled={!current||saved} onClick={()=>current && saveResistance(current)}>
           {saved?(temporary?"Baseline in this tab":"Baseline saved"):"Save current resistances"}</button>
+        <a href="#swap-review" className="inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Review swap ↓</a>
         <button className={button} onClick={clearSwap}>Clear swap</button>
         {profile && <button className={button} onClick={()=>saveResistance(undefined)}>Forget baseline</button>}
       </div>
       <p className="text-xs leading-5 text-zinc-400">Fill all four totals to save this character’s current values and caps. Item bonuses and new caps are temporary. Gaps and changes use percentage points (pp). This estimates cap effects only. Verify conditional modifiers in game. <a className="underline" href="https://poe2db.tw/us/Elemental_Damage_Types">Resistance reference</a></p>
     </div>}
-  </section></>;
+  </section></GearCheck>;
 }

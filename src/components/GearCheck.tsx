@@ -1,4 +1,6 @@
 import type { ItemRes } from "@/lib/resistanceText";
+import { SwapReview } from "./SwapReview";
+import type { ResistanceResults } from "@/lib/swapReview";
 import { ItemPaste } from "./ItemPaste";
 import { emptyBonuses, itemSwap, modifiers, validBonus } from "@/lib/affixes";
 import { GearLoadouts } from "./GearLoadouts";
@@ -15,7 +17,8 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts,applyRes}:{
+export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts,applyRes,children,res,resOpen}:{
+  children: React.ReactNode;res:ResistanceResults;resOpen:boolean;
   applyRes:(side:"Old"|"New",res:ItemRes)=>void;
   loadouts:Loadout[];saveLoadouts:(list:Loadout[])=>void;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
@@ -32,7 +35,8 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
   const display = byItem ? fields(after ?? undefined) : proposed;
   const result = before && after ? compareGear(entries,level,before,after) : null;
   const matches = !!baseline && !!before && stats.every(k=>before[k]===baseline[k]);
-  return <section className="rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
+  return <>
+  <section className="rounded-xl border border-cyan-200/20 bg-zinc-950 p-4 text-sm">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h2 className="text-base font-bold">Gear swap check</h2>
         <p className="text-zinc-300">{savedOnly ? entries.length+" saved skills" : "Selected skill · "+entries[0].name} · Level {level}</p></div>
@@ -95,6 +99,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
             : <p>No verified skills at your level.</p>}
         </> : byItem ? swap.error : "Fill all six fields with valid totals to compare."}
       </div>
+      <a href="#swap-review" className="inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Review skills and resistances ↓</a>
       <p className="text-xs text-zinc-400">Current totals and named loadouts are saved separately for each character.</p>
       <GearLoadouts list={loadouts} save={saveLoadouts} load={value=>{setByItem(false);setProposed(fields(value));}}
         before={before} after={after} entries={entries} level={level}/>
@@ -108,5 +113,9 @@ export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLo
           </>}
         </li>)}</ul>}
     </div>
-  </section>;
+  </section>
+  {children}
+  {(open || resOpen) && <SwapReview before={before} after={after} gear={result} res={res}
+    scope={(savedOnly?"Saved skills":entries[0].name)+" · Lv "+level} />}
+  </>;
 }

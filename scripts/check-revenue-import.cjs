@@ -26,3 +26,12 @@ for(const [,path] of pages){
 }
 assert(count>0);
 console.log("CSV restoration, currency isolation, conflict handling and ad-free HTML passed",count);
+
+const beforePicks=keys.slice(0,keys.indexOf("upgrade_target_add"));
+const oldReport=importWeeks(csv(beforePicks,[one]),[]).additions[0];
+assert.equal(oldReport.estimated,2.57);
+assert.equal(oldReport.pick_users,null);
+const newReport=importWeeks(csv(keys,[{...one,upgrade_suggest:10,pick_users:7,partner_users:1}]),[]).additions[0];
+assert.equal(newReport.pick_users,7);
+assert.equal(newReport.partner_users,1);
+assert.equal(newReport.upgrade_suggest,10);

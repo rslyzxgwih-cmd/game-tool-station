@@ -20,7 +20,8 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 <p>选同一完整周，使用事件次数。只统计同意分析的访问。站外直达排查页的玩家也可能开始排查，不能将各阶段视为同一批人。</p>
 <details><summary>从 GA4 事件报表粘贴数据</summary><p>每行前两列为事件名称和次数，支持制表符或逗号。只填入识别出的项目，重复事件名会提示检查。</p><textarea id="paste" rows="4" placeholder="事件名称,事件次数"></textarea><button id="extract">识别数据</button><span id="importStatus" role="status"></span></details>
 <p>新版本每轮排查的开始、完成、路由建议和对比各计一次，重置后另计。旧版完成次数可能包含改选答案，跨版本请分开复盘。</p>
-<div class="grid" id="metrics"></div></section>
+<div class="grid" id="metrics"></div>
+<h3>升级推荐用户</h3><p>手动填入 GA4 同周去重用户数。以触发 upgrade_suggest 为使用，回访指本周使用且上周也使用。推广点击按同一会话先使用推荐、再触发 affiliate_click 的用户统计。点击不代表成交，标记已购仅代表游戏里的装备进度。</p><div class="grid" id="cohorts"></div></section>
 <section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
 <section><h2>04　AdSense</h2><p>只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
 <section><h2>05　本周复盘</h2><div id="advice"></div>
@@ -39,8 +40,12 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 const events={lag_cta_view:"站内排查入口曝光",lag_guide_open:"点击排查入口",lag_check_start:"开始排查",lag_check_complete:"完成排查",lag_route_ready:"出现路由测试建议",affiliate_cta_view:"推广链接曝光",affiliate_click:"推广链接点击",lag_comparison_done:"填完对比读数"};
 const sales={clicks:"合作方记录的点击",orders:"核准首订订单",commission:"核准佣金",paid:"本周实际到账"};
 const legacyKeys=Object.keys({...events,...sales});
+const upgrades={upgrade_target_add:"加入装备目标",upgrade_suggest:"展开升级推荐",upgrade_pick_done:"推荐装备标记已购"};
+Object.assign(events,upgrades);
+const cohorts={pick_users:"本周使用人数",previous_users:"上周使用人数",repeat_users:"两周均使用人数",partner_users:"使用后点击推广人数"};
 const ads={adviews:"广告页浏览量",estimated:"AdSense 预估收入"};
-const keys=[...legacyKeys,...Object.keys(ads)];
+const previousKeys=[...legacyKeys,...Object.keys(ads)];
+const keys=[...previousKeys,...Object.keys(upgrades),...Object.keys(cohorts)];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -66,6 +71,7 @@ const money=n=>n==null?"—":Number(n).toFixed(2);
 const rate=(a,b)=>a==null||!b?"—":(a/b*100).toFixed(1)+"%";
 function analysisOf(d){
  const notes=[];
+ if((d.previous_users!=null&&d.repeat_users>d.previous_users)||(d.pick_users!=null&&(d.repeat_users>d.pick_users||d.partner_users>d.pick_users)))notes.push("推荐人数存在矛盾，请核对统计周期和去重口径。");
  if(d.lag_check_complete>d.lag_check_start&&d.lag_check_start!=null)notes.push("完成次数高于开始次数，请检查统计版本和所选周期。");
  if(d.lag_check_start>0&&d.lag_check_complete===0)notes.push("已有排查开始记录，但没有完成。优先检查手机端问题流程。");
  if(d.lag_route_ready>0&&d.affiliate_cta_view===0)notes.push("已出现路由建议但没有曝光记录，请检查按钮位置和曝光统计。");
@@ -93,6 +99,7 @@ function render(){
    const div=add(el("cards"),"div",label);add(div,"strong",val);
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
+  add(el("advice"),"p","推荐用户次周回访率 "+rate(d.repeat_users,d.previous_users)+"　·　使用推荐后推广点击用户占比 "+rate(d.partner_users,d.pick_users));
   add(el("advice"),"p","AdSense 每千次网页浏览预估收入 "+(d.adviews&&d.estimated!=null?d.currency+" "+(1000*d.estimated/d.adviews).toFixed(2):"—"));
   for(const s of analysisOf(d))add(el("advice"),"p",s);
  }catch(e){el("notice").textContent=e.message}
@@ -111,7 +118,7 @@ function historyTable(){
   for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid),money(d.estimated)])add(tr,"td",value);
  }
 }
-for(const [id,group] of [["metrics",events],["sales",sales],["ads",ads]])for(const [key,label] of Object.entries(group)){
+for(const [id,group] of [["metrics",events],["cohorts",cohorts],["sales",sales],["ads",ads]])for(const [key,label] of Object.entries(group)){
  const box=add(el(id),"label",label);
  const input=add(box,"input","");input.id=key;input.inputMode=monetary(key)?"decimal":"numeric";input.placeholder="待核实";
  if(id==="metrics")add(box,"small",key);
@@ -135,7 +142,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

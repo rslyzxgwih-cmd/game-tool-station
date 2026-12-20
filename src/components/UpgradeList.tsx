@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
-import { listKey, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+import { listKey, nextUpgrade, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -14,6 +14,7 @@ export type ListActions={add:(name:string,price:Price)=>void};
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
   const [invalid,setInvalid]=useState(false);
+  const missingSpend=plan.items.some(i=>i.unit===unit && i.bought && !i.amount);
   const {spent,planned,unknown,balance}=totals(plan,unit);
   return <div className="min-w-0 rounded-lg border border-white/10 bg-black/25 p-3">
     <div className="flex items-end gap-2">
@@ -29,7 +30,7 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
     {invalid && <p role="alert" className="text-amber-200">Use a positive number or zero, up to 4 decimals.</p>}
     <p className="mt-3 tabular-nums">Spent {fmt(spent)} · Planned {fmt(planned)}</p>
     <p className={balance!==null && balance<0?"text-amber-200":"text-cyan-100"}>
-      {balance===null?"No budget set":(balance<0?"Short by ":"Left after plan ")+fmt(Math.abs(balance))}</p>
+      {missingSpend?"Past purchase price missing":balance===null?"No budget set":(balance<0?"Short by ":"Left after plan ")+fmt(Math.abs(balance))}</p>
     {!!unknown && <p className="text-amber-200">{unknown} unpriced · excluded from totals</p>}
   </div>;
 }
@@ -37,6 +38,7 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
 export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
 
 export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
+  const [showPicks,setShowPicks]=useState(false);
   const [personal,setPersonal]=useState(!!owner);
   const [shared,setShared]=useState<Plan>(()=>readPlan(null));
   const [sharedError,setSharedError]=useState("");
@@ -46,6 +48,20 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [removing,setRemoving]=useState("");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
+  function track(event:"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done"){
+    window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:personal?"character":"shared"});
+  }
+  function edit(item:Target){
+    setEditing(item.name);setDraft(item);setError("");setMessage("Editing "+item.name);
+    document.querySelector<HTMLInputElement>("#upgrade-editor input")?.focus();
+  }
+  function toggle(item:Target){
+    const selected=showPicks && picks.some(p=>p.kind==="ready" && p.item===item);
+    if(!save({...plan,items:plan.items.map(i=>i===item?{...i,bought:!i.bought}:i)},item.bought?"Back on your list.":"Marked as bought."))return;
+    if(selected)track("upgrade_pick_done");
+    if(editing===item.name)setDraft({...draft,bought:!item.bought});
+  }
   function reset(){setEditing("");setDraft(blank);}
   useEffect(()=>{
     function load(event?:StorageEvent){
@@ -62,6 +78,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     try{
       if(personal && owner)owner.save(readPlan(JSON.stringify(next)));
       else setShared(savePlan(localStorage,plan,next));
+      if(next.items.every(i=>i.bought))setShowPicks(false);
       setMessage(msg);setRemoving("");setError("");return true;
     }catch{setError("Could not save. Reload to check for changes or check browser storage.");return false;}
   }
@@ -73,7 +90,9 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(!original && plan.items.length>=50){setError("List full. Remove an item first.");return;}
     try{priceNumber(target.amount);}catch{setError("Enter a non-negative cost with up to 9 whole digits and 4 decimals.");return;}
     const items=original?plan.items.map(i=>i.name===original?target:i):[target,...plan.items];
-    return save({...plan,items},target.name+(original?" updated.":" added to your list."));
+    const ok=save({...plan,items},target.name+(original?" updated.":" added to your list."));
+    if(ok && !original)track("upgrade_target_add");
+    return ok;
   }
   useImperativeHandle(ref,()=>({add(name,price){
     submit({...price,name,bought:false});
@@ -89,7 +108,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Shopping list scope">
         {[true,false].map(isOwn=><button key={String(isOwn)} aria-pressed={personal===isOwn}
           className={(personal===isOwn?primary:btn)+" min-w-0 break-words"}
-          onClick={()=>{if(personal!==isOwn){reset();setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
+          onClick={()=>{if(personal!==isOwn){reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
           {isOwn?owner.name:"Shared · all characters"}</button>)}
       </div>
       {personal && owner.temporary && <p role="alert" className="text-amber-200">Temporary changes only. Export this character before leaving.</p>}
@@ -102,7 +121,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           return <li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
             <span className="min-w-0 flex-1 basis-36 break-words">{item.name} · {item.amount||"Unpriced"} {item.unit}</span>
             <button className={btn+" disabled:opacity-50"} disabled={exists} aria-label={"Copy "+item.name+" to character"}
-              onClick={()=>submit({...item,bought:false})}>{exists?"Already listed":"Copy target"}</button>
+              onClick={()=>submit({name:item.name,amount:item.amount,unit:item.unit,bought:false})}>{exists?"Already listed":"Copy target"}</button>
           </li>;
         })}</ul>
       </details>}
@@ -112,6 +131,32 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     <div className="grid gap-3 lg:grid-cols-3">
       {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
+    {picks.length>0 && <section className="rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3">
+      <button className={btn+" text-cyan-100"} aria-expanded={showPicks} onClick={()=>{
+        if(!showPicks)track("upgrade_suggest");
+        setShowPicks(!showPicks);
+      }}>{showPicks?"Hide recommendations":"What should I upgrade next?"}</button>
+      {showPicks && <>
+        <p className="my-3 text-zinc-300">One next step per currency. Essential comes first, then Standard, then Optional. Lowest known cost wins within each tier. Save for higher priorities before cheaper lower-tier items. Rankings use your priorities and saved prices only.</p>
+        <ul aria-live="polite" className="divide-y divide-white/10">
+          {picks.map(p=><li key={p.item.unit} className="flex flex-wrap items-center gap-3 py-3">
+            <div className="min-w-0 flex-1 basis-52">
+              <p className="text-xs font-bold uppercase tracking-wide text-zinc-300">{p.item.unit} · {p.item.priority??"Standard"}</p>
+              <strong className="break-words text-lg">{p.item.name}</strong>
+              <p className={p.kind==="ready"?"text-cyan-100":"text-amber-200"}>
+                {p.kind==="receipt"?"Enter the cost of this past purchase to check your balance.":
+                 p.kind==="quote"?"Get a price for this priority tier first.":
+                 p.kind==="budget"?"Set a budget above to check whether you can afford this.":
+                 p.kind==="save"?"Save "+fmt(-p.remaining)+" more for this target.":
+                 "Fits your budget · "+p.item.amount+" now · "+fmt(p.remaining)+" left after purchase."}
+              </p>
+            </div>
+            {p.kind==="ready" && <button className={primary} aria-label={"Mark "+p.item.name+" bought"} onClick={()=>toggle(p.item)}>Mark bought</button>}
+            <button className={btn} aria-label={"Review "+p.item.name} onClick={()=>edit(p.item)}>Review</button>
+          </li>)}
+        </ul>
+      </>}
+    </section>}
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <label className="min-w-0">Gear target
         <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>
@@ -122,6 +167,11 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <label>Target currency
         <select className={field} value={draft.unit} onChange={e=>setDraft({...draft,unit:e.target.value as Price["unit"],amount:""})}>
           {currencies.map(c=><option key={c}>{c}</option>)}
+        </select>
+      </label>
+      <label>Priority
+        <select className={field} value={draft.priority??"Standard"} onChange={e=>setDraft({...draft,priority:e.target.value as Target["priority"]})}>
+          {priorities.map(p=><option key={p}>{p}</option>)}
         </select>
       </label>
       <div className="flex gap-2">
@@ -135,14 +185,11 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       {plan.items.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
         <label className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3">
           <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}
-            onChange={()=>{if(save({...plan,items:plan.items.map(i=>i===item?{...i,bought:!i.bought}:i)},item.bought?"Back on your list.":"Marked as bought.") && editing===item.name)setDraft({...draft,bought:!item.bought});}}/>
+            onChange={()=>toggle(item)}/>
           <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
-            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit}</span></span>
+            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span></span>
         </label>
-        <button className={btn} aria-label={"Edit "+item.name} onClick={()=>{
-          setEditing(item.name);setDraft(item);setError("");setMessage("Editing "+item.name);
-          document.querySelector<HTMLInputElement>("#upgrade-editor input")?.focus();
-        }}>Edit</button>
+        <button className={btn} aria-label={"Edit "+item.name} onClick={()=>edit(item)}>Edit</button>
         {removing===item.name?<><button className={btn} onClick={()=>setRemoving("")}>Keep</button>
           <button className={btn+" text-amber-200"} onClick={()=>{
             if(save({...plan,items:plan.items.filter(i=>i!==item)},"Target removed.") && editing===item.name)reset();

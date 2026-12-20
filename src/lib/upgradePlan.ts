@@ -1,7 +1,8 @@
 import { currencies, nameId, priceNumber, type Price } from "./weaponShelf";
 
 export const listKey="poe2-upgrades-v1";
-export type Target=Price & {name:string; bought:boolean};
+export const priorities=["Essential","Standard","Optional"] as const;
+export type Target=Price & {priority?:typeof priorities[number];name:string; bought:boolean};
 export type Plan={items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
 
 function amount(value:string){
@@ -18,11 +19,12 @@ export function readPlan(raw:string|null):Plan{
   for(const unit of currencies)if(unit in data.budgets)budgets[unit]=amount(data.budgets[unit]);
   const used=new Set<string>();
   const items=data.items.map((item:Target)=>{
-    const {name,unit,bought}=item;
+    const {name,unit,bought,priority}=item;
+    if(priority!==undefined && !priorities.includes(priority))throw Error("Invalid priority");
     if(typeof name!=="string"||name.length>60||!nameId(name)||used.has(nameId(name))||
       !currencies.includes(unit)||typeof bought!=="boolean")throw Error("Invalid item");
     used.add(nameId(name));
-    return {name:name.trim(),unit,bought,amount:amount(item.amount)};
+    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(priority?{priority}:{})};
   });
   return {items,budgets};
 }
@@ -49,4 +51,23 @@ export function totals(plan:Plan,unit:Price["unit"]){
   }
   return {spent:spent/10000,planned:planned/10000,unknown,
     balance:budget===null?null:(ticks(budget)-spent-planned)/10000};
+}
+
+// 每种通货只给出下一步，已购支出只扣一次。未标价的支出会使可用余额不确定。
+export function nextUpgrade(plan:Plan,unit:Price["unit"]){
+  const rows=plan.items.filter(i=>i.unit===unit);
+  const pending=rows.filter(i=>!i.bought);
+  if(!pending.length)return null;
+  const spentUnknown=rows.find(i=>i.bought && !i.amount);
+  if(spentUnknown)return {kind:"receipt" as const,item:spentUnknown};
+  const rank=(i:Target)=>priorities.indexOf(i.priority??"Standard");
+  pending.sort((a,b)=>rank(a)-rank(b)||
+    (priceNumber(a.amount)??Infinity)-(priceNumber(b.amount)??Infinity)||a.name.localeCompare(b.name,"en"));
+  const item=pending[0];
+  const cost=priceNumber(item.amount);
+  if(cost===null)return {kind:"quote" as const,item};
+  const budget=priceNumber(plan.budgets[unit]??"");
+  if(budget===null)return {kind:"budget" as const,item};
+  const remaining=(Math.round(budget*10000)-Math.round(totals(plan,unit).spent*10000)-Math.round(cost*10000))/10000;
+  return {kind:remaining<0?"save" as const:"ready" as const,item,remaining};
 }

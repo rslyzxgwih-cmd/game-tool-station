@@ -20,6 +20,9 @@ type RelatedSkill = {
 
 export type SkillDetailV2Content = {
   eyebrow: string;
+  question?: string;
+  intro?: string;
+  reference?: string;
   directAnswer: string;
   whatItDoes: string[];
   usefulWhen: string[];
@@ -62,12 +65,20 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               </span>
             ))}
           </div>
+          {content.reference && relatedBuilds[0] && (
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold">
+              <Link className="text-amber-200 underline underline-offset-4" href={`/builds/${relatedBuilds[0].slug}`}>
+                {relatedBuilds[0].title} →
+              </Link>
+              <a className="text-cyan-200 underline underline-offset-4" href={content.reference}>Skill data on PoE2DB</a>
+            </div>
+          )}
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-200">Direct Answer</p>
           <h2 id="direct-answer" className="mt-2 text-2xl font-black text-white">
-            Should You Use {skill.name}?
+            {content.question ?? `Should You Use ${skill.name}?`}
           </h2>
           <p className="mt-3 max-w-4xl text-sm leading-7 text-amber-50">{content.directAnswer}</p>
         </section>

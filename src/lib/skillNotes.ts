@@ -34,6 +34,32 @@ const notes: Record<string, { gear: string; test: string; limit: string; upgrade
 };
 
 export function skillNotes(skill: Skill): SkillDetailV2Content | undefined {
+  if (skill.slug === "bonestorm") {
+    return {
+      eyebrow: "Physical spell · Level 14 · 28 Intelligence",
+      intro: "Channel to gather bone spikes, then release a volley. Short casts let you move between enemy attacks.",
+      reference: "https://poe2db.tw/us/Bonestorm",
+      question: "Does Bonestorm need Power Charges?",
+      directAnswer: "You can cast Bonestorm with zero Power Charges. Spending charges makes the explosions larger. The shrapnel also inflicts Impale, which benefits subsequent attack hits. Your next Bonestorm volley is a spell, so it cannot claim that extra attack damage.",
+      whatItDoes: [
+        "Channel time controls how many spikes you gather, up to 20 projectiles. Charges affect explosion size. Test these separately to see why one cast clears more enemies than another.",
+        "After the first kill, use Profane Ritual on a corpse. Wait until the Power Charge appears before releasing into the next group."
+      ],
+      usefulWhen: [
+        "Start a boss fight without corpses by firing short volleys during recovery animations. Extend the channel only when the boss stays put."
+      ],
+      mayNotFitWhen: [
+        "Melee attackers keep interrupting the channel. Cast Bone Cage first and move sideways to open a clear firing lane."
+      ],
+      practicalPrinciples: [
+        { title: "Test the release", copy: "Compare one long channel with two shorter casts over similar boss openings. Count spikes that actually reach the boss before it moves." },
+        { title: "Check your mana", copy: "Cast speed changes the cost of Bonestorm. After a gear swap, check whether you have enough mana left for Bone Cage after a full volley." }
+      ],
+      commonMistakes: ["Waiting for a corpse in a fight with no adds.", "Choosing a weapon for its local attack damage when the main damage source is a spell."],
+      relatedSkillSlugs: ["bone-cage", "profane-ritual"],
+      relatedBuildReason: () => "Follow the Witch rotation for packs and bosses without corpses."
+    };
+  }
   const note = notes[skill.slug];
   const route = routes.find(r => r.skills[0] === skill.name);
   if (!note && !route) return;

@@ -228,51 +228,60 @@ const stormcallerArrowV2Content: SkillDetailV2Content = {
 };
 
 const rainOfArrowsV2Content: SkillDetailV2Content = {
-  eyebrow: "BOW AREA SKILL",
-  directAnswer:
-    "Use Rain of Arrows when a bow build needs wider area coverage because single arrows are no longer covering enough space. It is a clear pack-coverage choice, not automatically the right answer when the main problem is elsewhere.",
+  eyebrow: "Bow · Level 31 · 57 Dexterity",
+  reference: "https://poe2db.tw/us/Rain_of_Arrows",
+  question: "Which bow skill rains arrows in POE2?",
+  directAnswer: "Choose Rain of Arrows for repeated impacts across a patch of ground. You can fire without charges. Spending one Frenzy Charge adds 150% more arrows, so save it for a group that will stay in the area.",
   whatItDoes: [
-    "Rain of Arrows adds area coverage to a bow build. Its practical job is helping a ranged character pressure a wider section of the fight than a single-arrow skill can cover.",
-    "The skill is most useful when pack coverage is the real bottleneck. If the build already handles groups comfortably, another bow skill may provide a more distinct role.",
+    "Impacts arrive over time. The rain covers a 3.6 metre radius, but each arrow only covers a small part of it. A single enemy can take a hit at most once every 0.12 seconds.",
+    "Only one rain can be active at a time. Watch the last impacts before firing again. While they land, move to safety or use a direct shot."
   ],
   usefulWhen: [
-    "Single-arrow coverage is no longer enough.",
-    "A bow route needs a clear area-pressure option.",
-    "The player wants wider pack coverage from range.",
-    "The rest of the build already supports ranged bow play.",
+    "A narrow doorway funnels melee enemies into one spot. Aim at the doorway as the first enemy reaches it.",
+    "A boss stops to cast. Place the rain where the boss will stand through the cast and use the delay to reposition."
   ],
   mayNotFitWhen: [
-    "The current main skill already covers packs well.",
-    "The build needs a different role more urgently than area coverage.",
-    "The character is not committed to a bow direction.",
+    "Fast enemies cross the entire patch before the arrows land. Aim farther ahead or use Lightning Arrow for immediate hits.",
+    "You want to strike a specific enemy with a delayed lightning bolt. Compare Stormcaller Arrow for that purpose."
   ],
   practicalPrinciples: [
-    {
-      title: "Use It for Coverage",
-      copy: "Give Rain of Arrows the specific job of handling wider groups rather than expecting it to solve every encounter.",
-    },
-    {
-      title: "Check the Real Bottleneck",
-      copy: "Add the skill when pack coverage is weak, not simply because another bow skill is available.",
-    },
-    {
-      title: "Keep the Skill Package Small",
-      copy: "Maintain one clear main plan and avoid filling the bar with overlapping area options.",
-    },
-    {
-      title: "Reassess as Coverage Improves",
-      copy: "If the main bow skill later covers groups well enough, compare whether Rain of Arrows still has a distinct job.",
-    },
+    { title: "Lead the pack", copy: "Back away in a straight line and aim between yourself and the front enemy. If the last arrows hit empty ground, try a tighter turn on the next pull." },
+    { title: "Test one charge", copy: "Compare two similar packs with the same bow. Use one charge on the second pack and count survivors when the rain ends. Extra arrows matter most when enemies stay inside the patch." }
   ],
   commonMistakes: [
-    "Adding Rain of Arrows when pack coverage is already solved.",
-    "Expecting an area skill to fix an unrelated character problem.",
-    "Using several bow skills with no clear division of roles.",
-    "Ignoring positioning because the skill reaches a wider area.",
+    "Treating the arrow count as guaranteed hits against a single target.",
+    "Spending a charge just before the boss leaps away."
   ],
-  relatedSkillSlugs: ["lightning-arrow", "stormcaller-arrow", "snipe"],
-  relatedBuildReason: (playstyle) =>
-    `Compare this ${playstyle.toLowerCase()} route to see where wider bow coverage belongs in a complete build.`,
+  relatedSkillSlugs: ["lightning-arrow", "stormcaller-arrow", "escape-shot"],
+  relatedBuildReason: style => `Compare how this ${style.toLowerCase()} setup handles enemies that leave the rain.`,
+};
+
+const warriorMinionContent: SkillDetailV2Content = {
+  eyebrow: "Witch · Sceptre skill · Minions",
+  reference: "https://poe2db.tw/us/Skeletal_Warrior",
+  question: "How do you get Skeletal Warrior in POE2?",
+  directAnswer: "Equip a sceptre that grants Skeletal Warrior, such as a Rattling Sceptre. Look for the skill on the item itself. You cannot cut Skeletal Warrior from an Uncut Skill Gem.",
+  whatItDoes: [
+    "Warriors engage enemies in melee. Let them make contact at a doorway, then move to the side so you can see which enemies slip through.",
+    "The skill comes from equipment. If it disappears after an upgrade, compare the granted skills on the old and new sceptres and check your active weapon set."
+  ],
+  usefulWhen: [
+    "A Witch needs time to cast while nearby enemies close in.",
+    "Skeletal Snipers need a front line to keep melee attackers at a distance."
+  ],
+  mayNotFitWhen: [
+    "Your warriors already survive the fight but distant enemies remain untouched. Compare a ranged minion such as Skeletal Sniper."
+  ],
+  practicalPrinciples: [
+    { title: "Check a missing summon", copy: "Switch back to the set with the granting sceptre. Open the Skills panel and confirm the warrior entry returns before changing other equipment." },
+    { title: "Compare supports", copy: "Try Meat Shield I if warriors fall early. If they survive comfortably, test Rapid Attacks I instead. Compare how long they stay in combat against the same enemy type." }
+  ],
+  commonMistakes: [
+    "Following an old gemcutting guide and spending time searching the Occult menu.",
+    "Replacing a sceptre based on its other stats without checking the granted skill."
+  ],
+  relatedSkillSlugs: ["skeletal-sniper", "skeletal-arsonist", "skeletal-cleric"],
+  relatedBuildReason: () => "See how a Witch pairs a melee front line with ranged minions."
 };
 
 const shieldChargeV2Content: SkillDetailV2Content = {
@@ -329,6 +338,7 @@ const skillDetailV2ContentBySlug: Partial<Record<string, SkillDetailV2Content>> 
   [GLACIAL_LANCE_SLUG]: glacialLanceV2Content,
   [STORMCALLER_ARROW_SLUG]: stormcallerArrowV2Content,
   [RAIN_OF_ARROWS_SLUG]: rainOfArrowsV2Content,
+  "skeletal-warrior": warriorMinionContent,
   [SHIELD_CHARGE_SLUG]: shieldChargeV2Content,
 };
 
@@ -646,6 +656,11 @@ function fallbackBuildSlugsForSkill(skill: Skill) {
 
 function buildsForSkill(skill: Skill) {
   const direct = builds.filter((build) => build.coreSkills.some((name) => skillNameToSlug(name) === skill.slug));
+  const featured = skill.slug === "rain-of-arrows" ? "poe2-ranger-rain-of-arrows-build"
+    : skill.slug === "skeletal-warrior" ? "poe2-beginner-minion-witch-build" : undefined;
+  if (featured) {
+    return direct.sort((a, b) => Number(b.slug === featured) - Number(a.slug === featured)).slice(0, 3);
+  }
   if (skillNotes(skill)) {
     return direct.sort((a,b) => Number(!!b.fieldGuide && b.coreSkills[0] === skill.name)
       - Number(!!a.fieldGuide && a.coreSkills[0] === skill.name)).slice(0,3);
@@ -833,6 +848,10 @@ function faqForSkill(skill: Skill, enhancement?: SkillEnhancement) {
 }
 
 const searchCopy: Record<string, { title: string; description: string }> = {
+  "skeletal-warrior": {
+    title: "POE2 Skeletal Warrior: How to Get It",
+    description: "Find Skeletal Warrior on a Rattling Sceptre, check why it disappeared after a weapon swap and compare support gems for your Witch minions.",
+  },
   bonestorm: {
     title: "POE2 Bonestorm: Charges and Impale",
     description: "Learn when to release Bonestorm, how Profane Ritual supplies Power Charges and which hits benefit from Impale. Includes a Witch build for bosses without corpses.",
@@ -842,8 +861,8 @@ const searchCopy: Record<string, { title: string; description: string }> = {
     description: "Compare Rapid Shot with other crossbow skills, check when sustained fire fits your playstyle and follow the Mercenary build for leveling.",
   },
   "rain-of-arrows": {
-    title: "POE2 Rain of Arrows Guide for Ranger",
-    description: "Learn where to aim Rain of Arrows against dense packs, when to switch to single-target shots and how to start a Ranger bow build.",
+    title: "POE2 Rain of Arrows: Bow Skill Guide",
+    description: "Rain of Arrows needs a bow, level 31 and 57 Dexterity. Learn how one Frenzy Charge changes the rain and compare Lightning Arrow and Stormcaller Arrow.",
   },
 };
 
@@ -886,7 +905,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
     <SkillDetailV2
       skill={{
         name: skill.name,
-        description: skill.description,
+        description: skillDetailV2Content.intro ?? skill.description,
         tags: skill.tags,
       }}
       content={skillDetailV2Content}

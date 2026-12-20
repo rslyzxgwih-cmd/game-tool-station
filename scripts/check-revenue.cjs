@@ -39,7 +39,7 @@ function simulate(enabled){
   const refs=[],queue=[],window=enabled?{lagEntry:{placement:"planner",until:Date.now()+5000},gtag:(...args)=>queue.push(args)}:{};
   const react={useEffect:fn=>{if(!mounted){fn()?.();fn();mounted=true}},
     useState:()=>[answers,a=>answers=a],useRef:v=>refs[idx++]??={current:v}};
-  const ctx={exports:{},window,require:id=>id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/lag"?lag:{}};
+  const ctx={exports:{},window,require:id=>id==="./RouteHistory"?{useRouteHistory:()=>({runs:[]})}:id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/lag"?lag:{}};
   vm.runInNewContext(compile("src/components/LagCheck.tsx"),ctx);
   function render(){
     idx=0;
@@ -65,3 +65,44 @@ function simulate(enabled){
 }
 simulate(true);simulate(false);
 console.log("Referral stages, repeat answers, consent off, comparison, CSV and revenue maths passed");
+// 模拟浏览器存储和刷新，不写入用户数据。
+{
+  let raw=null,clock=1000,runs,error,refresh;
+  const storage={
+    getItem:()=>raw,
+    setItem:(key,value)=>{assert.equal(key,"poe2-route-runs-v1");raw=value;},
+    removeItem:()=>{raw=null;}
+  };
+  const hooks={
+    useEffect:fn=>fn(),
+    useState:v=>[v,Array.isArray(v)?x=>runs=x:x=>error=x]
+  };
+  const context={exports:{},localStorage:storage,Date:{now:()=>++clock},
+    window:{addEventListener:(name,cb)=>{refresh=cb}},
+    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:{compareRoutes}};
+  vm.runInNewContext(compile("src/components/RouteHistory.tsx"),context);
+  const {update}=context.exports.useRouteHistory();
+  assert.equal(update(["","1","2","3"]),false);
+  assert.equal(raw,null);
+  for(let i=0;i<12;i++)update(["050","40","3",String(i)]);
+  assert.equal(runs.length,10);
+  assert.equal(runs[0].fields[0],"50");
+  assert.equal(runs[9].fields[3],"2");
+  runs=[];
+  refresh();
+  assert.equal(runs.length,10);
+  for(const run of runs)update(run.time);
+  assert.equal(raw,null);
+  raw="broken";
+  assert.equal(update(["9","8","1","1"]),false);
+  assert.equal(raw,"broken");
+  storage.getItem=()=>{throw Error("blocked")};
+  refresh();
+  assert.match(error,/Cannot read/);
+  raw=null;
+  storage.getItem=()=>raw;
+  storage.setItem=()=>{throw Error("quota")};
+  assert.equal(update(["1","2","3","4"]),false);
+  assert.equal(runs.length,0);
+  console.log("Route history persistence, limits, deletion and storage errors passed");
+}

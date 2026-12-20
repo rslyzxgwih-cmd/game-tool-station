@@ -1,5 +1,6 @@
 "use client";
 
+import { RouteHistory, useRouteHistory } from "./RouteHistory";
 import { RouteComparison } from "./RouteComparison";
 import { useState, useRef, useEffect } from "react";
 import { checkLag, type Observation } from "@/lib/lag";
@@ -15,6 +16,7 @@ const advice = {
 };
 
 export function LagCheck() {
+  const history=useRouteHistory();
   const [answers, setAnswers] = useState<Observation[]>(["","",""]);
   const reported=useRef(new Set<string>());
   const source=useRef<string|null>(null);
@@ -33,7 +35,7 @@ export function LagCheck() {
   const [ping,frame,persists] = answers;
   const retest = ping === "yes" && frame === "no";
   const result = checkLag(ping,frame,persists);
-  return <section className="mt-6 border border-cyan-400/20 bg-zinc-950 p-5">
+  return <><section className="mt-6 border border-cyan-400/20 bg-zinc-950 p-5">
     <h2 className="text-xl font-bold">Check a recent fight</h2>
     <p className="mt-2 text-sm text-zinc-300">Use the in-game performance graphs. This check uses your observations and does not measure your connection.</p>
     {["Did ping spike during the delay?", "Did frame time spike or FPS drop at the same moment?",
@@ -63,9 +65,9 @@ export function LagCheck() {
         <p className="my-3 text-sm text-amber-100">Optional affiliate link · We may earn a commission if you buy a subscription through this link. Check the price and renewal terms before signing up.</p>
         <a href="https://www.exitlag.com/refer/10318560" target="_blank" rel="noopener noreferrer sponsored" data-placement="lag_result"
           className="inline-flex min-h-11 items-center rounded bg-amber-200 px-4 font-bold text-zinc-950">View ExitLag plans ↗</a>
-        <RouteComparison onComplete={()=>report("lag_comparison_done")} />
+        <RouteComparison history={history} onComplete={()=>report("lag_comparison_done")} />
       </>}
     </div>}</div>
     <button className="mt-4 min-h-11 text-sm text-zinc-300 underline" onClick={() => {reported.current.clear();setAnswers(["","",""]);}}>Reset check</button>
-  </section>;
+  </section><RouteHistory {...history}/></>;
 }

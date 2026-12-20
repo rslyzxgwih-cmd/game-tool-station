@@ -12,6 +12,8 @@ export default function Page() {
     <p>Updated 20 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Site delivery</h2>
     <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
+    <h2>Saved route comparisons</h2>
+    <p>When you select Save comparison, this browser stores the latest 10 sets of ping and spike readings with their save times under poe2-route-runs-v1. Delete individual entries on the lag check page or clear site data. We do not send these readings to analytics or ExitLag.</p>
     <h2>Characters and saved skills</h2>
     <p>Gem Finder saves character names, levels, builds, goals, optional resistance totals and caps, current attribute totals, named gear loadouts and checklists in this browser under poe2-characters-v2. Your previous poe2-support-plans-v1 list is imported locally. Use a nickname and avoid personal information. Delete a character to remove its local progress. Clear site data to remove all lists. Exported JSON files contain the selected character and its progress. Pasted item text is processed in this tab. The planner does not save or send the raw text. Named loadouts store calculated attributes and, when complete, uncapped resistance totals and their caps. A copied swap review includes skill names, attribute changes and resistance results. A copied skill link contains only the skill identifier.</p>
     <h2>Optional measurement</h2>

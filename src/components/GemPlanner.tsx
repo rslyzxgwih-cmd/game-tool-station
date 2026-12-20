@@ -1,5 +1,6 @@
 "use client";
 
+import { CharacterRoute } from "./CharacterRoute";
 import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -149,6 +150,12 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
           </button>;
         })}
       </div>
+      {!!plans.length && <CharacterRoute key={library.active} plans={plans} index={index}
+        level={library.characters[library.active].level} commit={commit} open={slug=>{
+          choose(slug,true);
+          document.getElementById("gem-detail")?.focus({preventScroll:true});
+          document.getElementById("gem-detail")?.scrollIntoView({block:"start"});
+        }}/>}
     </section>
     <div className="grid items-start gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section className={panel} aria-label="Search gems">
@@ -188,7 +195,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
           <button className={button + off + " disabled:opacity-40"} disabled={(page+1)*size >= matches.length} onClick={() => setPage(page+1)}>Next</button>
         </div>}
       </section>
-      <section id="gem-detail" className="scroll-mt-44 min-w-0 rounded-xl border border-cyan-300/25 bg-gradient-to-br from-cyan-950/50 to-zinc-950 p-5 sm:p-7" aria-label="Selected skill">
+      <section id="gem-detail" tabIndex={-1} className="scroll-mt-44 min-w-0 rounded-xl border border-cyan-300/25 bg-gradient-to-br from-cyan-950/50 to-zinc-950 p-5 sm:p-7" aria-label="Selected skill">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><p className={label}>{active.group}</p>
             <h2 className="mt-1 text-3xl font-black" aria-live="polite">{active.name}</h2></div>

@@ -1,0 +1,49 @@
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const ts = require("typescript");
+const read = file => fs.readFileSync(file, "utf8");
+require.extensions[".ts"] = (m,file) => m._compile(ts.transpileModule(read(file), {
+  compilerOptions: { module:ts.ModuleKind.CommonJS, target:ts.ScriptTarget.ES2020, esModuleInterop:true }
+}).outputText,file);
+const { skills,builds } = require("../src/lib/content.ts");
+const options = require("../src/lib/supportOptions.json");
+const {roadmap,setChecked} = require("../src/lib/roadmap.ts");
+const {restore} = require("../src/lib/planner.ts");
+const entries = skills.map(s=>({slug:s.slug,name:s.name,supports:[],...(s.gem??options[s.slug])}));
+const index = new Map(entries.map(e=>[e.slug,e]));
+const all = entries.map(e=>({slug:e.slug,found:[]}));
+const start = roadmap(index,all,1);
+assert.equal(start.unknown.length,4);
+assert.equal(start.missing.length,89);
+assert.equal(start.list.split("\n").length,89);
+assert.equal(roadmap(index,all,100).now.length,232);
+assert.equal(roadmap(index,[],1).list,"");
+for(const build of builds){
+  const plans = all.filter(p=>build.coreSkills.includes(index.get(p.slug).name));
+  for(const level of [1,14,40,75,100]){
+    const {now,unknown,future}=roadmap(index,plans,level);
+    assert(now.every(s=>s.level<=level));
+    assert(unknown.every(s=>!s.level));
+    let previous=level;
+    for(const {target,skills} of future){
+      assert(target>previous && skills.every(s=>s.level===target));
+      previous=target;
+    }
+    assert.equal(now.length+unknown.length+future.flatMap(s=>s.skills).length,plans.length);
+  }
+}
+const rapid=index.get("rapid-shot"), armour=index.get("armour-piercing-rounds");
+const pair=[rapid,armour].map(e=>({slug:e.slug,found:[]}));
+const gem="Multishot I";
+const one=setChecked(pair,rapid,gem,true);
+assert.equal(pair[0].found.length,0);
+assert.equal(one[1].found.length,0);
+assert.deepEqual(setChecked(one,rapid,gem,true),one);
+assert.deepEqual(restore(JSON.stringify(one),entries),one);
+assert.deepEqual(setChecked(one,rapid,gem,false),pair);
+assert(roadmap(index,one,1).list.includes(gem+" — "+armour.name));
+assert(!roadmap(index,setChecked(one,armour,gem,true),1).list.includes(gem+" — "));
+assert.equal(roadmap(index,pair,13).future[0].target,14);
+assert.equal(roadmap(index,pair,14).future.length,0);
+assert.equal(roadmap(index,entries.map(e=>({slug:e.slug,found:e.supports})),1).list,"");
+console.log("95 builds × 5 levels, 89 support groups, shared checks and restore passed");

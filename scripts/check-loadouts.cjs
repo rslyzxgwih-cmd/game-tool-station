@@ -64,3 +64,18 @@ assert.match(checklist(left,pair[1],[]).text,/No eligible skills/);
 assert.match(checklist(left,pair[1]).text,/No data saved/);
 assert.match(checklist(left,{...right,resistances:left.resistances.map(r=>({...r,total:r.cap}))}).text,/All four reached/);
 console.log("Destination checklist, shared skill gaps, independent caps and exclusions passed");
+
+const {previewChanges}=require("../src/lib/netChanges.ts");
+const testNet=(inputs,b=left)=>previewChanges(b,inputs,skills,14);
+assert.equal(testNet({Dex:" "}),null);
+assert.equal(testNet({Dex:"−1"}).gear.lost,1);
+assert.equal(testNet({Dex:"＋１"},right).gear.gained,1);
+assert.deepEqual(testNet({"All attributes":"2",Dex:"-1"}).proposed.totals,{Str:19,Dex:18,Int:2});
+assert.deepEqual(testNet({"All elemental":"-6",Cold:"+1"}).resists.map(r=>r.delta),[0,-5,-1,0]);
+assert.equal(testNet({Chaos:"+10"}).resists[3].after,-10);
+assert.equal(testNet({Dex:"2"},pair[1]).resists,null);
+assert.equal(testNet({Fire:"-25"}).resists[0].margin,0);
+for (const v of ["-18","3.2","1e2","12%","+99999","-"]) assert(testNet({Dex:v}).error);
+assert(testNet({Cold:"9999"}).error);
+assert.equal(JSON.stringify([left,right]),originalPair);
+console.log("Net upgrade preview, shared bonuses, overcap buffers and validation passed");

@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { attributeKeys, resistanceKeys, previewChanges, type Changes } from "@/lib/netChanges";
+import type { Entry } from "@/lib/planner";
+import type { Loadout } from "@/lib/loadouts";
+import { stats } from "@/lib/gear";
+
+export function NetChanges({base,entries,level}:{base:Loadout;entries:Entry[];level:number}) {
+  const [inputs,setInputs]=useState<Changes>({});
+  const preview=previewChanges(base,inputs,entries,level);
+  const field=(key:keyof Changes)=><label key={key} className="min-w-0">
+    {key}
+    <input aria-label={"Net "+key} type="text" placeholder="0" autoComplete="off"
+      className="mt-1 block min-h-11 w-full rounded border border-white/20 bg-black px-2 text-base"
+      value={inputs[key]??""} onChange={e=>setInputs({...inputs,[key]:e.target.value})}/>
+  </label>;
+  return <details className="mb-4 rounded-md border border-white/20 p-3 text-sm">
+    <summary className="cursor-pointer break-words py-2 font-bold text-cyan-100">Test an upgrade on {base.name}</summary>
+    <p className="my-2 text-zinc-300">Enter new bonuses minus old bonuses. Replacing +6 Dex with +10 Dex means +4. Enter shared bonuses once. Blanks count as zero. Caps stay fixed.</p>
+    <p className="mb-3 text-xs text-zinc-400">Preview only. Switching target sets clears these changes. Copy checklist uses the saved set.</p>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{attributeKeys.map(field)}</div>
+    {base.resistances && <>
+      <h5 className="mb-2 mt-4 font-semibold">Resistance changes in percentage points</h5>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{resistanceKeys.map(field)}</div>
+    </>}
+    <div role="status" className="mt-3 space-y-2">
+      {!preview ? <p>Enter a change to preview the remaining gaps.</p> : preview.error ?
+        <p className="text-amber-200">{preview.error}</p> : preview.proposed && <>
+          <p className="font-semibold text-cyan-100">{stats.map(k=>preview.proposed.totals[k]+" "+k).join(" · ")}</p>
+          {preview.gear.rows.filter(r=>r.state==="lost" || r.state==="gained").map(r=>
+            <p key={r.entry.slug} className={r.state==="lost"?"text-amber-200":"text-cyan-200"}>
+              {r.entry.name} · {r.state==="lost"?"Newly short "+r.gaps.join(", "):"Requirements now met"}
+            </p>)}
+          {preview.resists?.filter(r=>r.delta!==0).map(r=>
+            <p key={r.type} className={r.delta<0?"text-amber-200":"text-cyan-200"}>{r.type} {r.before}% → {r.after}%</p>)}
+          {preview.lines.map(line=><p key={line}>{line}</p>)}
+        </>}
+    </div>
+    <button className="mt-2 min-h-11 underline" onClick={()=>setInputs({})}>Reset preview</button>
+  </details>;
+}

@@ -1,3 +1,4 @@
+import { NetChanges } from "./NetChanges";
 import { useState } from "react";
 import { stats } from "@/lib/gear";
 import { compareLoadouts, loadoutChecklist, type Loadout } from "@/lib/loadouts";
@@ -54,6 +55,7 @@ export function LoadoutComparison({list,entries,level}:{
             value={checklist.text} onFocus={e=>e.currentTarget.select()}/>
         </label>)}
     </section>
+    <NetChanges key={JSON.stringify(b)} base={b} entries={entries} level={level}/>
     <div aria-live="polite" className="space-y-3 pb-4 text-sm">
       <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
         <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>

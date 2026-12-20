@@ -32,3 +32,19 @@ for(const value of [null,{},[null],[...pair,...pair],[{name:"test",totals:{...ba
   assert.throws(()=>roundTrip({...original.characters[0],loadouts:value}));
 assert.deepEqual(readLoadouts([{name:"Boss",totals:{...base,extra:1},extra:2}]),first);
 console.log("Loadout creation, naming, replacement, isolation, legacy restore and backup validation passed");
+
+const {compareLoadouts}=require("../src/lib/loadouts.ts");
+const skills=[{name:"Rapid Shot",level:14,attributes:"17 Str, 17 Dex"},{name:"Unknown"}];
+const left={...pair[0],resistances:[100,75,80,-20].map(total=>({total,cap:75}))};
+const right={...pair[1],resistances:[81,75,70,-5].map((total,i)=>({total,cap:i?75:82}))};
+const originalPair=JSON.stringify([left,right]);
+const forward=compareLoadouts(left,right,skills,14);
+assert.equal(forward.gear.lost,1);
+assert.deepEqual(forward.gear.rows[0].gaps,["1 Dex"]);
+assert.deepEqual(forward.resists.map(r=>r.delta),[6,0,-5,15]);
+assert.deepEqual(forward.resists.map(r=>r.margin),[-1,0,-5,-80]);
+assert.equal(compareLoadouts(right,left,skills,14).gear.gained,1);
+assert.equal(compareLoadouts(left,right,skills,13).gear.lost,0);
+assert.equal(compareLoadouts(left,pair[1],[],14).resists,null);
+assert.equal(JSON.stringify([left,right]),originalPair);
+console.log("Read-only comparison, reverse direction, changing caps and missing data passed");

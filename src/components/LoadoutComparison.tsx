@@ -1,0 +1,61 @@
+import { useState } from "react";
+import { stats } from "@/lib/gear";
+import { compareLoadouts, type Loadout } from "@/lib/loadouts";
+import type { Entry } from "@/lib/planner";
+
+const signed=(n:number)=>n>0?"+"+n:String(n);
+
+export function LoadoutComparison({list,entries,level}:{
+  list:Loadout[]; entries:Entry[]; level:number;
+}) {
+  const [from,setFrom]=useState(list[0].name);
+  const [to,setTo]=useState(list[1].name);
+  const a=list.find(l=>l.name===from)??list[0];
+  const b=list.find(l=>l.name===to && l!==a)??list.find(l=>l!==a)!;
+  const {gear,resists}=compareLoadouts(a,b,entries,level);
+  const excluded=gear.rows.filter(r=>r.state==="unknown" || r.state==="future").length;
+  const affected=gear.rows.filter(r=>["lost","gained","short"].includes(r.state));
+  return <details className="rounded-lg border border-cyan-300/25 bg-zinc-950 px-3">
+    <summary className="cursor-pointer py-3 font-bold text-cyan-100">Compare two saved loadouts</summary>
+    <p className="text-sm text-zinc-300">Preview a switch between saved sets. Your current gear and swap inputs stay unchanged.</p>
+    <div className="my-3 grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+      {[a,b].map((item,i)=><label key={i} className={i?"min-w-0 sm:col-start-3 sm:row-start-1":"min-w-0"}>
+        {i?"To":"From"}
+        <select value={item.name} className="mt-1 block min-h-11 w-full rounded border border-white/20 bg-zinc-900 px-2"
+          onChange={e=>{
+            const value=e.target.value;
+            if(i===0){setFrom(value);setTo(value===b.name?a.name:b.name);}
+            else {setTo(value);setFrom(value===a.name?b.name:a.name);}
+          }}>
+          {list.map(l=><option key={l.name} value={l.name}>{l.name}</option>)}
+        </select>
+      </label>)}
+      <button className="min-h-11 rounded border border-white/20 px-3 sm:col-start-2 sm:row-start-1"
+        onClick={()=>{setFrom(b.name);setTo(a.name);}}>Swap sides</button>
+    </div>
+    <div aria-live="polite" className="space-y-3 pb-4 text-sm">
+      <div className="grid grid-cols-[1.3fr_1fr_1fr_1fr] gap-y-2 text-right tabular-nums">
+        <span className="text-left">Stat</span><span>From</span><span>To</span><span>Change</span>
+        {stats.map(k=><div className="contents" key={k}>
+          <span className="text-left">{k}</span><span>{a.totals[k]}</span><span>{b.totals[k]}</span>
+          <span>{signed(b.totals[k]-a.totals[k])}</span>
+        </div>)}
+      </div>
+      <h4 className="font-bold">Skill requirements · Level {level}</h4>
+      {entries.length ? <>
+        <p>{gear.lost} newly short · {gear.gained} newly met · {excluded} above level or missing data</p>
+        {affected.map(({entry,state,gaps,prior})=><p key={entry.slug} className={state==="gained"?"text-cyan-200":"text-amber-200"}>
+          <strong>{entry.name}</strong> · {state==="gained"?"Now met":state==="lost"?"Newly short":"Still short"} · {prior.join(", ")||"Met"} → {gaps.join(", ")||"Met"}
+        </p>)}
+      </> : <p>Add skills to your plan to check their requirements.</p>}
+      <h4 className="font-bold">Effective resistances</h4>
+      {resists ? resists.map(r=><div key={r.type} className="border-t border-white/10 pt-2">
+        <div className="flex flex-wrap justify-between gap-x-2">
+          <strong>{r.type}</strong>
+          <span className={r.delta<0?"text-amber-200":"text-zinc-100"}>{r.before}% → {r.after}% ({signed(r.delta)} pts)</span>
+        </div>
+        <p className="text-zinc-400">Cap {r.oldCap}% → {r.cap}% · {r.margin<0 ? -r.margin+" pts short":r.margin===0?"At cap":r.margin+" pts over cap"}</p>
+      </div>) : <p>Both sets need saved resistance totals and caps to compare.</p>}
+    </div>
+  </details>;
+}

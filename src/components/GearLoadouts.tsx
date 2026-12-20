@@ -1,3 +1,4 @@
+import { LoadoutComparison } from "./LoadoutComparison";
 import { useState } from "react";
 import { types, type Profile } from "@/lib/resistances";
 import { compareGear, stats, type Totals } from "@/lib/gear";
@@ -52,6 +53,7 @@ export function GearLoadouts({list,save,load,before,after,entries,level,snapshot
     </div>
     {duplicate && duplicate!==active && <p className="text-amber-200" role="alert">That name is in use. Choose another name or load the existing set.</p>}
     {active && <p className="break-words text-cyan-100" role="status">Selected · {active.name}{changed?" · Unsaved changes":""}</p>}
+    {list.length>=2 && <LoadoutComparison list={list} entries={entries} level={level}/> }
     {!!list.length && <ul className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
       {list.map(l=>{
         const result = before && compareGear(entries,level,before,l.totals);

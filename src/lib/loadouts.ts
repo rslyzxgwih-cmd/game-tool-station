@@ -1,5 +1,6 @@
-import { readProfile, type Profile } from "./resistances";
-import { validTotals, type Totals } from "./gear";
+import type { Entry } from "./planner";
+import { types, readProfile, type Profile } from "./resistances";
+import { compareGear, validTotals, type Totals } from "./gear";
 
 export type Loadout = {name:string; totals:Totals; resistances?:Profile};
 export const nameLimit = 40;
@@ -27,4 +28,14 @@ export function putLoadout(list:Loadout[],name:string,totals:Totals,original?:st
   if (original===undefined) return readLoadouts([...list,next]);
   if (!list.some(l=>l.name===original)) throw new Error("Unknown gear loadout");
   return readLoadouts(list.map(l=>l.name===original ? next : l));
+}
+
+export function compareLoadouts(a:Loadout,b:Loadout,entries:Entry[],level:number) {
+  const left=a.resistances, right=b.resistances;
+  const resists=left && right ? types.map((type,i)=>{
+    const oldCap=left[i].cap, cap=right[i].cap;
+    const before=Math.min(left[i].total,oldCap), after=Math.min(right[i].total,cap);
+    return {type,oldCap,cap,before,after,delta:after-before,margin:right[i].total-cap};
+  }) : null;
+  return {gear:compareGear(entries,level,a.totals,b.totals),resists};
 }

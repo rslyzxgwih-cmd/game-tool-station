@@ -1,5 +1,6 @@
 "use client";
 
+import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CharacterPanel } from "./CharacterPanel";
@@ -128,6 +129,9 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
     {ready && <CharacterPanel entries={entries} templates={templates} library={library}
       save={save} preset={preset} dismiss={dismiss} />}
+    {ready && <SkillCompare key={library.active} entries={entries} active={active}
+      plans={plans} level={library.characters[library.active].level}
+      add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}
     <section className={panel} aria-label="Saved skills">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold text-white">My checklist <span className="text-amber-200">· {plans.length}</span></h2>
@@ -227,6 +231,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
         <p className="mt-2 break-all text-sm text-cyan-200" role="status">{message}</p>
       </section>
     </div>
+    <Link href="/tools/exitlag" data-placement="planner" className="block text-cyan-200 underline">Combat feels delayed? Check ping and frame time →</Link>
     <p className="text-xs leading-5 text-zinc-400">Shortlists for {entries.filter(e => e.supports.length).length} of {entries.length} skills · Reviewed 20 December 2026. Reverse search covers listed pairings only. Removing a skill also clears its checkmarks.</p>
   </div>;
 }

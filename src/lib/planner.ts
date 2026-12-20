@@ -5,6 +5,10 @@ export type Entry = {
   supports: string[];
   source?: string;
   test?: string;
+  use?: string;
+  level?: number;
+  attributes?: string;
+  weapon?: string;
 };
 
 export type Plan = { slug: string; found: string[] };

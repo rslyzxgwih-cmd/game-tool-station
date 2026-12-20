@@ -10,12 +10,12 @@ export const metadata = {
 
 export default function SupportGemsPage() {
   const extra = new Map(Object.entries(options));
-  const entries = skills.map(({ name, slug, gem, tags }) => {
+  const entries = skills.map(({ name, slug, gem, tags, bestFor }) => {
     const info = gem ?? extra.get(slug);
     return {
       name, slug, group: info?.group ?? (tags[0].charAt(0).toUpperCase() + tags[0].slice(1)),
       supports: info?.supports ?? [], source: info?.source,
-      test: gem?.test,
+      test: gem?.test, use: bestFor, level: info?.level, attributes: info?.attributes, weapon: info?.weapon,
     };
   }).sort((a,b) => a.name.localeCompare(b.name));
   const byName = new Map(skills.map(skill => [skill.name, skill.slug]));
@@ -32,7 +32,7 @@ export default function SupportGemsPage() {
     <div className="mx-auto max-w-6xl">
       <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-200">Path of Exile 2 · Skill planner</p>
       <h1 className="mt-2 text-3xl font-black sm:text-5xl">Support Gem Finder</h1>
-      <p className="mt-3 max-w-3xl text-zinc-300">Find a skill or work backwards from a support gem. Track levels, goals and gem checklists for each character.</p>
+      <p className="mt-3 max-w-3xl text-zinc-300">Compare skills side by side or work backwards from a support gem. Track levels, goals and gem checklists for each character.</p>
       <GemPlanner entries={entries} templates={templates} />
     </div>
   </main>;

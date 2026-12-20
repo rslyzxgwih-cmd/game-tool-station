@@ -6,7 +6,10 @@
       "Innervate"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Arc"
+    "source": "https://poe2db.tw/us/Arc",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "armour-breaker": {
     "supports": [
@@ -16,7 +19,10 @@
       "Stunforged"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Armour_Breaker"
+    "source": "https://poe2db.tw/us/Armour_Breaker",
+    "level": 6,
+    "attributes": "14 Str",
+    "weapon": "One- or two-handed mace"
   },
   "armour-piercing-rounds": {
     "supports": [
@@ -25,7 +31,10 @@
       "Armour Explosion"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Armour_Piercing_Rounds"
+    "source": "https://poe2db.tw/us/Armour_Piercing_Rounds",
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "weapon": "Crossbow"
   },
   "artillery-ballista": {
     "supports": [
@@ -34,7 +43,10 @@
       "Font of Anger"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Artillery_Ballista"
+    "source": "https://poe2db.tw/us/Artillery_Ballista",
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "weapon": "Crossbow"
   },
   "blood-hunt": {
     "supports": [
@@ -43,7 +55,10 @@
       "Vampirism"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Blood_Hunt"
+    "source": "https://poe2db.tw/us/Blood_Hunt",
+    "level": 22,
+    "attributes": "41 Dex",
+    "weapon": "Spear"
   },
   "bone-cage": {
     "supports": [
@@ -52,7 +67,10 @@
       "Breaking Pin"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Bone_Cage"
+    "source": "https://poe2db.tw/us/Bone_Cage",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "boneshatter": {
     "supports": [
@@ -62,7 +80,10 @@
       "Stunforged"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Boneshatter"
+    "source": "https://poe2db.tw/us/Boneshatter",
+    "level": 1,
+    "attributes": "4 Str",
+    "weapon": "One- or two-handed mace"
   },
   "bonestorm": {
     "supports": [
@@ -71,7 +92,10 @@
       "Zenith I"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Bonestorm"
+    "source": "https://poe2db.tw/us/Bonestorm",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "charged-staff": {
     "supports": [
@@ -80,7 +104,10 @@
       "Innervate"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Charged_Staff"
+    "source": "https://poe2db.tw/us/Charged_Staff",
+    "level": 31,
+    "attributes": "32 Dex, 32 Int",
+    "weapon": "Quarterstaff"
   },
   "contagion": {
     "supports": [
@@ -89,14 +116,20 @@
       "Profanity"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Contagion"
+    "source": "https://poe2db.tw/us/Contagion",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "cross-slash": {
     "supports": [
       "Execute I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Cross_Slash"
+    "source": "https://poe2db.tw/us/Cross_Slash",
+    "level": 22,
+    "attributes": "24 Str, 24 Int",
+    "weapon": "Talisman"
   },
   "cull-the-weak": {
     "supports": [
@@ -105,7 +138,10 @@
       "Thrill of the Kill I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Cull_The_Weak"
+    "source": "https://poe2db.tw/us/Cull_The_Weak",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Spear"
   },
   "dark-effigy": {
     "supports": [
@@ -114,7 +150,10 @@
       "Withering Touch"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Dark_Effigy"
+    "source": "https://poe2db.tw/us/Dark_Effigy",
+    "level": 31,
+    "attributes": "57 Int",
+    "weapon": "No specific weapon"
   },
   "detonate-dead": {
     "supports": [
@@ -123,7 +162,10 @@
       "Spell Cascade"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Detonate_Dead"
+    "source": "https://poe2db.tw/us/Detonate_Dead",
+    "level": 22,
+    "attributes": "41 Int",
+    "weapon": "No specific weapon"
   },
   "devour": {
     "supports": [
@@ -132,7 +174,10 @@
       "Thrill of the Kill I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Devour"
+    "source": "https://poe2db.tw/us/Devour",
+    "level": 14,
+    "attributes": "17 Str, 17 Int",
+    "weapon": "Talisman"
   },
   "disengage": {
     "supports": [
@@ -141,7 +186,10 @@
       "Impact Shockwave"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Disengage"
+    "source": "https://poe2db.tw/us/Disengage",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Spear"
   },
   "earthquake": {
     "supports": [
@@ -149,7 +197,10 @@
       "Fist of War I"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Earthquake"
+    "source": "https://poe2db.tw/us/Earthquake",
+    "level": 1,
+    "attributes": "4 Str",
+    "weapon": "One- or two-handed mace"
   },
   "electrocuting-arrow": {
     "supports": [
@@ -158,7 +209,10 @@
       "Prolonged Duration I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Electrocuting_Arrow"
+    "source": "https://poe2db.tw/us/Electrocuting_Arrow",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Bow"
   },
   "elemental-weakness": {
     "supports": [
@@ -167,7 +221,10 @@
       "Expanse"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Elemental_Weakness"
+    "source": "https://poe2db.tw/us/Elemental_Weakness",
+    "level": 22,
+    "attributes": "41 Int",
+    "weapon": "No specific weapon"
   },
   "ember-fusillade": {
     "supports": [
@@ -176,7 +233,10 @@
       "Unleash"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Ember_Fusillade"
+    "source": "https://poe2db.tw/us/Ember_Fusillade",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "enfeeble": {
     "supports": [
@@ -185,7 +245,10 @@
       "Expanse"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Enfeeble"
+    "source": "https://poe2db.tw/us/Enfeeble",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "escape-shot": {
     "supports": [
@@ -194,7 +257,10 @@
       "Deep Freeze"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Escape_Shot"
+    "source": "https://poe2db.tw/us/Escape_Shot",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Bow"
   },
   "essence-drain": {
     "supports": [
@@ -203,7 +269,10 @@
       "Profanity"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Essence_Drain"
+    "source": "https://poe2db.tw/us/Essence_Drain",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "explosive-grenade": {
     "supports": [
@@ -212,7 +281,10 @@
       "Elemental Armament I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Explosive_Grenade"
+    "source": "https://poe2db.tw/us/Explosive_Grenade",
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "weapon": "Crossbow"
   },
   "explosive-shot": {
     "supports": [
@@ -221,7 +293,10 @@
       "Double Barrel I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Explosive_Shot"
+    "source": "https://poe2db.tw/us/Explosive_Shot",
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "weapon": "Crossbow"
   },
   "explosive-spear": {
     "supports": [
@@ -230,7 +305,10 @@
       "Elemental Armament I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Explosive_Spear"
+    "source": "https://poe2db.tw/us/Explosive_Spear",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Spear"
   },
   "falling-thunder": {
     "supports": [
@@ -239,7 +317,10 @@
       "Combo Finisher I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Falling_Thunder"
+    "source": "https://poe2db.tw/us/Falling_Thunder",
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "weapon": "Quarterstaff"
   },
   "fangs-of-frost": {
     "supports": [
@@ -248,7 +329,10 @@
       "Elemental Armament I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Fangs_of_Frost"
+    "source": "https://poe2db.tw/us/Fangs_of_Frost",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Spear"
   },
   "fireball": {
     "supports": [
@@ -257,7 +341,10 @@
       "Arcane Surge"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Fireball"
+    "source": "https://poe2db.tw/us/Fireball",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "flame-wall": {
     "supports": [
@@ -266,7 +353,10 @@
       "Fortress I"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Flame_Wall"
+    "source": "https://poe2db.tw/us/Flame_Wall",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "flash-grenade": {
     "supports": [
@@ -275,7 +365,10 @@
       "Pin"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Flash_Grenade"
+    "source": "https://poe2db.tw/us/Flash_Grenade",
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "weapon": "Crossbow"
   },
   "fragmentation-rounds": {
     "supports": [
@@ -284,7 +377,10 @@
       "Double Barrel I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Fragmentation_Rounds"
+    "source": "https://poe2db.tw/us/Fragmentation_Rounds",
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "weapon": "Crossbow"
   },
   "freezing-salvo": {
     "supports": [
@@ -293,7 +389,10 @@
       "Ice Bite I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Freezing_Salvo"
+    "source": "https://poe2db.tw/us/Freezing_Salvo",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Bow"
   },
   "frost-bomb": {
     "supports": [
@@ -302,7 +401,10 @@
       "Find Weakness"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Frost_Bomb"
+    "source": "https://poe2db.tw/us/Frost_Bomb",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "frost-darts": {
     "supports": [
@@ -311,7 +413,10 @@
       "Find Weakness"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Frost_Darts"
+    "source": "https://poe2db.tw/us/Frost_Darts",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "frostbolt": {
     "supports": [
@@ -320,7 +425,10 @@
       "Rapid Casting I"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Frostbolt"
+    "source": "https://poe2db.tw/us/Frostbolt",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "frozen-locus": {
     "supports": [
@@ -329,7 +437,10 @@
       "Splintering Ice"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Frozen_Locus"
+    "source": "https://poe2db.tw/us/Frozen_Locus",
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "weapon": "Quarterstaff"
   },
   "furious-slam": {
     "supports": [
@@ -338,7 +449,10 @@
       "Fist of War I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Furious_Slam"
+    "source": "https://poe2db.tw/us/Furious_Slam",
+    "level": 1,
+    "attributes": "4 Str, 4 Int",
+    "weapon": "Talisman"
   },
   "fury-of-the-mountain": {
     "supports": [
@@ -347,7 +461,10 @@
       "Upheaval"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Fury_of_the_Mountain"
+    "source": "https://poe2db.tw/us/Fury_of_the_Mountain",
+    "level": 14,
+    "attributes": "17 Str, 17 Int",
+    "weapon": "Talisman"
   },
   "galvanic-rounds": {
     "supports": [
@@ -356,7 +473,10 @@
       "Shock"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Galvanic_Rounds"
+    "source": "https://poe2db.tw/us/Galvanic_Rounds",
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "weapon": "Crossbow"
   },
   "gas-arrow": {
     "supports": [
@@ -365,7 +485,10 @@
       "Corrosion"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Gas_Arrow"
+    "source": "https://poe2db.tw/us/Gas_Arrow",
+    "level": 22,
+    "attributes": "41 Dex",
+    "weapon": "Bow"
   },
   "gas-grenade": {
     "supports": [
@@ -374,7 +497,10 @@
       "Corrosion"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Gas_Grenade"
+    "source": "https://poe2db.tw/us/Gas_Grenade",
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "weapon": "Crossbow"
   },
   "glacial-bolt": {
     "supports": [
@@ -383,7 +509,10 @@
       "Splintering Ice"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Glacial_Bolt"
+    "source": "https://poe2db.tw/us/Glacial_Bolt",
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "weapon": "Crossbow"
   },
   "glacial-cascade": {
     "supports": [
@@ -392,7 +521,10 @@
       "Combo Finisher I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Glacial_Cascade"
+    "source": "https://poe2db.tw/us/Glacial_Cascade",
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "weapon": "Quarterstaff"
   },
   "glacial-lance": {
     "supports": [
@@ -401,7 +533,10 @@
       "Elemental Armament I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Glacial_Lance"
+    "source": "https://poe2db.tw/us/Glacial_Lance",
+    "level": 22,
+    "attributes": "41 Dex",
+    "weapon": "Spear"
   },
   "high-velocity-rounds": {
     "supports": [
@@ -410,7 +545,10 @@
       "Double Barrel I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/High_Velocity_Rounds"
+    "source": "https://poe2db.tw/us/High_Velocity_Rounds",
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "weapon": "Crossbow"
   },
   "ice-nova": {
     "supports": [
@@ -419,7 +557,10 @@
       "Unleash"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Ice_Nova"
+    "source": "https://poe2db.tw/us/Ice_Nova",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "ice-shards": {
     "supports": [
@@ -428,7 +569,10 @@
       "Rearm I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Ice_Shards"
+    "source": "https://poe2db.tw/us/Ice_Shards",
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "weapon": "Crossbow"
   },
   "ice-shot": {
     "supports": [
@@ -437,7 +581,10 @@
       "Ice Bite I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Ice_Shot"
+    "source": "https://poe2db.tw/us/Ice_Shot",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Bow"
   },
   "ice-strike": {
     "supports": [
@@ -446,7 +593,10 @@
       "Elemental Armament I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Ice_Strike"
+    "source": "https://poe2db.tw/us/Ice_Strike",
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "weapon": "Quarterstaff"
   },
   "incendiary-shot": {
     "supports": [
@@ -455,7 +605,10 @@
       "Elemental Armament I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Incendiary_Shot"
+    "source": "https://poe2db.tw/us/Incendiary_Shot",
+    "level": 6,
+    "attributes": "9 Str, 9 Dex",
+    "weapon": "Crossbow"
   },
   "infernal-cry": {
     "supports": [
@@ -463,7 +616,10 @@
       "Tireless"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Infernal_Cry"
+    "source": "https://poe2db.tw/us/Infernal_Cry",
+    "level": 6,
+    "attributes": "14 Str",
+    "weapon": "No specific weapon"
   },
   "killing-palm": {
     "supports": [
@@ -472,7 +628,10 @@
       "Thrill of the Kill I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Killing_Palm"
+    "source": "https://poe2db.tw/us/Killing_Palm",
+    "level": 1,
+    "attributes": "4 Dex, 4 Int",
+    "weapon": "Quarterstaff"
   },
   "lightning-arrow": {
     "supports": [
@@ -481,7 +640,10 @@
       "Innervate"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Lightning_Arrow"
+    "source": "https://poe2db.tw/us/Lightning_Arrow",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Bow"
   },
   "lightning-rod": {
     "supports": [
@@ -489,7 +651,10 @@
       "Elemental Armament I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Lightning_Rod"
+    "source": "https://poe2db.tw/us/Lightning_Rod",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Bow"
   },
   "lightning-spear": {
     "supports": [
@@ -498,7 +663,10 @@
       "Elemental Armament I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Lightning_Spear"
+    "source": "https://poe2db.tw/us/Lightning_Spear",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Spear"
   },
   "living-bomb": {
     "supports": [
@@ -507,7 +675,10 @@
       "Spell Cascade"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Living_Bomb"
+    "source": "https://poe2db.tw/us/Living_Bomb",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "lunar-assault": {
     "supports": [
@@ -516,7 +687,10 @@
       "Deep Freeze"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Lunar_Assault"
+    "source": "https://poe2db.tw/us/Lunar_Assault",
+    "level": 1,
+    "attributes": "4 Str, 4 Int",
+    "weapon": "Talisman"
   },
   "molten-blast": {
     "supports": [
@@ -525,7 +699,10 @@
       "Ignite I"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Molten_Blast"
+    "source": "https://poe2db.tw/us/Molten_Blast",
+    "level": 14,
+    "attributes": "28 Str",
+    "weapon": "One- or two-handed mace"
   },
   "orb-of-storms": {
     "supports": [
@@ -534,7 +711,10 @@
       "Overabundance I"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Orb_of_Storms"
+    "source": "https://poe2db.tw/us/Orb_of_Storms",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "perfect-strike": {
     "supports": [
@@ -543,7 +723,10 @@
       "Window of Opportunity I"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Perfect_Strike"
+    "source": "https://poe2db.tw/us/Perfect_Strike",
+    "level": 14,
+    "attributes": "28 Str",
+    "weapon": "One- or two-handed mace"
   },
   "permafrost-bolts": {
     "supports": [
@@ -552,7 +735,10 @@
       "Elemental Armament I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Permafrost_Bolts"
+    "source": "https://poe2db.tw/us/Permafrost_Bolts",
+    "level": 1,
+    "attributes": "4 Str, 4 Dex",
+    "weapon": "Crossbow"
   },
   "poisonburst-arrow": {
     "supports": [
@@ -561,7 +747,10 @@
       "Escalating Poison"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Poisonburst_Arrow"
+    "source": "https://poe2db.tw/us/Poisonburst_Arrow",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Bow"
   },
   "primal-strikes": {
     "supports": [
@@ -570,7 +759,10 @@
       "Crescendo I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Primal_Strikes"
+    "source": "https://poe2db.tw/us/Primal_Strikes",
+    "level": 31,
+    "attributes": "57 Dex",
+    "weapon": "Spear"
   },
   "profane-ritual": {
     "supports": [
@@ -579,7 +771,10 @@
       "Spell Cascade"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Profane_Ritual"
+    "source": "https://poe2db.tw/us/Profane_Ritual",
+    "level": 22,
+    "attributes": "41 Int",
+    "weapon": "No specific weapon"
   },
   "rain-of-arrows": {
     "supports": [
@@ -588,7 +783,10 @@
       "Pin"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Rain_of_Arrows"
+    "source": "https://poe2db.tw/us/Rain_of_Arrows",
+    "level": 31,
+    "attributes": "57 Dex",
+    "weapon": "Bow"
   },
   "raise-zombie": {
     "supports": [
@@ -597,7 +795,10 @@
       "Prolonged Duration I"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Raise_Zombie"
+    "source": "https://poe2db.tw/us/Raise_Zombie",
+    "level": 14,
+    "attributes": "28 Int",
+    "weapon": "No specific weapon"
   },
   "rake": {
     "supports": [
@@ -606,7 +807,10 @@
       "Open Wound"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Rake"
+    "source": "https://poe2db.tw/us/Rake",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Spear"
   },
   "rapid-assault": {
     "supports": [
@@ -615,7 +819,10 @@
       "Rage I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Rapid_Assault"
+    "source": "https://poe2db.tw/us/Rapid_Assault",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Spear"
   },
   "rapid-shot": {
     "supports": [
@@ -624,7 +831,10 @@
       "Multishot I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Rapid_Shot"
+    "source": "https://poe2db.tw/us/Rapid_Shot",
+    "level": 14,
+    "attributes": "17 Str, 17 Dex",
+    "weapon": "Crossbow"
   },
   "resonating-shield": {
     "supports": [
@@ -632,7 +842,10 @@
       "Armour Demolisher I"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Resonating_Shield"
+    "source": "https://poe2db.tw/us/Resonating_Shield",
+    "level": 14,
+    "attributes": "28 Str",
+    "weapon": "Armoured shield"
   },
   "rolling-magma": {
     "supports": [
@@ -640,7 +853,10 @@
       "Heavy Projectiles I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Rolling_Magma"
+    "source": "https://poe2db.tw/us/Rolling_Magma",
+    "level": 6,
+    "attributes": "9 Str, 9 Int",
+    "weapon": "Talisman"
   },
   "rolling-slam": {
     "supports": [
@@ -648,7 +864,10 @@
       "Fist of War I"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Rolling_Slam"
+    "source": "https://poe2db.tw/us/Rolling_Slam",
+    "level": 1,
+    "attributes": "4 Str",
+    "weapon": "One- or two-handed mace"
   },
   "shield-charge": {
     "supports": [
@@ -657,7 +876,10 @@
       "Opening Move"
     ],
     "group": "Mace",
-    "source": "https://poe2db.tw/us/Shield_Charge"
+    "source": "https://poe2db.tw/us/Shield_Charge",
+    "level": 6,
+    "attributes": "14 Str",
+    "weapon": "Armoured shield"
   },
   "shockwave-totem": {
     "supports": [
@@ -666,7 +888,10 @@
       "Overabundance I"
     ],
     "group": "Mace / Primal",
-    "source": "https://poe2db.tw/us/Shockwave_Totem"
+    "source": "https://poe2db.tw/us/Shockwave_Totem",
+    "level": 6,
+    "attributes": "14 Str",
+    "weapon": "Any martial weapon"
   },
   "siphoning-strike": {
     "supports": [
@@ -674,7 +899,10 @@
       "Charge Profusion I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Siphoning_Strike"
+    "source": "https://poe2db.tw/us/Siphoning_Strike",
+    "level": 22,
+    "attributes": "24 Dex, 24 Int",
+    "weapon": "Quarterstaff"
   },
   "skeletal-arsonist": {
     "supports": [
@@ -683,7 +911,10 @@
       "Elemental Armament I"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Skeletal_Arsonist"
+    "source": "https://poe2db.tw/us/Skeletal_Arsonist",
+    "level": 6,
+    "attributes": "14 Int",
+    "weapon": "No specific weapon"
   },
   "skeletal-sniper": {
     "supports": [
@@ -692,7 +923,10 @@
       "Sacrificial Lamb I"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Skeletal_Sniper"
+    "source": "https://poe2db.tw/us/Skeletal_Sniper",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "snipe": {
     "supports": [
@@ -701,7 +935,10 @@
       "Window of Opportunity I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Snipe"
+    "source": "https://poe2db.tw/us/Snipe",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Bow"
   },
   "spark": {
     "supports": [
@@ -710,7 +947,10 @@
       "Arcane Surge"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Spark"
+    "source": "https://poe2db.tw/us/Spark",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "spearfield": {
     "supports": [
@@ -719,7 +959,10 @@
       "Rearm I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Spearfield"
+    "source": "https://poe2db.tw/us/Spearfield",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Spear"
   },
   "staggering-palm": {
     "supports": [
@@ -728,7 +971,10 @@
       "Impact Shockwave"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Staggering_Palm"
+    "source": "https://poe2db.tw/us/Staggering_Palm",
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "weapon": "Quarterstaff"
   },
   "storm-lance": {
     "supports": [
@@ -737,7 +983,10 @@
       "Elemental Armament I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Storm_Lance"
+    "source": "https://poe2db.tw/us/Storm_Lance",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Spear"
   },
   "stormcaller-arrow": {
     "supports": [
@@ -746,7 +995,10 @@
       "Elemental Armament I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Stormcaller_Arrow"
+    "source": "https://poe2db.tw/us/Stormcaller_Arrow",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Bow"
   },
   "tempest-bell": {
     "supports": [
@@ -755,7 +1007,10 @@
       "Overabundance I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Tempest_Bell"
+    "source": "https://poe2db.tw/us/Tempest_Bell",
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "weapon": "Quarterstaff"
   },
   "tempest-flurry": {
     "supports": [
@@ -764,7 +1019,10 @@
       "Crescendo I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Tempest_Flurry"
+    "source": "https://poe2db.tw/us/Tempest_Flurry",
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "weapon": "Quarterstaff"
   },
   "temporal-chains": {
     "supports": [
@@ -773,7 +1031,10 @@
       "Imminent Doom"
     ],
     "group": "Elemental",
-    "source": "https://poe2db.tw/us/Temporal_Chains"
+    "source": "https://poe2db.tw/us/Temporal_Chains",
+    "level": 22,
+    "attributes": "41 Int",
+    "weapon": "No specific weapon"
   },
   "thunderstorm": {
     "supports": [
@@ -781,7 +1042,10 @@
       "Coursing Current"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Thunderstorm"
+    "source": "https://poe2db.tw/us/Thunderstorm",
+    "level": 14,
+    "attributes": "17 Str, 17 Int",
+    "weapon": "No specific weapon"
   },
   "toxic-growth": {
     "supports": [
@@ -790,7 +1054,10 @@
       "Swift Affliction I"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Toxic_Growth"
+    "source": "https://poe2db.tw/us/Toxic_Growth",
+    "level": 14,
+    "attributes": "28 Dex",
+    "weapon": "Bow"
   },
   "twister": {
     "supports": [
@@ -799,7 +1066,10 @@
       "Retreat I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Twister"
+    "source": "https://poe2db.tw/us/Twister",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Spear"
   },
   "unearth": {
     "supports": [
@@ -808,7 +1078,10 @@
       "Minion Pact I"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Unearth"
+    "source": "https://poe2db.tw/us/Unearth",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "No specific weapon"
   },
   "vaulting-impact": {
     "supports": [
@@ -816,7 +1089,10 @@
       "Combo Finisher I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Vaulting_Impact"
+    "source": "https://poe2db.tw/us/Vaulting_Impact",
+    "level": 14,
+    "attributes": "17 Dex, 17 Int",
+    "weapon": "Quarterstaff"
   },
   "vine-arrow": {
     "supports": [
@@ -824,7 +1100,10 @@
       "Slow Potency"
     ],
     "group": "Bow",
-    "source": "https://poe2db.tw/us/Vine_Arrow"
+    "source": "https://poe2db.tw/us/Vine_Arrow",
+    "level": 6,
+    "attributes": "14 Dex",
+    "weapon": "Bow"
   },
   "volcano": {
     "supports": [
@@ -833,7 +1112,10 @@
       "Burgeon I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Volcano"
+    "source": "https://poe2db.tw/us/Volcano",
+    "level": 1,
+    "attributes": "4 Str, 4 Int",
+    "weapon": "No specific weapon"
   },
   "voltaic-grenade": {
     "supports": [
@@ -842,7 +1124,10 @@
       "Elemental Armament I"
     ],
     "group": "Crossbow",
-    "source": "https://poe2db.tw/us/Voltaic_Grenade"
+    "source": "https://poe2db.tw/us/Voltaic_Grenade",
+    "level": 22,
+    "attributes": "24 Str, 24 Dex",
+    "weapon": "Crossbow"
   },
   "vulnerability": {
     "supports": [
@@ -851,7 +1136,10 @@
       "Expanse"
     ],
     "group": "Occult",
-    "source": "https://poe2db.tw/us/Vulnerability"
+    "source": "https://poe2db.tw/us/Vulnerability",
+    "level": 22,
+    "attributes": "41 Int",
+    "weapon": "No specific weapon"
   },
   "whirling-slash": {
     "supports": [
@@ -860,7 +1148,10 @@
       "Pursuit I"
     ],
     "group": "Spear",
-    "source": "https://poe2db.tw/us/Whirling_Slash"
+    "source": "https://poe2db.tw/us/Whirling_Slash",
+    "level": 1,
+    "attributes": "4 Dex",
+    "weapon": "Spear"
   },
   "wind-blast": {
     "supports": [
@@ -868,7 +1159,10 @@
       "Brutality I"
     ],
     "group": "Quarterstaff",
-    "source": "https://poe2db.tw/us/Wind_Blast"
+    "source": "https://poe2db.tw/us/Wind_Blast",
+    "level": 6,
+    "attributes": "9 Dex, 9 Int",
+    "weapon": "Quarterstaff"
   },
   "wing-blast": {
     "supports": [
@@ -876,7 +1170,10 @@
       "Charge Profusion I"
     ],
     "group": "Primal",
-    "source": "https://poe2db.tw/us/Wing_Blast"
+    "source": "https://poe2db.tw/us/Wing_Blast",
+    "level": 6,
+    "attributes": "9 Str, 9 Int",
+    "weapon": "Talisman"
   },
   "skeletal-warrior": {
     "supports": [
@@ -885,6 +1182,9 @@
       "Sacrificial Lamb I"
     ],
     "group": "Minion",
-    "source": "https://poe2db.tw/us/Skeletal_Warrior"
+    "source": "https://poe2db.tw/us/Skeletal_Warrior",
+    "level": 1,
+    "attributes": "4 Int",
+    "weapon": "Sceptre granting Skeletal Warrior"
   }
 }

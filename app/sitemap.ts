@@ -25,7 +25,7 @@ const updated: Record<string, string> = {
   "/builds/poe2-ranger-rain-of-arrows-build": "2026-12-19",
   "/skills/rapid-shot": "2026-12-19",
   "/builds/poe2-mercenary-rapid-shot-build": "2026-12-19",
-  "/tools/exitlag": "2026-12-19",
+  "/tools/exitlag": "2026-12-20",
   "/class-picker": "2026-08-11",
 };
 

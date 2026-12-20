@@ -1,3 +1,4 @@
+import { readLoadouts, type Loadout } from "./loadouts";
 import { validTotals, type Totals } from "./gear";
 import { restore, type Entry, type Plan } from "./planner";
 
@@ -10,6 +11,7 @@ export type Template = {
 };
 export type Character = {
   baseline?: Totals;
+  loadouts?: Loadout[];
   name: string;
   hero: string;
   build: string;
@@ -72,7 +74,8 @@ function decode(value: unknown, entries: Entry[], templates: Template[], strict:
   }
   if (c.baseline !== undefined && !validTotals(c.baseline)) throw new Error("Invalid attributes");
   const baseline = c.baseline;
-  return { ...(baseline ? {baseline:{Str:baseline.Str,Dex:baseline.Dex,Int:baseline.Int}} : {}), name:c.name.trim(), level:c.level, hero:c.hero, build:c.build, plans,
+  return { ...(c.loadouts===undefined ? {} : {loadouts:readLoadouts(c.loadouts)}),
+    ...(baseline ? {baseline:{Str:baseline.Str,Dex:baseline.Dex,Int:baseline.Int}} : {}), name:c.name.trim(), level:c.level, hero:c.hero, build:c.build, plans,
     goals:c.goals.map(({text,done}) => ({text,done})) };
 }
 

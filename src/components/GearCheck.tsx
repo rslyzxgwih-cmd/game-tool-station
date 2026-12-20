@@ -1,3 +1,5 @@
+import { GearLoadouts } from "./GearLoadouts";
+import type { Loadout } from "@/lib/loadouts";
 import { useState } from "react";
 import { compareGear, parseTotals, stats, type Totals } from "@/lib/gear";
 import type { Entry } from "@/lib/planner";
@@ -10,7 +12,8 @@ const input = "w-full min-w-0 rounded-md border border-white/20 bg-black px-2 py
 const button = "min-h-11 rounded-md border border-white/20 px-3 text-sm font-bold disabled:opacity-40";
 const fields = (value?:Totals)=>stats.map(k=>value ? String(value[k]) : "");
 
-export function GearCheck({entries,level,baseline,save,savedOnly}:{
+export function GearCheck({entries,level,baseline,save,savedOnly,loadouts,saveLoadouts}:{
+  loadouts:Loadout[];saveLoadouts:(list:Loadout[])=>void;
   entries:Entry[];level:number;baseline?:Totals;save:(value?:Totals)=>void;savedOnly:boolean;
 }) {
   const [open,setOpen] = useState(false);
@@ -28,7 +31,7 @@ export function GearCheck({entries,level,baseline,save,savedOnly}:{
         setOpen(!open);
       }}>{open?"Close gear check":"Compare gear"}</button>
     </div>
-    {open && <div className="mt-4 space-y-4">
+    <div hidden={!open} className="mt-4 space-y-4">
       <p className="leading-6 text-zinc-300">Enter total character attributes before and after the swap, including gear. Use whole numbers from 0 to 99,999. Only starting skill requirements are checked. Verify weapon type, actual gem level and other restrictions in game.</p>
       <div className="grid max-w-xl grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,1fr)_3.75rem] items-center gap-2">
         <span>Stat</span><span>Current</span><span>After</span><span>Δ</span>
@@ -46,7 +49,9 @@ export function GearCheck({entries,level,baseline,save,savedOnly}:{
         <button className={button} disabled={!before || matches} onClick={()=>before && save(before)}>{matches?"Current totals saved":"Save current totals"}</button>
         {baseline && <button className={button} onClick={()=>save(undefined)}>Forget saved totals</button>}
       </div>
-      <p className="text-xs text-zinc-400">Only saved current totals follow this character. After values are temporary.</p>
+      <p className="text-xs text-zinc-400">Current totals and named loadouts are saved separately for each character.</p>
+      <GearLoadouts list={loadouts} save={saveLoadouts} load={value=>setProposed(fields(value))}
+        before={before} after={after} entries={entries} level={level}/>
       <div role="status" className="rounded-md bg-cyan-950/40 p-3">
         {result ? <>
           <p className="font-bold">{result.lost} newly short · {result.gained} newly met</p>
@@ -63,6 +68,6 @@ export function GearCheck({entries,level,baseline,save,savedOnly}:{
             <p>Current gap · {prior.join(", ")||"None"} / After gap · {gaps.join(", ")||"None"}</p>
           </>}
         </li>)}</ul>}
-    </div>}
+    </div>
   </section>;
 }

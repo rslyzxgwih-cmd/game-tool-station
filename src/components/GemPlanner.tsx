@@ -136,6 +136,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       save={save} preset={preset} dismiss={dismiss} />}
     {ready && <GearCheck key={"gear-"+session} level={character.level} baseline={character.baseline}
       savedOnly={!!plans.length} entries={plans.length ? plans.map(p=>index.get(p.slug)!) : [active]}
+      loadouts={character.loadouts ?? []} saveLoadouts={loadouts=>save(updateCharacter(library,{loadouts}))}
       save={baseline=>save(updateCharacter(library,{baseline}))} />}
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}

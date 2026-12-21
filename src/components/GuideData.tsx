@@ -25,7 +25,10 @@ export function GuideTools({ group, slug }: { group: "skills" | "builds"; slug: 
   return <>
     {["rapid-shot","poe2-mercenary-rapid-shot-build","rain-of-arrows","poe2-ranger-rain-of-arrows-build"].includes(slug) &&
       <aside className="bg-zinc-950 px-4 py-4 text-center text-sm font-bold text-cyan-200">
-        <Link className="inline-flex min-h-11 items-center underline" data-guide-tool="weapon" href="/tools/weapon-dps">Compare {slug.includes("rapid-shot") ? "crossbows" : "bows"} in the weapon DPS calculator →</Link>
+        <p className="mx-auto max-w-xl text-sm font-normal leading-5 text-zinc-300">
+          {slug.includes("rapid-shot")?"Choosing a crossbow for Rapid Shot?":"Choosing a bow for Rain of Arrows?"} Put your current weapon in A and the upgrade in B to see the change in weapon DPS.
+        </p>
+        <Link className="mt-2 inline-flex min-h-11 items-center rounded-md border border-cyan-200/40 bg-cyan-200/10 px-4 hover:bg-cyan-200/20" data-guide-tool="weapon" href="/tools/weapon-dps">Compare {slug.includes("rapid-shot") ? "crossbows" : "bows"} in the weapon DPS calculator →</Link>
       </aside>}
     {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-4 text-sm text-zinc-300">

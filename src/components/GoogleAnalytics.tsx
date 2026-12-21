@@ -11,6 +11,7 @@ type GoogleAnalyticsProps = {
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    claimWeaponGuide?:()=>undefined|(()=>void);
     lagEntry?: { placement:string; until:number };
     lagPlacement?:string;
     gtag?: (...args: unknown[]) => void;
@@ -63,10 +64,34 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         ...(!internal && {entry_placement:window.lagPlacement ?? "unattributed"}),
       });
     }
+    // 同标签页内短暂衔接攻略和计算器，仅保留固定攻略路径。
+    let pending:{path:string;until:number}|undefined;
+    let active=true;
+    window.claimWeaponGuide=()=>{
+      const entry=pending;
+      pending=undefined;
+      if(!entry || entry.until<Date.now() || location.pathname!=="/tools/weapon-dps")return;
+      const context={send_to:measurementId,tool:"weapon",source_path:entry.path};
+      window.gtag?.("event","guide_weapon_arrive",context);
+      const until=Date.now()+30*60000;
+      let sent=false;
+      return ()=>{
+        if(sent || !active || Date.now()>until || location.pathname!=="/tools/weapon-dps")return;
+        sent=true;
+        window.gtag?.("event","guide_weapon_compare",context);
+      };
+    };
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
+      pending=undefined;
       const link = event.target.closest<HTMLAnchorElement>(selector);
       if (!link) return;
+      if(link.dataset.guideTool==="weapon" && link.origin===location.origin && link.pathname==="/tools/weapon-dps" &&
+        ["/skills/rapid-shot","/skills/rain-of-arrows","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-ranger-rain-of-arrows-build"].includes(location.pathname) &&
+        !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !event.button &&
+        (!link.target || link.target==="_self")){
+        pending={path:location.pathname,until:Date.now()+15000};
+      }
       track(link, false);
       if (event.ctrlKey || event.metaKey || event.shiftKey || link.target==="_blank") delete window.lagEntry;
     }
@@ -101,6 +126,8 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     scan();
     return () => {
       delete window.lagEntry;
+      active=false;
+      delete window.claimWeaponGuide;
       delete window.lagPlacement;
       document.removeEventListener("click", click, true);
       document.removeEventListener("visibilitychange", scan);

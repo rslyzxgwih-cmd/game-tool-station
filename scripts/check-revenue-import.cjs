@@ -59,3 +59,7 @@ const priorQuoteWeek=importWeeks(csv(keys.slice(0,keys.indexOf("upgrade_review_r
 assert.equal(priorQuoteWeek.upgrade_quotes_apply,2);
 assert.equal(priorQuoteWeek.upgrade_review_reopen,null);
 assert.equal(importWeeks(csv(keys,[{...one,upgrade_review_reopen:3}]),[]).additions[0].upgrade_review_reopen,3);
+
+const beforeGuide=keys.slice(0,keys.indexOf("guide_weapon_arrive"));
+assert.equal(importWeeks(csv(beforeGuide,[one]),[]).additions[0].guide_weapon_arrive,null);
+assert.equal(importWeeks(csv(keys,[{...one,guide_weapon_arrive:3,guide_weapon_compare:0}]),[]).additions[0].guide_weapon_compare,0);

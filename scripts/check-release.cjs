@@ -137,7 +137,45 @@ for (const [tool,path] of [["weapon","weapon-dps"],["planner","support-gems"]]) 
   assert(sent.every(e=>e[2].tool===tool && e[2].source_path==="/skills/rapid-shot"));
   assert(!JSON.stringify(sent).includes("private"));
 }
+// 用模拟时钟检查同标签页归因，事件不连接线上统计。
+let clock=1000;
+ctx.Date={now:()=>clock};
+function followWeapon(options={},path="/skills/rapid-shot"){
+  ctx.location=new URL("https://example.org"+path+"?ignore=test#private");
+  const link=makeLink("/tools/weapon-dps");
+  link.dataset.guideTool="weapon";
+  const target=Object.assign(new ctx.Element(),{link});
+  for(const fn of listeners)fn({target,...options});
+  ctx.location=new URL("https://example.org/tools/weapon-dps");
+}
+const guideEvents=()=>Array.from(ctx.window.dataLayer).filter(e=>e[0]==="event" && e[1].startsWith("guide_weapon_"));
+assert.equal(ctx.window.claimWeaponGuide(),undefined);
+for(const opts of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{button:1},{altKey:true}]){
+  followWeapon(opts);
+  assert.equal(ctx.window.claimWeaponGuide(),undefined);
+}
+followWeapon({},"/skills/unknown");
+assert.equal(ctx.window.claimWeaponGuide(),undefined);
+followWeapon();
+clock+=15001;
+assert.equal(ctx.window.claimWeaponGuide(),undefined);
+followWeapon();
+const complete=ctx.window.claimWeaponGuide();
+assert.equal(ctx.window.claimWeaponGuide(),undefined);
+complete();complete();
+assert.deepEqual(guideEvents().map(e=>e[1]),["guide_weapon_arrive","guide_weapon_compare"]);
+assert(guideEvents().every(e=>e[2].source_path==="/skills/rapid-shot" && Object.keys(e[2]).sort().join(",")==="send_to,source_path,tool"));
+followWeapon({},"/builds/poe2-ranger-rain-of-arrows-build");
+const expired=ctx.window.claimWeaponGuide();
+clock+=1800001;
+expired();
+assert.equal(guideEvents().length,3);
+followWeapon();
+const revoked=ctx.window.claimWeaponGuide();
 ctx.cleanup();
+revoked();
+assert.equal(guideEvents().length,4);
+assert.equal(ctx.window.claimWeaponGuide,undefined);
 assert(!changed && !visibility && !listeners.size && !observed.size);
 const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
   "builds/poe2-witch-bonestorm-build","builds/poe2-mercenary-rapid-shot-build",

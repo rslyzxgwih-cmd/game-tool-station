@@ -81,3 +81,37 @@ assert.equal(rankWeapons(blankWeapon,picks,quotes,"total",false,"",false),null);
 assert.notEqual(candidateKey(option("Cheap",121)),candidateKey(picks[1]));
 assert.equal(picks[0].name,"Elemental");
 console.log("Favorite ranking, budget, missing prices, free upgrades, metric switching and non-gains passed");
+
+// 用本地替身驱动输入框，示例和无效输入不能触发攻略对比。
+{
+  const slots=[],controls=new Map(),events=[];
+  let cursor=0,comparisons=0;
+  const hooks={
+    useState(value){
+      const i=cursor++;
+      if(!(i in slots))slots[i]=value;
+      return [slots[i],v=>{slots[i]=typeof v==="function"?v(slots[i]):v;}];
+    },
+    useRef(value){return hooks.useState({current:value})[0];},
+    useEffect(fn){fn();}
+  };
+  function jsx(type,props){
+    if(type==="button")controls.set(props.children,props.onClick);
+    if(type==="input")controls.set(props["aria-label"],value=>props.onChange({target:{value}}));
+  }
+  const mock={exports:{},window:{gtag:(_,event)=>events.push(event),claimWeaponGuide:()=>()=>comparisons++},
+    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/weaponDps"?ctx.exports:{}};
+  require("node:vm").runInNewContext(ts.transpileModule(fs.readFileSync("src/components/WeaponDps.tsx","utf8"),{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}
+  }).outputText,mock);
+  const act=(name,value)=>{cursor=0;mock.exports.WeaponDps();controls.get(name)(value);};
+  act("Try example");act("Weapon A Physical","5-10");
+  assert.equal(events.length,0);
+  act("Reset both");
+  act("Weapon A Physical","5-10");act("Weapon A Attacks per second","1");
+  act("Weapon B Physical","invalid");act("Weapon B Attacks per second","1");
+  assert.equal(comparisons,0);
+  act("Weapon B Physical","7-11");act("Weapon B Physical","7-12");
+  assert.equal(comparisons,1);
+  assert.deepEqual(events,["weapon_dps_calculate","weapon_dps_compare"]);
+}

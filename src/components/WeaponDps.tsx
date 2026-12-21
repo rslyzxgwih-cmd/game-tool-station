@@ -2,7 +2,7 @@
 
 import { WeaponShelf } from "./WeaponShelf";
 import { emptyPrice } from "@/lib/weaponShelf";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { blankWeapon, parseWeapon, weaponDps, type Weapon } from "@/lib/weaponDps";
 
 const fields:[keyof Weapon,string,string][]=[
@@ -49,6 +49,8 @@ export function WeaponDps() {
   const [items,setItems]=useState([blankWeapon,blankWeapon]);
   const [session,setSession]=useState(0);
   const [demo,setDemo]=useState(false);
+  const guideCompare=useRef<(()=>void)|undefined>(undefined);
+  useEffect(()=>{guideCompare.current??=window.claimWeaponGuide?.();},[]);
   const seen=useRef(new Set<string>());
   const results=items.map(weaponDps);
   const [a,b]=results;
@@ -63,6 +65,7 @@ export function WeaponDps() {
     if(count && !seen.current.has(event)){
       seen.current.add(event);
       window.gtag("event",event,{tool:"weapon_dps"});
+      if(count===2)guideCompare.current?.();
     }
   }
   function reset(sample:boolean) {
@@ -85,7 +88,7 @@ export function WeaponDps() {
         const label=i?"Weapon B":"Weapon A", r=results[i];
         return <section key={i} className="min-w-0 rounded-xl border border-white/15 bg-zinc-900/75 p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-1">
-            <h2 className="text-lg font-bold">{label}</h2>
+            <h2 className="text-lg font-bold">{label}<span className="block text-xs font-normal text-zinc-300">{i?"Potential upgrade":"Current weapon"}</span></h2>
             <strong className="text-2xl tabular-nums text-amber-100">{r?.total?format(r.total):"—"} <span className="text-xs">DPS</span></strong>
           </div>
           <PasteStats key={session} label={label} apply={w=>change(i,w)}/>

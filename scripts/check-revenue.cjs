@@ -122,3 +122,6 @@ assert.equal(report.extract("guide_tool_view,20\nweapon_dps_compare,3").weapon_d
 assert.equal(report.rate(7,100),"7.0%");
 assert(report.analysisOf({page_view:2,session_start:3}).some(s=>s.includes("会话开始")));
 assert(report.analysisOf({affiliate_click:1}).some(s=>s.includes("推广曝光未知")));
+
+assert.equal(report.extract("guide_weapon_arrive,4\nguide_weapon_compare,2").guide_weapon_compare,2);
+assert(report.analysisOf({guide_weapon_arrive:3,guide_weapon_compare:0}).some(s=>s.includes("双武器对比")));

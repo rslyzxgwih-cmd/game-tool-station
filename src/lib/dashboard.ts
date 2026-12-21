@@ -4,7 +4,7 @@ import { roadmap } from "./roadmap";
 import { watchResults } from "./priceWatch";
 import { resumeRanking } from "./rankingArchive";
 import { currencies, priceNumber } from "./weaponShelf";
-import { buyStatus, dueQuotes, nextUpgrade, quoteStatus, reviewedCount, totals, upgradeQueue } from "./upgradePlan";
+import { itemCost, buyStatus, dueQuotes, nextUpgrade, quoteStatus, reviewedCount, totals, upgradeQueue } from "./upgradePlan";
 
 export type GearDestination="shopping"|"summary"|"quotes"|"gear"|"history"|"targets";
 export type Destination=GearDestination|"goals"|"skills";
@@ -35,7 +35,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>,now=Da
     if(!items.length && budget===null)return [];
     const {spent,unknown,balance}=totals(shopping,unit);
     // 已购价格缺失时不能给出可用余额，未购缺价只影响预计余额。
-    const left=budget===null || items.some(i=>i.bought && !i.amount)?null:
+    const left=budget===null || items.some(i=>i.bought && !itemCost(i))?null:
       (Math.round(budget*10000)-Math.round(spent*10000))/10000;
     return [{unit,budget,left,pick:nextUpgrade(shopping,unit,now),after:unknown?null:balance,unknown}];
   }):[];

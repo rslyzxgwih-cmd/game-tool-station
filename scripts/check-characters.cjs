@@ -116,3 +116,6 @@ assert.deepEqual(roundTrip({...library.characters[0],shopping:historyShopping}).
 const withReview={...historyShopping,lastReview:{at:1700000000000,impacts:[
   {unit:"Exalted Orb",before:13,after:12.5,delta:-0.5,lower:1,higher:0,same:0,added:0,newCost:0}]}};
 assert.deepEqual(roundTrip({...library.characters[0],shopping:withReview}).shopping,withReview);
+
+const receiptPlan={...historyShopping,items:[{...historyShopping.items[0],bought:true,paid:"11.5"}]};
+assert.deepEqual(roundTrip({...library.characters[0],shopping:receiptPlan}).shopping,receiptPlan);

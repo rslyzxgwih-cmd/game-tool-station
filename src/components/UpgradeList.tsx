@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
+import { itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -51,7 +51,7 @@ export type ListActions={personal:(destination:"shopping"|"quotes"|"summary")=>v
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
   const [invalid,setInvalid]=useState(false);
-  const missingSpend=plan.items.some(i=>i.unit===unit && i.bought && !i.amount);
+  const missingSpend=plan.items.some(i=>i.unit===unit && i.bought && !itemCost(i));
   const {spent,planned,unknown,balance}=totals(plan,unit);
   return <div className="min-w-0 rounded-lg border border-white/10 bg-black/25 p-3">
     <div className="flex items-end gap-2">
@@ -65,7 +65,7 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
       }}>Set</button>
     </div>
     {invalid && <p role="alert" className="text-amber-200">Use a positive number or zero, up to 4 decimals.</p>}
-    <p className="mt-3 tabular-nums">Spent {fmt(spent)} · Planned {fmt(planned)}</p>
+    <p className="mt-3 tabular-nums">{missingSpend?"Known spend":"Spent"} {fmt(spent)} · Planned {fmt(planned)}</p>
     <p className={balance!==null && balance<0?"text-amber-200":"text-cyan-100"}>
       {missingSpend?"Past purchase price missing":balance===null?"No budget set":
         (unknown?"Priced items only · ":"")+(balance<0?"Short by ":unknown?"Left ":"Left after plan ")+fmt(Math.abs(balance))}</p>
@@ -79,6 +79,33 @@ function BuyNote({item,now}:{item:Target;now:number}){
   return <span className={status.met?"block text-xs font-bold text-amber-100":"block text-xs text-zinc-300"}>
     Buy at ≤ {fmt(status.limit)} {item.unit} · {status.met?"Target met":status.gap===null?"Check price":fmt(status.gap)+" above target"}
   </span>;
+}
+
+function PurchaseProgress({plan,done}:{plan:Plan;done:number}){
+  if(!plan.items.length)return null;
+  const difference=(n:number)=>n===0?"No net change":fmt(Math.abs(n))+(n>0?" saved":" extra");
+  return <div className="space-y-2">
+    <progress aria-label="Shopping progress" className="block h-2 w-full accent-cyan-200" value={done} max={plan.items.length}/>
+    {done>0 && <details className="rounded-lg border border-white/15 bg-black/20 px-3">
+      <summary className="cursor-pointer py-3 font-semibold text-cyan-100">Purchase summary · {Math.round(done/plan.items.length*100)}% bought</summary>
+      <p className="text-xs leading-5 text-zinc-300">Current list only. Marking an item bought uses its listed cost. Edit the item to enter what you paid. Savings compare that cost with the oldest of up to six saved quotes. Extra costs reduce savings.</p>
+      {purchaseStats(plan).map(({unit,count,spent,missing,net,comparisons})=>
+        <section key={unit} className="my-3 border-t border-white/10 pt-2 tabular-nums">
+          <div className="flex flex-wrap justify-between gap-1">
+            <strong>{unit} · {count} bought</strong>
+            <strong>{missing?"Known spend":"Spent"} {fmt(spent)}</strong>
+          </div>
+          {missing>0 && <p className="text-xs text-amber-200">{missing} missing purchase {missing===1?"cost":"costs"} · excluded from totals</p>}
+          <p className={net<0?"text-amber-200":"text-cyan-100"}>{comparisons.length?difference(net):"No comparable prices"} · {comparisons.length} of {count} compared</p>
+          <ul className="divide-y divide-white/10 text-xs text-zinc-300">
+            {comparisons.map(row=><li key={row.name} className="flex flex-wrap justify-between gap-1 py-2">
+              <span className="min-w-0 break-words">{row.name}</span>
+              <span>{fmt(row.base)} → {fmt(row.cost)} · {difference(row.change)}</span>
+            </li>)}
+          </ul>
+        </section>)}
+    </details>}
+  </div>;
 }
 
 function QuoteNote({item,now}:{item:Target;now:number}){
@@ -142,14 +169,14 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     track("upgrade_quotes_open",isPersonal);
   }
   function edit(item:Target){
-    setEditing(item.name);setDraft(item);setError("");setMessage("Editing "+item.name);
+    setEditing(item.name);setDraft({...item,amount:itemCost(item)});setError("");setMessage("Editing "+item.name);
     document.querySelector<HTMLInputElement>("#upgrade-editor input")?.focus();
   }
   function toggle(item:Target){
+    if(editing===item.name){setError("Save or cancel your edit before changing purchase status.");return;}
     const selected=showPicks && picks.some(p=>p.kind==="ready" && p.item===item);
     if(!save({...plan,items:plan.items.map(i=>i===item?{...i,bought:!i.bought}:i)},item.bought?"Back on your list.":"Marked as bought."))return;
     if(selected)track("upgrade_pick_done");
-    if(editing===item.name)setDraft({...draft,bought:!item.bought});
   }
   function reset(){setEditing("");setDraft(blank);}
   useEffect(()=>{
@@ -231,9 +258,9 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         <ul className="max-h-64 overflow-y-auto">{shared.items.map(item=>{
           const exists=plan.items.some(i=>nameId(i.name)===nameId(item.name));
           return <li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
-            <span className="min-w-0 flex-1 basis-36 break-words">{item.name} · {item.amount||"Unpriced"} {item.unit}</span>
+            <span className="min-w-0 flex-1 basis-36 break-words">{item.name} · {itemCost(item)||"Unpriced"} {item.unit}</span>
             <button className={btn+" disabled:opacity-50"} disabled={exists} aria-label={"Copy "+item.name+" to character"}
-              onClick={()=>submit({name:item.name,amount:item.amount,unit:item.unit,bought:false})}>{exists?"Already listed":"Copy target"}</button>
+              onClick={()=>submit({name:item.name,amount:itemCost(item),unit:item.unit,bought:false})}>{exists?"Already listed":"Copy target"}</button>
           </li>;
         })}</ul>
       </details>}
@@ -243,6 +270,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     <div className="grid gap-3 lg:grid-cols-3">
       {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
+    <PurchaseProgress key={"progress-"+personal} plan={plan} done={done}/>
     {!!picks.length && <div>
       <button className={btn+" w-full text-cyan-100 disabled:opacity-60"} disabled={!!editing || (!personal && !!sharedError)}
         onClick={()=>openReview(plan,false)}>Review prices · {plan.items.length-done} pending</button>
@@ -291,14 +319,15 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         </ul>
       </>}
     </section>}
-    <PurchaseOrder key={String(personal)} plan={plan} now={now} />
-    {editing && draft.quotes && <p className="text-amber-200">Changing this target’s name or currency, or clearing its cost, resets its price history.</p>}
+    <PurchaseOrder key={"order-"+personal} plan={plan} now={now} />
+    {editing && draft.bought && draft.quotes && <p className="text-cyan-100">Editing the paid cost keeps your quote history. Unchecking bought restores the last quote and removes the paid cost. Changing name or currency resets history.</p>}
+    {editing && !draft.bought && draft.quotes && <p className="text-amber-200">Changing this target’s name or currency, or clearing its cost, resets its price history.</p>}
     <p className="text-xs text-zinc-300">Set an optional buy target for this item. Only manual quotes under 7 days old trigger a reminder here. Clear the target to turn it off. Changing currency clears both prices.</p>
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-3">
       <label className="min-w-0">Gear target
         <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>
       </label>
-      <label className="min-w-0">Net upgrade cost
+      <label className="min-w-0">{draft.bought?"Net cost paid":"Net upgrade cost"}
         <input className={field} inputMode="decimal" maxLength={24} placeholder="Unknown" value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}/>
       </label>
       <label className="min-w-0">Buy at or below
@@ -327,7 +356,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}
             onChange={()=>toggle(item)}/>
           <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
-            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span>
+            <span className="block text-zinc-300">{item.bought?"Paid · ":""}{itemCost(item)||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span>
             <BuyNote item={item} now={now}/>
             {!item.bought && item.amount && <QuoteNote item={item} now={now}/>}
           </span>

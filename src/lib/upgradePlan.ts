@@ -4,7 +4,7 @@ export const listKey="poe2-upgrades-v1";
 export const priorities=["Essential","Standard","Optional"] as const;
 type Quote={amount:string;at:number|null};
 export const quoteLimit=6;
-export type Target=Price & {buyAt?:string;quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
+export type Target=Price & {paid?:string;buyAt?:string;quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
 export type LastReview={at:number;impacts:QuoteImpact[]};
 export type Plan={lastReview?:LastReview;items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
 
@@ -31,8 +31,13 @@ function readQuotes(item:Target):Quote[]|undefined{
 export function recordQuote(previous:Target|undefined,target:Target,at:number,confirm=false):Target{
   const clean={...target,amount:target.amount.trim()};
   delete clean.quotes;
-  if(!clean.amount)return clean;
+  delete clean.paid;
   const old=previous && previous.unit===target.unit && nameId(previous.name)===nameId(target.name)?previous:undefined;
+  // 成交价单独保存，撤销已购时回到原报价。空字符串表示成交价待补。
+  if(target.bought && old?.bought && old.quotes){
+    return {...clean,amount:old.amount,quotes:old.quotes,paid:clean.amount};
+  }
+  if(!clean.amount)return clean;
   const same=old && priceNumber(old.amount)===priceNumber(clean.amount);
   if((same && !confirm) || target.bought){
     return same && old.quotes?{...clean,quotes:old.quotes}:clean;
@@ -82,7 +87,8 @@ export function readPlan(raw:string|null):Plan{
     let buyAt="";
     // 可选提醒损坏时保留其他装备、报价和预算。
     try{if(item.buyAt!==undefined)buyAt=amount(item.buyAt);}catch{buyAt="";}
-    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(buyAt?{buyAt}:{}),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
+    const paid=bought && item.paid!==undefined?amount(item.paid):undefined;
+    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(paid!==undefined?{paid}:{}),...(buyAt?{buyAt}:{}),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
   });
   const lastReview=readLastReview(data.lastReview);
   return {items,budgets,...(lastReview?{lastReview}:{})};
@@ -113,12 +119,38 @@ export function quoteTrend(item:Target){
   return {points,low:low/10000,high:high/10000,aboveLow:(values[values.length-1]-low)/10000};
 }
 
+export function itemCost(item:Target){
+  return item.bought?item.paid??item.amount:item.amount;
+}
+
+// 只统计当前清单，按通货分别计算，避免把缺价或没有对照的项目当作节省。
+export function purchaseStats(plan:Plan){
+  return currencies.flatMap(unit=>{
+    const items=plan.items.filter(i=>i.bought && i.unit===unit);
+    if(!items.length)return [];
+    let spent=0,missing=0,net=0;
+    const comparisons=[];
+    for(const item of items){
+      const cost=priceNumber(itemCost(item));
+      if(cost===null){missing++;continue;}
+      spent+=ticks(cost);
+      const first=item.quotes?.at(-1);
+      if(!first || (item.quotes?.length===1 && priceNumber(item.amount)===cost))continue;
+      const base=Number(first.amount);
+      const change=ticks(base)-ticks(cost);
+      net+=change;
+      comparisons.push({name:item.name,base,cost,change:change/10000});
+    }
+    return [{unit,count:items.length,spent:spent/10000,missing,net:net/10000,comparisons}];
+  });
+}
+
 export function totals(plan:Plan,unit:Price["unit"]){
   const budget=priceNumber(plan.budgets[unit]??"");
   let spent=0,planned=0,unknown=0;
   for(const item of plan.items){
     if(item.unit!==unit)continue;
-    const cost=priceNumber(item.amount);
+    const cost=priceNumber(itemCost(item));
     if(cost===null)unknown++;
     else if(item.bought)spent+=ticks(cost);
     else planned+=ticks(cost);
@@ -130,7 +162,7 @@ export function totals(plan:Plan,unit:Price["unit"]){
 // 同一优先级内，每选一件就用剩余预算重新判断。不同通货不混算。
 export function upgradeQueue(plan:Plan,unit:Price["unit"],now=Date.now()) {
   const rows=plan.items.filter(i=>i.unit===unit);
-  const receipt=rows.find(i=>i.bought && priceNumber(i.amount)===null);
+  const receipt=rows.find(i=>i.bought && priceNumber(itemCost(i))===null);
   const budget=priceNumber(plan.budgets[unit]??"");
   let left=budget===null || receipt ? null : ticks(budget)-ticks(totals(plan,unit).spent);
   const pending=rows.filter(i=>!i.bought).map(item=>{

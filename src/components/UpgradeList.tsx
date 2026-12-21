@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
@@ -13,14 +13,22 @@ const fmt=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:4});
 const blank={...emptyPrice,name:"",bought:false};
 type ListMessage=string|{reviewedAt:number};
 
-function LastReviewPanel({review,justApplied,reopen,clear}:{
-  review:LastReview;justApplied:boolean;reopen:()=>void;clear:()=>void;
+function LastReviewPanel({review,justApplied,reopen,clear,requested,handled}:{
+  requested:boolean;handled:()=>void;review:LastReview;justApplied:boolean;reopen:()=>void;clear:()=>void;
 }){
   const [open,setOpen]=useState(justApplied);
+  const button=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!requested)return;
+    if(!open){setOpen(true);reopen();}
+    button.current?.focus({preventScroll:true});
+    button.current?.scrollIntoView({block:"start"});
+    handled();
+  },[requested,open,reopen,handled]);
   const count=reviewedCount(review);
   const date=new Date(review.at);
   return <section className="rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3">
-    <button className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 text-left"
+    <button ref={button} className="scroll-mt-40 flex min-h-11 w-full flex-wrap items-center justify-between gap-2 text-left"
       aria-expanded={open} onClick={()=>{if(!open)reopen();setOpen(!open);}}>
       <span>
         <strong className="block text-cyan-100">Last price review · {count} {count===1?"price":"prices"}</strong>
@@ -37,7 +45,7 @@ function LastReviewPanel({review,justApplied,reopen,clear}:{
     </div>}
   </section>;
 }
-export type ListActions={personal:(reviewDue?:boolean)=>void;add:(name:string,price:Price)=>void};
+export type ListActions={personal:(destination:"shopping"|"quotes"|"summary")=>void;add:(name:string,price:Price)=>void};
 
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
@@ -101,6 +109,7 @@ export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)
 
 export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
   const now=useQuoteClock();
+  const [summaryRequested,setSummaryRequested]=useState(false);
   const [reviewBlocked,setReviewBlocked]=useState(false);
   const [review,setReview]=useState<{initial:Plan;onlyDue:boolean;openedAt:number}|null>(null);
   const [showPicks,setShowPicks]=useState(false);
@@ -166,8 +175,8 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(ok && !original)track("upgrade_target_add");
     return ok;
   }
-  useImperativeHandle(ref,()=>({personal(reviewDue=false){
-    if(!owner || (personal && !reviewDue))return;
+  useImperativeHandle(ref,()=>({personal(destination){
+    if(!owner || (personal && destination==="shopping"))return;
     if(editing || (!personal && (draft.name || draft.amount || draft.priority || removing)) ||
         document.querySelector("#upgrade-list [data-budget-dirty=true]")){
       setError("");
@@ -178,7 +187,8 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(!personal){
       reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
     }
-    if(reviewDue){
+    if(destination==="summary" && owner.plan?.lastReview)setSummaryRequested(true);
+    if(destination==="quotes"){
       if(owner.plan && dueQuotes(owner.plan,Date.now()).size)openReview(owner.plan,true,true);
       else setMessage("No prices need review for this character.");
     }
@@ -230,6 +240,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       {editing && <p className="mt-1 text-zinc-300">Save or cancel your edit before reviewing prices.</p>}
     </div>}
     {plan.lastReview && <LastReviewPanel key={String(personal)+":"+plan.lastReview.at}
+      requested={personal && summaryRequested} handled={()=>setSummaryRequested(false)}
       review={plan.lastReview} justApplied={typeof message!=="string" && message.reviewedAt===plan.lastReview.at}
       reopen={()=>track("upgrade_review_reopen")}
       clear={()=>save({...plan,lastReview:undefined},"Review summary cleared.")}/>}

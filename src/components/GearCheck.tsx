@@ -33,11 +33,11 @@ export function GearCheck({navigateGear,archive,owner,entries,level,baseline,sav
 }) {
   const shopping=useRef<ListActions>(null);
   useImperativeHandle(navigateGear,()=>(key:GearDestination)=>{
-    const list=key==="shopping" || key==="quotes";
+    const list=key==="summary" || key==="shopping" || key==="quotes";
     if(list)setShowList(true);
     if(key==="gear")setOpen(true);
     requestAnimationFrame(()=>{
-      if(list)shopping.current?.personal(key==="quotes");
+      if(list)shopping.current?.personal(key);
       const id=list?"upgrade-list":key==="history"?"upgrade-history":key==="targets"?"price-targets":
         loadouts.length>1?"all-alternatives":"gear-check";
       if(id==="all-alternatives"){

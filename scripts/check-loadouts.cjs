@@ -335,6 +335,14 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   const char={...initial,plans:[{slug:"a",found:["X"]}],goals:[{text:"Done",done:true},{text:"Next",done:false}],
     shopping:{items,budgets:{[ex]:"0.3",[div]:"0",[chaos]:"5"}},loadouts:[left,right],rankings:[record],watches:[watch]};
   const d=dashboardData(char,index);
+  assert.equal(d.review,null);
+  const reviewed=require("../src/lib/upgradePlan.ts").reviewPrices(char.shopping,new Map([["Belt","0.1"],["Ring","2"]])).preview;
+  const summary=dashboardData({...char,shopping:{...reviewed,items:[]}},index).review;
+  assert.equal(summary.count,2);
+  assert.equal(summary.at,reviewed.lastReview.at);
+  assert.equal(summary.impacts.find(r=>r.unit===ex).delta,-0.1);
+  assert.equal(summary.impacts.find(r=>r.unit===div).added,1);
+  assert.equal(dashboardData(initial,index).review,null);
   assert.equal(d.done,1);
   assert.equal(d.next,"Next");
   assert.equal(d.missing,1);

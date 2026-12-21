@@ -46,6 +46,26 @@ export function CharacterDashboard({character,index,jump}:{
       <strong>{countLabel(d.dueCount,"price")} to review</strong>
       <span className="text-xs">Review now →</span>
     </button>}
+    {d.review && <button onClick={()=>go("summary")}
+      className="block w-full rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3 text-left hover:border-cyan-200">
+      <span className="flex flex-wrap items-center justify-between gap-1">
+        <strong className="text-cyan-100">Last personal review · {countLabel(d.review.count,"price")}</strong>
+        <span className="text-xs text-cyan-100 underline">View summary →</span>
+      </span>
+      <time className="text-xs text-zinc-300" dateTime={new Date(d.review.at).toISOString()}>
+        {new Date(d.review.at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}
+      </time>
+      {d.review.impacts.map(({unit,lower,higher,same,delta,added})=><span key={unit}
+        className="mt-2 flex flex-wrap justify-between gap-x-2 border-t border-white/10 pt-2 text-xs tabular-nums">
+        <strong>{unit}</strong>
+        <span className="flex flex-wrap gap-x-3">
+          {lower+higher+same>0 && <span className={delta>0?"text-amber-200":"text-cyan-100"}>
+            {delta===0?"No net change":fmt(delta)+(delta<0?" less":" more")}
+          </span>}
+          {added>0 && <span className="text-zinc-300">{countLabel(added,"first quote")}</span>}
+        </span>
+      </span>)}
+    </button>}
     {!!d.balances.length && <button className="block w-full rounded-lg border border-white/10 bg-zinc-950/70 p-3 text-left hover:border-cyan-200" onClick={()=>go("shopping")}>
       <span className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-zinc-300">Personal budgets<span className="text-cyan-100">Manage →</span></span>
       {d.balances.map(({unit,budget,left,after,unknown,pick})=><span key={unit} className="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-2 text-xs tabular-nums sm:grid-cols-3">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
+import { QuoteReview } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
 
@@ -63,6 +64,7 @@ function PurchaseOrder({plan}:{plan:Plan}){
 export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
 
 export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
+  const [review,setReview]=useState<Plan|null>(null);
   const [showPicks,setShowPicks]=useState(false);
   const [personal,setPersonal]=useState(!!owner);
   const [shared,setShared]=useState<Plan>(()=>readPlan(null));
@@ -74,7 +76,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
-  function track(event:"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done"){
+  function track(event:"upgrade_quotes_open"|"upgrade_quotes_apply"|"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done"){
     window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:personal?"character":"shared"});
   }
   function edit(item:Target){
@@ -163,6 +165,17 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     <div className="grid gap-3 lg:grid-cols-3">
       {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
+    {!!picks.length && <div>
+      <button className={btn+" w-full text-cyan-100 disabled:opacity-60"} disabled={!!editing || (!personal && !!sharedError)}
+        onClick={()=>{setReview(plan);track("upgrade_quotes_open");}}>Review prices · {plan.items.length-done} pending</button>
+      {editing && <p className="mt-1 text-zinc-300">Save or cancel your edit before reviewing prices.</p>}
+    </div>}
+    {review && <QuoteReview initial={review} current={plan} close={()=>setReview(null)}
+      apply={(next,count)=>{
+        if(!save(next,count===1?"Updated 1 price.":"Updated "+count+" prices."))return false;
+        track("upgrade_quotes_apply");
+        return true;
+      }} />}
     {picks.length>0 && <section className="rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3">
       <button className={btn+" text-cyan-100"} aria-expanded={showPicks} onClick={()=>{
         if(!showPicks)track("upgrade_suggest");

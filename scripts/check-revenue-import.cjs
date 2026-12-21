@@ -49,3 +49,8 @@ assert.equal(homeWeek.search_clicks,null);
 const growthWeek=importWeeks(csv(keys,[{...one,search_clicks:7,guide_tool_click:0}]),[]).additions[0];
 assert.equal(growthWeek.guide_tool_click,0);
 assert.equal(growthWeek.search_clicks,7);
+
+const trafficWeek=importWeeks(csv(keys.slice(0,keys.indexOf("upgrade_quotes_open")),[{...one,guide_tool_click:1}]),[]).additions[0];
+assert.equal(trafficWeek.guide_tool_click,1);
+assert.equal(trafficWeek.upgrade_quotes_apply,null);
+assert.equal(importWeeks(csv(keys,[{...one,upgrade_quotes_apply:2}]),[]).additions[0].upgrade_quotes_apply,2);

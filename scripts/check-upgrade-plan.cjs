@@ -33,7 +33,7 @@ assert.throws(()=>savePlan(storage,bought,empty));
 assert.equal(store.get(listKey),"broken");
 console.log("Gear shopping list checks passed");
 
-const {nextUpgrade,upgradeQueue}=load("upgradePlan",shelf);
+const {nextUpgrade,upgradeQueue,reviewPrices}=load("upgradePlan",shelf);
 const pick=(items,limit="10")=>nextUpgrade({items,budgets:{[ex]:limit}},ex);
 const essential={...row("Shield","8"),priority:"Essential"};
 const small=row("Belt","3"),paid=row("Boots","3",ex,true);
@@ -64,3 +64,21 @@ assert.deepEqual(stepsFor({...queuePlan,budgets:{}}),[["Shield",null],["Belt",nu
 assert.deepEqual(stepsFor({items:[row("A","0.1"),row("B","0.2")],budgets:{[ex]:"0.3"}}),[["A",0.2],["B",0]]);
 assert.equal(upgradeQueue(queuePlan,div).steps[0].remaining,0);
 assert.equal(queuePlan.items[0],small);
+
+const revised=reviewPrices(queuePlan,new Map([["Boots","0"],["Shield","6.1"],["Belt","0.9"],["Gem","1.00"]]));
+assert.equal(revised.changes.size,2);
+assert.equal(revised.changes.get("Shield"),-1.9);
+assert.equal(revised.preview.items[1],paid);
+assert.deepEqual(stepsFor(revised.preview),[["Shield",0.9],["Belt",0]]);
+assert.equal(essential.amount,"8");
+for(const invalid of [""," ","-1","3.12345","1000000000","oops"]){
+  const failed=reviewPrices(queuePlan,new Map([["Shield",invalid],["Belt","1"]]));
+  assert.equal(failed.preview,null);
+  assert(failed.invalid.has("Shield"));
+}
+const priced=reviewPrices(data,new Map([["Ring","0"],["Bow","9"]]));
+assert.equal(priced.changes.get("Ring"),null);
+assert.equal(totals(priced.preview,ex).unknown,0);
+assert.equal(totals(priced.preview,ex).spent,0.1);
+const cheaper=reviewPrices({items:[small,row("Hat","5")],budgets:{[ex]:"4"}},new Map([["Hat","1"]]));
+assert.deepEqual(stepsFor(cheaper.preview),[["Hat",3],["Belt",0]]);

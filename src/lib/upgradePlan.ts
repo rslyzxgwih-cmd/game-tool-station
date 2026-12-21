@@ -80,3 +80,26 @@ export function nextUpgrade(plan:Plan,unit:Price["unit"]){
   if(remaining===null)return {kind:"budget" as const,item};
   return {kind:remaining<0?"save" as const:"ready" as const,item,remaining};
 }
+
+// 批量报价只覆盖未购项。任一输入无效时不生成可保存的方案。
+export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>){
+  const invalid=new Set<string>();
+  const changes=new Map<string,number|null>();
+  const items=plan.items.map(item=>{
+    const raw=drafts.get(item.name);
+    if(item.bought || raw===undefined)return item;
+    try{
+      const value=amount(raw);
+      const cost=priceNumber(value);
+      const before=priceNumber(item.amount);
+      if(cost===before)return item;
+      if(cost===null)throw Error("Missing cost");
+      changes.set(item.name,before===null?null:(Math.round(cost*10000)-Math.round(before*10000))/10000);
+      return {...item,amount:value};
+    }catch{
+      invalid.add(item.name);
+      return item;
+    }
+  });
+  return {invalid,changes,preview:invalid.size?null:{...plan,items}};
+}

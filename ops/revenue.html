@@ -67,7 +67,10 @@ const homeKeys=[...dashboardKeys,"home_character_resume"];
 const growth={search_clicks:"搜索点击",search_impressions:"搜索展示",total_users:"GA4 总用户",pageview_users:"触发 page_view 的用户"};
 const traffic={session_start:"会话开始",page_view:"页面浏览",guide_tool_view:"攻略工具入口曝光",guide_tool_click:"攻略工具入口点击",weapon_dps_calculate:"单件武器计算",weapon_dps_compare:"两件武器对比"};
 Object.assign(events,traffic);
-const keys=[...homeKeys,...Object.keys(growth),...Object.keys(traffic)];
+const trafficKeys=[...homeKeys,...Object.keys(growth),...Object.keys(traffic)];
+events.upgrade_quotes_open="打开清单报价复查";
+events.upgrade_quotes_apply="应用清单新报价";
+const keys=[...trafficKeys,"upgrade_quotes_open","upgrade_quotes_apply"];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -169,7 +172,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

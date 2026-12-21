@@ -1,5 +1,6 @@
 import { GuideTools, hasEarlyTools } from "./GuideData";
 import Link from "next/link";
+import options from "@/lib/supportOptions.json";
 
 type SkillDetailV2Skill = {
   slug: string;
@@ -43,6 +44,8 @@ type SkillDetailV2Props = {
 };
 
 export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: SkillDetailV2Props) {
+  const supports=skill.slug==="bonestorm" || skill.slug==="ice-nova" || skill.slug==="perfect-strike"
+    ?options[skill.slug].supports:null;
   return (
     <main className="bg-[#030304] text-zinc-100">
       <article className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
@@ -75,7 +78,14 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <a className="text-cyan-200 underline underline-offset-4" href={content.reference}>Skill data on PoE2DB</a>
             </div>
           )}
-          <Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>
+          {supports?.length?<aside className="mt-5 rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3 text-sm">
+            <p className="font-bold text-white">Support gems to try individually</p>
+            <p className="mt-1 leading-6 text-zinc-300">{supports.join(" · ")}</p>
+            <Link data-guide-tool="planner" href={"/tools/support-gems#"+skill.slug}
+              className="mt-2 inline-flex min-h-11 items-center rounded-md bg-cyan-200 px-3 font-bold text-zinc-950 hover:bg-cyan-100">
+              Open {skill.name} checklist →
+            </Link>
+          </aside>:<Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>}
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">

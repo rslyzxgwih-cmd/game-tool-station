@@ -34,6 +34,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
   const [storageError, setStorageError] = useState("");
   const snapshot = useRef<string | null>(null);
   const storageWarning = "Storage unavailable. Export a backup before leaving this page.";
+  const guide=useRef<{slug:string;used:()=>void}|null>(null);
+  const [linkedSkill,setLinkedSkill]=useState("");
   const [current, setCurrent] = useState("rapid-shot");
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
@@ -68,13 +70,32 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     function openHash() {
       const slug = window.location.hash.slice(1);
       setPreset(slug.startsWith("build=") ? slug.slice(6) : "");
-      if (entries.some(e => e.slug === slug)) setCurrent(slug);
+      guide.current=null;
+      const linked=entries.some(e=>e.slug===slug);
+      setLinkedSkill(linked?slug:"");
+      if(linked)setCurrent(slug);
     }
     openHash();
     setReady(true);
     window.addEventListener("hashchange", openHash);
     return () => window.removeEventListener("hashchange", openHash);
   }, [entries,templates]);
+
+  // 角色面板挂载后再定位，避免手机端停留在长列表顶部。手动切换技能不触发归因。
+  useEffect(()=>{
+    if(!ready || !linkedSkill || current!==linkedSkill)return;
+    const detail=document.getElementById("gem-detail");
+    if(!detail)return;
+    detail.focus({preventScroll:true});
+    detail.scrollIntoView({block:"start"});
+    const used=window.claimSkillGuide?.(linkedSkill);
+    if(used)guide.current={slug:linkedSkill,used};
+    setLinkedSkill("");
+  },[ready,linkedSkill,current]);
+
+  function guideUse(slug:string){
+    if(guide.current?.slug===slug)guide.current.used();
+  }
 
   // 首页链接只带固定的工具名称。等角色存档加载后再定位折叠面板。
   useEffect(()=>{
@@ -103,6 +124,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
   function save(next: Library, switchCharacter = false) {
     setLibrary(next);
     if (switchCharacter) {
+      guide.current=null;
       setSession(n=>n+1);
       const slug = next.characters[next.active].plans[0]?.slug ?? "rapid-shot";
       setCurrent(slug);
@@ -130,6 +152,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
   }
 
   function choose(slug: string, resume = false) {
+    if(slug!==current)guide.current=null;
     setCurrent(slug);
     setMessage("");
     window.history.replaceState(null, "", "#" + slug);
@@ -175,9 +198,9 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       plans={plans} level={library.characters[library.active].level}
       check={(item,support,checked) => {
         commit(setChecked(plans,item,support,checked));
-        if (checked) event("gem_check");
+        if (checked){event("gem_check");guideUse(item.slug);}
       }}
-      add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}
+      add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");guideUse(slug);}} />}
     <section id="saved-skills" tabIndex={-1} className={panel+" scroll-mt-40"} aria-label="Saved skills">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold text-white">My checklist <span className="text-amber-200">· {plans.length}</span></h2>
@@ -250,7 +273,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
               setMessage("Skill removed from this checklist.");
             } else {
               commit([{slug:current,found:[]},...plans]);
-              event("gem_save");
+              event("gem_save");guideUse(current);
               setMessage("");
             }
           }}>{saved ? "Remove skill" : "+ Save skill"}</button>
@@ -267,7 +290,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
               <label className="flex min-h-14 flex-1 cursor-pointer items-center gap-3 py-2 font-bold">
                 <input className="size-5 shrink-0 accent-amber-200" type="checkbox" disabled={!ready}
                   checked={saved?.found.includes(s) ?? false}
-                  onChange={e => {commit(toggleFound(plans,active,s));setMessage("");if (e.target.checked) event("gem_check");}}/>
+                  onChange={e => {commit(toggleFound(plans,active,s));setMessage("");if (e.target.checked){event("gem_check");guideUse(current);}}}/>
                 {s}
               </label>
               <button className="min-h-11 text-sm text-cyan-200 underline" aria-label={"Find other skills for " + s}

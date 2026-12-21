@@ -170,12 +170,40 @@ const expired=ctx.window.claimWeaponGuide();
 clock+=1800001;
 expired();
 assert.equal(guideEvents().length,3);
+function followSkill(slug,hash=slug,opts={}){
+  ctx.location=new URL("https://example.org/skills/"+slug+"?ignore=test#private");
+  const link=makeLink("/tools/support-gems#"+hash);
+  link.dataset.guideTool="planner";
+  for(const fn of listeners)fn({target:Object.assign(new ctx.Element(),{link}),...opts});
+  ctx.location=new URL(link.href);
+}
+const skillEvents=()=>Array.from(ctx.window.dataLayer).filter(e=>e[0]==="event" && e[1].startsWith("guide_skill_"));
+assert.equal(ctx.window.claimSkillGuide("bonestorm"),undefined);
+followSkill("bonestorm","ice-nova");
+assert.equal(ctx.window.claimSkillGuide("ice-nova"),undefined);
+followSkill("ice-nova","ice-nova",{ctrlKey:true});
+assert.equal(ctx.window.claimSkillGuide("ice-nova"),undefined);
+followSkill("perfect-strike");
+assert.equal(ctx.window.claimSkillGuide("bonestorm"),undefined);
+for(const slug of ["bonestorm","ice-nova","perfect-strike"]){
+  const page=read(root+"skills/"+slug+".html");
+  assert.equal(page.split('data-guide-tool="planner"').length,2);
+  assert(page.includes('href="/tools/support-gems#'+slug+'"'));
+  for(const gem of require("../src/lib/supportOptions.json")[slug].supports)assert(page.includes(gem));
+  followSkill(slug);
+  const use=ctx.window.claimSkillGuide(slug);
+  use();use();
+  assert.equal(skillEvents().at(-1)[2].source_path,"/skills/"+slug);
+}
+assert.deepEqual(skillEvents().map(e=>e[1]),Array(3).fill(["guide_skill_arrive","guide_skill_use"]).flat());
+assert(!JSON.stringify(skillEvents()).includes("private"));
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();
 ctx.cleanup();
 revoked();
 assert.equal(guideEvents().length,4);
 assert.equal(ctx.window.claimWeaponGuide,undefined);
+assert.equal(ctx.window.claimSkillGuide,undefined);
 assert(!changed && !visibility && !listeners.size && !observed.size);
 const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
   "builds/poe2-witch-bonestorm-build","builds/poe2-mercenary-rapid-shot-build",

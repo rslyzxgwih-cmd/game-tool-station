@@ -11,6 +11,7 @@ type GoogleAnalyticsProps = {
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    claimSkillGuide?:(slug:string)=>undefined|(()=>void);
     claimWeaponGuide?:()=>undefined|(()=>void);
     lagEntry?: { placement:string; until:number };
     lagPlacement?:string;
@@ -65,32 +66,43 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       });
     }
     // 同标签页内短暂衔接攻略和计算器，仅保留固定攻略路径。
-    let pending:{path:string;until:number}|undefined;
+    let pending:{path:string;until:number;skill?:string}|undefined;
     let active=true;
-    window.claimWeaponGuide=()=>{
+    function claim(skill?:string){
       const entry=pending;
       pending=undefined;
-      if(!entry || entry.until<Date.now() || location.pathname!=="/tools/weapon-dps")return;
-      const context={send_to:measurementId,tool:"weapon",source_path:entry.path};
-      window.gtag?.("event","guide_weapon_arrive",context);
+      const destination=skill?"/tools/support-gems":"/tools/weapon-dps";
+      if(!entry || entry.skill!==skill || entry.until<Date.now() || location.pathname!==destination)return;
+      const context={send_to:measurementId,tool:skill?"planner":"weapon",source_path:entry.path};
+      window.gtag?.("event",skill?"guide_skill_arrive":"guide_weapon_arrive",context);
       const until=Date.now()+30*60000;
       let sent=false;
       return ()=>{
-        if(sent || !active || Date.now()>until || location.pathname!=="/tools/weapon-dps")return;
+        if(sent || !active || Date.now()>until || location.pathname!==destination)return;
         sent=true;
-        window.gtag?.("event","guide_weapon_compare",context);
+        window.gtag?.("event",skill?"guide_skill_use":"guide_weapon_compare",context);
       };
-    };
+    }
+    window.claimWeaponGuide=()=>claim();
+    window.claimSkillGuide=slug=>claim(slug);
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       pending=undefined;
       const link = event.target.closest<HTMLAnchorElement>(selector);
       if (!link) return;
-      if(link.dataset.guideTool==="weapon" && link.origin===location.origin && link.pathname==="/tools/weapon-dps" &&
-        ["/skills/rapid-shot","/skills/rain-of-arrows","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-ranger-rain-of-arrows-build"].includes(location.pathname) &&
+      if(link.origin===location.origin &&
         !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !event.button &&
         (!link.target || link.target==="_self")){
-        pending={path:location.pathname,until:Date.now()+15000};
+        const path=location.pathname,until=Date.now()+15000;
+        if(link.dataset.guideTool==="weapon" && link.pathname==="/tools/weapon-dps" &&
+          ["/skills/rapid-shot","/skills/rain-of-arrows","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-ranger-rain-of-arrows-build"].includes(path)){
+          pending={path,until};
+        }
+        const skill=link.hash.slice(1);
+        if(link.dataset.guideTool==="planner" && link.pathname==="/tools/support-gems" &&
+          ["bonestorm","ice-nova","perfect-strike"].includes(skill) && path==="/skills/"+skill){
+          pending={path,until,skill};
+        }
       }
       track(link, false);
       if (event.ctrlKey || event.metaKey || event.shiftKey || link.target==="_blank") delete window.lagEntry;
@@ -127,6 +139,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     return () => {
       delete window.lagEntry;
       active=false;
+      delete window.claimSkillGuide;
       delete window.claimWeaponGuide;
       delete window.lagPlacement;
       document.removeEventListener("click", click, true);

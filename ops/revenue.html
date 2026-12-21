@@ -75,7 +75,10 @@ events.upgrade_review_reopen="重新展开上次报价摘要";
 const reviewKeys=[...quoteKeys,"upgrade_review_reopen"];
 events.guide_weapon_arrive="攻略进入武器计算器";
 events.guide_weapon_compare="攻略进入后首次双武器对比";
-const keys=[...reviewKeys,"guide_weapon_arrive","guide_weapon_compare"];
+const weaponKeys=[...reviewKeys,"guide_weapon_arrive","guide_weapon_compare"];
+events.guide_skill_arrive="攻略进入对应技能清单";
+events.guide_skill_use="首次保存技能或勾选辅助宝石";
+const keys=[...weaponKeys,"guide_skill_arrive","guide_skill_use"];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -104,6 +107,8 @@ function analysisOf(d){
  if(d.page_view!=null&&d.session_start>d.page_view)notes.push("页面浏览次数低于会话开始次数。核对日期、过滤条件、同意统计后的首屏和站内跳转记录。");
  if(d.total_users!=null&&d.pageview_users>d.total_users)notes.push("浏览用户数超过总用户数，请核对用户口径。");
  if(d.guide_tool_view>0&&d.guide_tool_click===0)notes.push("有攻略工具曝光但未记录点击，按页面和工具分别检查入口文案与位置。");
+ if(d.guide_skill_arrive>0&&d.guide_skill_use===0)notes.push("攻略已带来技能清单访问，但未记录保存或勾选。核对技能定位和清单操作。");
+ if(d.guide_skill_arrive!=null&&d.guide_skill_use>d.guide_skill_arrive)notes.push("技能清单操作次数超过到达次数，请核对跨周访问和统计范围。");
  if(d.guide_weapon_arrive>0&&d.guide_weapon_compare===0)notes.push("攻略已带来计算器访问，但未记录双武器对比。检查移动端输入和粘贴流程。");
  if(d.guide_weapon_arrive!=null&&d.guide_weapon_compare>d.guide_weapon_arrive)notes.push("攻略对比次数超过到达次数，请核对跨周访问和统计范围。");
  if(d.affiliate_click>0&&d.affiliate_cta_view==null)notes.push("推广曝光未知，暂时无法计算推广点击率。");
@@ -131,7 +136,7 @@ function render(){
  el("cards").replaceChildren();el("advice").replaceChildren();
  try{
   const d=read();
-  for(const [label,val] of [["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
+  for(const [label,val] of [["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略清单操作 / 到达",rate(d.guide_skill_use,d.guide_skill_arrive)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
    const div=add(el("cards"),"div",label);add(div,"strong",val);
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
@@ -179,7 +184,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

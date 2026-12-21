@@ -11,10 +11,46 @@ header{background:#102f3a;color:white;border:none}header p,header small{color:#a
 input,select,textarea,button{font:inherit;max-width:100%;padding:9px;border-radius:7px;border:1px solid #b6cbd2;background:#fafcfc;color:inherit}
 input,textarea,select{display:block;width:100%;margin:4px 0}button{cursor:pointer;background:#086758;color:white;border:none;padding:10px 15px;margin:5px 5px 5px 0}button.alt{color:#164c59;background:#e7f1f1}
 summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px;text-align:left;border-bottom:1px solid #d6e2e6}
+
+#overview{background:#102f3a;color:#fff;padding:clamp(14px,3vw,26px);font-variant-numeric:tabular-nums}
+#overview h1{margin:3px 0;font-size:clamp(22px,4vw,30px)}
+.topline,.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#overview select{color:#132c37;min-width:0;width:auto;flex:1}
+#overview button{margin:0;font-size:14px;min-height:44px}
+#overview button:disabled{opacity:.55;cursor:default}
+#overview .controls{justify-content:flex-start}
+#overview .filter{background:transparent;border:1px solid #54727a;padding:7px 12px}
+#overview .filter[aria-pressed=true]{background:#9cf3d2;color:#123638;border-color:#9cf3d2;font-weight:700}
+#overview small{color:#b8d9dd}
+#scope{margin:8px 0 14px;color:#c8e5e7;font-size:13px}
+#overview.demo #scope{color:#ffda8b}
+#overview.demo #highlights small:first-child::before{content:"模拟 · ";color:#ffda8b}
+#overview.demo #trend thead th:first-child{color:#ffda8b}
+#highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#highlights article{background:#193f4a;padding:13px;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+#highlights strong{font-size:clamp(18px,3vw,24px);color:#fff}
+#highlights .spark{display:flex;gap:5px;align-items:flex-end;height:36px;margin:10px 0}
+.spark span{flex:1;border-radius:3px 3px 0 0;background:#5aa49e}
+.spark span:last-child{background:#9cf3d2}
+.spark .empty,.spark .empty:last-child{background:transparent;border-bottom:2px dashed #87a6af}
+#trend{font-size:13px;margin:10px 0}
+#trend td,#trend th{text-align:right;border-color:#33545d}
+#trend th:first-child{text-align:left;position:sticky;left:0;background:#102f3a}
+#trend td:last-child{color:#9cf3d2;font-weight:600}
+#trend thead th{color:#b8d9dd}
+#cards{margin:12px 0}#cards strong{color:#086758}
+@media(max-width:650px){#highlights{grid-template-columns:repeat(2,minmax(0,1fr))}#highlights article{padding:10px}#overview .controls{gap:6px}#overview .filter{padding:7px 9px}#trend th,#trend td{padding:7px 5px}#trend{font-size:12px}#overview select{flex-basis:100%}}
 </style>
-<header><small>POE2 STARTER TOOLS　/　EXITLAG</small><h1>变现周报</h1>
-<div class="grid" id="cards"></div></header>
-<section><h2>01　记录周期</h2><p>每周一为起始日。仅在本浏览器保存，未核实的数字留空，确认为零才填 0。此页面不会登录或请求任何后台。</p>
+<header id="overview">
+<div class="topline"><div><small>POE2 STARTER TOOLS　/　EXITLAG</small><h1>增长与变现周报</h1></div><button class="alt" id="demo">查看模拟数据</button></div>
+<div class="controls"><label for="period">截至所选周</label><select id="period"></select><button id="loadWeek">载入编辑</button><button class="alt" id="jump">录入周报 ↓</button></div>
+<p id="scope" role="status"></p>
+<div id="highlights"></div>
+<div id="groups" class="controls" role="group" aria-label="选择对比指标"></div>
+<div style="overflow:auto"><table id="trend" aria-label="连续四周数据"></table></div>
+<small id="legend"></small>
+</header>
+<section id="entry"><h2>01　记录周期</h2><p>每周一为起始日。仅在本浏览器保存，未核实的数字留空，确认为零才填 0。此页面不会登录或请求任何后台。</p>
 <div class="grid"><label>周一日期<input id="week" type="date"></label><label>结算币种<select id="currency"><option value="">请选择币种</option><option>SGD</option><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>BRL</option></select></label></div>
 <h3>搜索与访问</h3><p>输入 Search Console 同周网页搜索数据和 GA4 用户数。两个平台的统计范围不同，缺失数据留空。</p>
 <div id="growth" class="grid"></div></section>
@@ -26,7 +62,7 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 <h3>升级推荐用户</h3><p>手动填入 GA4 同周去重用户数。以触发 upgrade_suggest 为使用，回访指本周使用且上周也使用。推广点击按同一会话先使用推荐、再触发 affiliate_click 的用户统计。点击不代表成交，标记已购仅代表游戏里的装备进度。</p><div class="grid" id="cohorts"></div></section>
 <section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
 <section><h2>04　AdSense</h2><p>只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
-<section><h2>05　本周复盘</h2><div id="advice"></div>
+<section><h2>05　本周复盘</h2><p>以下为当前输入的预览，保存后才会更新顶部看板。</p><div class="grid" id="cards"></div><div id="advice"></div>
 <p>外链曝光和点击按事件计数，修改答案、重新展示或重复点击可能造成差异。每次合作方点击对应的核准佣金仅供同周期比较。</p>
 <button id="save">保存本周</button><button class="alt" id="fresh">清空输入</button><span id="notice" role="status"></span></section>
 <section><h2>历史记录</h2><p>点击日期载入。不同币种分开显示。清除浏览器数据或移动文件可能导致历史不可见，建议定期导出。</p>
@@ -128,10 +164,113 @@ function analysisOf(d){
  if(d.orders>0&&d.commission>0)notes.push("该周期有核准订单和佣金，请另核实际到账。");
  return notes.length?notes:["暂无明确异常，继续积累可比的完整周数据。"];
 }
+// 每列严格对应一个自然周。保留缺周，避免把不同币种或更早的记录当成上周。
+function fourWeeks(rows,end){
+ const last=Date.parse(end.week+"T00:00:00Z");
+ return [3,2,1,0].map(n=>{
+  const week=new Date(last-n*604800000).toISOString().slice(0,10);
+  return {week,data:rows.find(r=>r.week===week&&r.currency===end.currency)};
+ });
+}
+function deltaText(value,prior,cash){
+ if(value==null||prior==null)return "上周或本周缺数据";
+ const delta=cash?(Math.round(value*100)-Math.round(prior*100))/100:value-prior;
+ if(!delta)return "与上周持平";
+ return "较上周 "+(delta>0?"+":"")+(cash?money(delta):String(delta));
+}
+const overviewGroups={
+ "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 用户","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
+ "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
+ "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
+ "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]
+};
+function trendValue(d,k,den){
+ if(!d)return "—";
+ return den?rate(d[k],d[den]):monetary(k)?money(d[k]):show(d[k]);
+}
 const el=id=>document.getElementById(id);
 const add=(node,tag,text)=>{const e=document.createElement(tag);e.textContent=text;node.append(e);return e};
 const storeKey="poe2-revenue-weekly-v1";
 let reports=[];
+const examples=[0,1,2,3].map((n)=>({
+ week:"2026-01-"+["05","12","19","26"][n],currency:"USD",
+ search_impressions:[4200,5200,4900,6300][n],search_clicks:[82,96,84,118][n],total_users:[78,92,81,114][n],
+ guide_tool_view:[59,71,68,90][n],guide_tool_click:[19,26,22,33][n],guide_skill_arrive:10+n,guide_skill_use:3+n,
+ guide_weapon_arrive:8+n,guide_weapon_compare:2+n,lag_cta_view:38+5*n,lag_guide_open:9+2*n,lag_check_start:7+2*n,
+ lag_check_complete:5+2*n,lag_route_ready:3+n,lag_baseline_ready:2+n,lag_comparison_done:1+n,lag_comparison_saved:n,
+ affiliate_cta_view:3+n,affiliate_click:[1,2,1,4][n],clicks:[1,2,1,3][n],orders:[0,1,0,1][n],
+ commission:[0,3.5,0,4.25][n],paid:[0,0,null,3.5][n]
+}));
+let demoMode=false,group="搜索与访问";
+const overviewRows=()=>demoMode?examples:reports;
+const weekId=d=>d.week+"|"+d.currency;
+function drawOverview(){
+ const rows=overviewRows(),end=rows.find(r=>weekId(r)===el("period").value);
+ el("overview").classList.toggle("demo",demoMode);
+ el("loadWeek").disabled=demoMode||!end;
+ el("demo").textContent=demoMode?"退出模拟":"查看模拟数据";
+ for(const id of ["highlights","groups","trend","legend"])el(id).replaceChildren();
+ if(!end){
+  el("scope").textContent="暂无已保存周报。可录入数据、导入历史 CSV，或查看模拟数据。";
+  return;
+ }
+ const weeks=fourWeeks(rows,end);
+ el("scope").textContent=(demoMode?"模拟数据 · 不写入历史或导出":"已保存周报")+"　"+weeks[0].week+" 至 "+new Date(Date.parse(end.week+"T00:00:00Z")+518400000).toISOString().slice(0,10)+"　"+end.currency+"　已记录 "+weeks.filter(w=>w.data).length+" / 4 周";
+ for(const [name,k] of [["搜索点击","search_clicks"],["攻略工具点击","guide_tool_click"],["站内推广点击","affiliate_click"],["核准首订","orders"],["核准佣金","commission"],["联盟到账","paid"]]){
+  const card=add(el("highlights"),"article","");
+  add(card,"small",name+(monetary(k)?" · "+end.currency:""));
+  add(card,"strong",trendValue(end,k));
+  const bars=add(card,"div","");bars.className="spark";
+  const values=weeks.map(w=>w.data?.[k]);
+  const max=Math.max(0,...values.filter(x=>x!=null));
+  bars.setAttribute("role","img");
+  bars.setAttribute("aria-label",weeks.map(w=>w.week+" "+trendValue(w.data,k)).join("，"));
+  weeks.forEach((w,i)=>{
+   const bar=add(bars,"span","");bar.title=w.week+" · "+trendValue(w.data,k);
+   if(values[i]==null)bar.className="empty";
+   else bar.style.height=(values[i]===0?2:Math.max(4,Math.round(36*values[i]/max)))+"px";
+  });
+  add(card,"small",deltaText(values[3],values[2],monetary(k)));
+ }
+ for(const name of Object.keys(overviewGroups)){
+  const b=add(el("groups"),"button",name);b.className="filter";b.setAttribute("aria-pressed",String(name===group));
+  b.onclick=()=>{group=name;drawOverview();el("groups").querySelector('[aria-pressed="true"]').focus({preventScroll:true});};
+ }
+ const row=add(add(el("trend"),"thead",""),"tr","");
+ add(row,"th",demoMode?"模拟 · 周一":"周一").scope="col";
+ for(const w of weeks)add(row,"th",w.week.slice(5)).scope="col";
+ const body=add(el("trend"),"tbody","");
+ for(const [label,k,den] of overviewGroups[group]){
+  const r=add(body,"tr","");add(r,"th",label).scope="row";
+  for(const w of weeks)add(r,"td",trendValue(w.data,k,den));
+ }
+ el("legend").textContent=(demoMode?"以上均为模拟数据。":"")+"从左至右为连续四周，每张卡独立缩放。虚线和 — 表示无数据或比率不可算。站内点击、合作方点击、核准佣金、到账与广告预估分别统计。";
+}
+function syncOverview(selected){
+ const period=el("period");period.replaceChildren();
+ const rows=[...overviewRows()].sort((a,b)=>b.week.localeCompare(a.week)||a.currency.localeCompare(b.currency));
+ for(const r of rows)add(period,"option",r.week+" · "+r.currency).value=weekId(r);
+ period.disabled=!rows.length;
+ if(!rows.length)add(period,"option","暂无记录");
+ if(rows.some(r=>weekId(r)===selected))period.value=selected;
+ drawOverview();
+}
+let savedSelection="";
+el("demo").onclick=()=>{
+ if(!demoMode)savedSelection=el("period").value;
+ demoMode=!demoMode;syncOverview(demoMode?undefined:savedSelection);
+};
+el("period").onchange=drawOverview;
+el("jump").onclick=()=>el("entry").scrollIntoView();
+el("loadWeek").onclick=()=>{
+ if(demoMode)return;
+ const d=reports.find(r=>weekId(r)===el("period").value);
+ if(d)loadForEdit(d);
+};
+function loadForEdit(d){
+ if((keys.some(k=>el(k).value!=="")||el("paste").value)&&!confirm("载入这份周报将替换当前录入区的内容，继续吗？"))return;
+ demoMode=false;syncOverview(weekId(d));load(d);el("entry").scrollIntoView();
+}
 function read(){
  const data={week:el("week").value,currency:el("currency").value};
  for(const k of keys)data[k]=numberValue(el(k).value,monetary(k));
@@ -162,7 +301,7 @@ function historyTable(){
  for(const d of reports){
   const tr=add(h,"tr","");
   const button=add(add(tr,"td",""),"button",d.week);
-  button.className="alt";button.onclick=()=>{load(d);window.scrollTo(0,0)};
+  button.className="alt";button.onclick=()=>loadForEdit(d);
   for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid),money(d.estimated)])add(tr,"td",value);
  }
 }
@@ -211,7 +350,7 @@ let raw=null;
 function persist(next){
  if(localStorage.getItem(storeKey)!==raw)throw Error("历史记录已变化，请先核对其他窗口并刷新。");
  const value=JSON.stringify(next);localStorage.setItem(storeKey,value);raw=value;
- reports=next;historyTable();invalidate();
+ reports=next;demoMode=false;historyTable();syncOverview();invalidate();
 }
 let pending=null;
 function invalidate(){
@@ -253,7 +392,7 @@ el("save").onclick=()=>{
   const match=r=>r.week===d.week&&r.currency===d.currency;
   if(reports.some(match)&&!confirm("更新该周同币种的已有记录？"))return;
   const next=[...reports.filter(r=>!match(r)),d].sort((a,b)=>b.week.localeCompare(a.week));
-  persist(next);el("notice").textContent="已保存到本浏览器。";
+  persist(next);syncOverview(weekId(d));el("notice").textContent="已保存到本浏览器。";
  }catch(e){el("notice").textContent="未保存。"+e.message}
 };
 el("download").onclick=()=>{
@@ -266,5 +405,5 @@ el("download").onclick=()=>{
 render();
 try{raw=localStorage.getItem(storeKey);reports=JSON.parse(raw??"[]").map(validate);}
 catch{raw=null;el("notice").textContent="无法读取历史记录，请检查浏览器存储权限或备份。";}
-historyTable();
+historyTable();syncOverview();
 </script></html>

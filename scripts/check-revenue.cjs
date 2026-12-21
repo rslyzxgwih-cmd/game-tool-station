@@ -5,6 +5,24 @@ const markup=read("ops/revenue.html");
 const script=markup.split("<script>")[1].split("</script>")[0];
 new vm.Script(script);
 const report=vm.runInNewContext(script.split("const el=id=>")[0]+";({extract,numberValue,rate,analysisOf})");
+const charts=vm.runInNewContext(script.split("const el=id=>")[0]+";({fourWeeks,deltaText,trendValue,overviewGroups,keys})");
+const anchor={week:"2027-01-04",currency:"USD",paid:0,search_clicks:5,search_impressions:100};
+const prior={...anchor,week:"2026-12-21",paid:2};
+const series=charts.fourWeeks([anchor,prior,{...prior,currency:"EUR",week:"2026-12-28"}],anchor);
+assert.deepEqual(Array.from(series,w=>w.week),["2026-12-14","2026-12-21","2026-12-28","2027-01-04"]);
+assert.equal(series[1].data,prior);
+assert.equal(series[2].data,undefined);
+assert.equal(charts.trendValue(series[2].data,"paid"),"—");
+assert.equal(charts.trendValue(anchor,"paid"),"0.00");
+assert.equal(charts.trendValue(anchor,"search_clicks","search_impressions"),"5.0%");
+assert.equal(charts.trendValue({...anchor,search_impressions:0},"search_clicks","search_impressions"),"—");
+assert.equal(charts.deltaText(0.3,0.1,true),"较上周 +0.20");
+assert.equal(charts.deltaText(0,0,false),"与上周持平");
+assert.equal(charts.deltaText(0,3,false),"较上周 -3");
+assert.match(charts.deltaText(5,null,false),/缺数据/);
+for(const rows of Object.values(charts.overviewGroups)){
+  for(const [,key,den] of rows)assert(charts.keys.includes(key)&&(!den||charts.keys.includes(den)));
+}
 assert.equal(report.extract('事件名称,事件次数\nlag_check_complete,"1,250"\naffiliate_click\t9').lag_check_complete,1250);
 assert.equal(report.extract("affiliate_click\t0").affiliate_click,0);
 assert.throws(()=>report.extract("affiliate_click,1\naffiliate_click,2"));

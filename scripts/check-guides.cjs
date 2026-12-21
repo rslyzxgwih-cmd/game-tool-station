@@ -26,17 +26,18 @@ const compiled = ts.transpileModule(read("src/components/StatisticsChoice.tsx"),
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 }
 });
 const state = [], nodes = [];
+let mounted=false, onStorage;
 let cursor = 0, saved = null, reloads = 0;
 const element = (type, props) => nodes.push({type, props});
 const ctx = {
   exports: {}, document: {cookie: "_ga=example; _ga_TEST=example"},
-  window: {addEventListener(){}, removeEventListener(){}},
+  window: {addEventListener(type,fn){if(type==="storage")onStorage=fn}, removeEventListener(){}},
   location: {hostname:"example.org", reload(){reloads++}},
   localStorage: { getItem(){return saved}, setItem(k,v){saved=v} },
   require: id => id === "react" ? {
     useState(initial) { const n = cursor++; if (!(n in state)) state[n]=initial;
       return [state[n],value=>{state[n]=value}]; },
-    useEffect(fn) { if (saved === null) fn(); }
+    useEffect(fn) { if (!mounted) { mounted=true; fn(); } }
   } : id==="react/jsx-runtime" ? {jsx:element,jsxs:element} : {GoogleAnalytics:"GA"}
 };
 vm.runInNewContext(compiled.outputText,ctx);
@@ -50,4 +51,14 @@ assert(!render());assert(!render());
 click("No analytics");assert(!render());assert.equal(saved,"deny");
 click("Cookie settings");render();click("Allow analytics");assert(render());
 click("Cookie settings");render();click("No analytics");assert.equal(saved,"deny");assert.equal(reloads,1);
+function revisit(value){
+  state.length=0;mounted=false;saved=value;
+  assert(!render());return render();
+}
+assert(!revisit("deny"));assert(!revisit("invalid"));assert(revisit("allow"));
+onStorage({key:"other"});assert.equal(reloads,1);
+onStorage({key:"poe2-analytics-v1"});assert.equal(reloads,2);
+onStorage({key:null});assert.equal(reloads,3);
+ctx.localStorage.getItem=ctx.localStorage.setItem=()=>{throw Error("blocked")};
+assert(!revisit("allow"));click("Allow analytics");assert(render());assert(!revisit(null));
 console.log("站内链接、专题双向链接、统计默认关闭、拒绝、同意和撤回模拟通过");

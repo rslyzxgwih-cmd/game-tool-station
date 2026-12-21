@@ -51,19 +51,60 @@ function simulate(enabled){
   pick(0);pick(4);pick(6);
   assert(render().some(n=>n.props.href?.includes("/refer/")));
   const compare=render().find(n=>n.props.onComplete);
+  compare.props.onBaseline();compare.props.onBaseline();
   compare.props.onComplete();compare.props.onComplete();
+  compare.props.onSaved();compare.props.onSaved();
   pick(3);
   assert(!render().some(n=>n.props.href));
   pick(4);pick(6);
   render().find(n=>n.type==="button").props.onClick();
   pick(1);pick(3);
-  assert.deepEqual(queue.map(a=>a[1]),enabled?["lag_check_start","lag_check_complete","lag_route_ready","lag_comparison_done","lag_check_start","lag_check_complete"]:[]);
+  assert.deepEqual(queue.map(a=>a[1]),enabled?["lag_check_start","lag_check_complete","lag_route_ready","lag_baseline_ready","lag_comparison_done","lag_comparison_saved","lag_check_start","lag_check_complete"]:[]);
   for(const e of queue){
     assert.equal(e[2].entry_placement,"planner");
     assert.deepEqual(Object.keys(e[2]).sort(),["entry_placement","partner","tool"]);
   }
 }
 simulate(true);simulate(false);
+// 按页面输入顺序录入，核对保存格式、失败重试与推广入口可见性。
+{
+  const state=[],stages=[];
+  let cursor=0,canSave=false;
+  const react={useState:value=>{
+    const i=cursor++;
+    if(!(i in state))state[i]=value;
+    return [state[i],v=>state[i]=v];
+  }};
+  const context={exports:{},require:id=>id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:lib("routeComparison")};
+  vm.runInNewContext(compile("src/components/RouteComparison.tsx"),context);
+  const history={runs:[],update:fields=>{
+    assert.deepEqual(Array.from(fields),["60","35","4","0"]);
+    return canSave?42:false;
+  }};
+  function render(){
+    cursor=0;
+    const nodes=[];
+    function walk(n){if(Array.isArray(n))n.forEach(walk);else if(n?.props){nodes.push(n);walk(n.props.children);}}
+    walk(context.exports.RouteComparison({history,children:jsx("aside",{}),
+      onBaseline:()=>stages.push("baseline"),onComplete:()=>stages.push("complete"),onSaved:()=>stages.push("saved")}));
+    return nodes;
+  }
+  const input=(label,value)=>render().find(n=>n.props["aria-label"]===label).props.onChange({target:{value}});
+  input("Without Ping (ms)","60");input("Without Spikes","-1");
+  assert.equal(stages.length,0);
+  input("Without Spikes","4");input("With Ping (ms)","35");
+  assert(render().some(n=>n.type==="aside"));
+  input("With Spikes","0");
+  assert(!render().some(n=>n.type==="aside"));
+  const save=()=>render().find(n=>n.props.children==="Save comparison").props.onClick();
+  save();assert.deepEqual(stages,["baseline","complete"]);
+  canSave=true;save();
+  assert.deepEqual(stages,["baseline","complete","saved"]);
+  render().find(n=>n.props.children==="Clear readings").props.onClick();
+  assert(render().some(n=>n.type==="aside"));
+}
+assert.equal(report.extract("lag_baseline_ready,4\nlag_comparison_saved,2").lag_comparison_saved,2);
+assert(report.analysisOf({lag_baseline_ready:3,lag_comparison_done:0}).some(s=>s.includes("第二次对比")));
 console.log("Referral stages, repeat answers, consent off, comparison, CSV and revenue maths passed");
 // 模拟浏览器存储和刷新，不写入用户数据。
 {

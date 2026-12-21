@@ -78,7 +78,10 @@ events.guide_weapon_compare="攻略进入后首次双武器对比";
 const weaponKeys=[...reviewKeys,"guide_weapon_arrive","guide_weapon_compare"];
 events.guide_skill_arrive="攻略进入对应技能清单";
 events.guide_skill_use="首次保存技能或勾选辅助宝石";
-const keys=[...weaponKeys,"guide_skill_arrive","guide_skill_use"];
+const skillKeys=[...weaponKeys,"guide_skill_arrive","guide_skill_use"];
+events.lag_baseline_ready="填完原线路读数";
+events.lag_comparison_saved="成功保存线路对比";
+const keys=[...skillKeys,"lag_baseline_ready","lag_comparison_saved"];
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -115,6 +118,9 @@ function analysisOf(d){
  if((d.previous_users!=null&&d.repeat_users>d.previous_users)||(d.pick_users!=null&&(d.repeat_users>d.pick_users||d.partner_users>d.pick_users)))notes.push("推荐人数存在矛盾，请核对统计周期和去重口径。");
  if(d.lag_check_complete>d.lag_check_start&&d.lag_check_start!=null)notes.push("完成次数高于开始次数，请检查统计版本和所选周期。");
  if(d.lag_check_start>0&&d.lag_check_complete===0)notes.push("已有排查开始记录，但没有完成。优先检查手机端问题流程。");
+ if(d.lag_route_ready>0&&d.lag_baseline_ready===0)notes.push("有路由建议但没有原线路读数，检查输入引导是否清晰。");
+ if(d.lag_baseline_ready>0&&d.lag_comparison_done===0)notes.push("玩家已记录原线路，尚未完成第二次对比。检查返回填写流程。");
+ if(d.lag_comparison_done>0&&d.lag_comparison_saved===0)notes.push("已有完整对比但没有成功保存记录，核对保存入口和浏览器存储。");
  if(d.lag_route_ready>0&&d.affiliate_cta_view===0)notes.push("已出现路由建议但没有曝光记录，请检查按钮位置和曝光统计。");
  if(d.affiliate_cta_view>0&&d.affiliate_click===0)notes.push("已有推广曝光但没有点击。检查适用场景和价格说明是否清楚。");
  if(d.affiliate_click>0&&d.clicks===0)notes.push("站内有外链点击，合作方尚未记录。核对时区、归因延迟和推荐链接。");
@@ -136,7 +142,7 @@ function render(){
  el("cards").replaceChildren();el("advice").replaceChildren();
  try{
   const d=read();
-  for(const [label,val] of [["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略清单操作 / 到达",rate(d.guide_skill_use,d.guide_skill_arrive)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
+  for(const [label,val] of [["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略清单操作 / 到达",rate(d.guide_skill_use,d.guide_skill_arrive)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["原线路记录 / 路由建议",rate(d.lag_baseline_ready,d.lag_route_ready)],["完整对比 / 原线路记录",rate(d.lag_comparison_done,d.lag_baseline_ready)],["保存 / 完整对比",rate(d.lag_comparison_saved,d.lag_comparison_done)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
    const div=add(el("cards"),"div",label);add(div,"strong",val);
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
@@ -184,7 +190,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

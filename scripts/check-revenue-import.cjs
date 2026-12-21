@@ -66,3 +66,6 @@ assert.equal(importWeeks(csv(keys,[{...one,guide_weapon_arrive:3,guide_weapon_co
 const beforeSkills=keys.slice(0,keys.indexOf("guide_skill_arrive"));
 assert.equal(importWeeks(csv(beforeSkills,[one]),[]).additions[0].guide_skill_arrive,null);
 assert.equal(importWeeks(csv(keys,[{...one,guide_skill_arrive:4,guide_skill_use:2}]),[]).additions[0].guide_skill_use,2);
+const beforeRoute=keys.slice(0,keys.indexOf("lag_baseline_ready"));
+assert.equal(importWeeks(csv(beforeRoute,[one]),[]).additions[0].lag_baseline_ready,null);
+assert.equal(importWeeks(csv(keys,[{...one,lag_baseline_ready:4,lag_comparison_saved:0}]),[]).additions[0].lag_comparison_saved,0);

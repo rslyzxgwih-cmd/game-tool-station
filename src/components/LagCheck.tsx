@@ -19,18 +19,19 @@ export function LagCheck() {
   const history=useRouteHistory();
   const [answers, setAnswers] = useState<Observation[]>(["","",""]);
   const reported=useRef(new Set<string>());
-  const source=useRef<string|null>(null);
+  const source=useRef<{placement:string;guide?:string}|null>(null);
   useEffect(()=>{
     const entry=window.lagEntry;
-    source.current??=entry && Date.now()<=entry.until?entry.placement:"unattributed";
-    window.lagPlacement=source.current;
+    source.current??=entry && Date.now()<=entry.until?entry:{placement:"unattributed"};
+    window.lagPlacement=source.current.placement;
+    window.lagGuide=source.current.guide;
     delete window.lagEntry;
-    return ()=>{delete window.lagPlacement;};
+    return ()=>{delete window.lagPlacement;delete window.lagGuide;};
   },[]);
   function report(name:string) {
     if (!window.gtag || reported.current.has(name)) return;
     reported.current.add(name);
-    window.gtag("event",name,{tool:"lag_check",partner:"exitlag",entry_placement:window.lagPlacement??"unattributed"});
+    window.gtag("event",name,{tool:"lag_check",partner:"exitlag",...(window.lagGuide && {entry_guide:window.lagGuide}),entry_placement:window.lagPlacement??"unattributed"});
   }
   const [ping,frame,persists] = answers;
   const retest = ping === "yes" && frame === "no";

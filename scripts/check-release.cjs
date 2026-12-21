@@ -148,6 +148,32 @@ function followWeapon(options={},path="/skills/rapid-shot"){
   for(const fn of listeners)fn({target,...options});
   ctx.location=new URL("https://example.org/tools/weapon-dps");
 }
+const lagPages=["skills/ice-nova","skills/perfect-strike","skills/toxic-growth","skills/stormcaller-arrow",
+  "builds/poe2-sorceress-ice-nova-build","builds/poe2-warrior-perfect-strike-build",
+  "builds/poe2-ranger-toxic-growth-build","builds/poe2-ranger-stormcaller-arrow-build"];
+for(const path of lagPages){
+  const page=read(root+path+".html");
+  assert.equal(page.split('href="/tools/exitlag"').length,2,path);
+  assert(page.includes('data-placement="'+path.split("/")[0]+'"'));
+  assert(!page.includes("www.exitlag.com/refer/"));
+  if(path.startsWith("skills/")){
+    const position=page.indexOf('href="/tools/exitlag"');
+    assert(page.indexOf("Common Mistakes and Misunderstandings")<position && position<page.indexOf(">Related Builds<"),path);
+  }
+  ctx.location=new URL("https://example.org/"+path+"?secret=123#private");
+  const target=Object.assign(new ctx.Element(),{link:makeLink("/tools/exitlag",path.split("/")[0])});
+  for(const fn of listeners)fn({target});
+  assert.equal(ctx.window.lagEntry.guide,"/"+path);
+  for(const fn of listeners)fn({target,ctrlKey:true});
+  assert.equal(ctx.window.lagEntry,undefined);
+}
+ctx.location=new URL("https://example.org/skills/unlisted?hidden");
+for(const fn of listeners)fn({target:Object.assign(new ctx.Element(),{link:internal})});
+assert.equal(ctx.window.lagEntry.guide,undefined);
+ctx.location=new URL("https://example.org/tools/exitlag");
+ctx.window.lagGuide="/skills/ice-nova";
+for(const fn of listeners)fn({target:Object.assign(new ctx.Element(),{link:external})});
+assert.equal(ctx.window.dataLayer.at(-1)[2].entry_guide,"/skills/ice-nova");
 const guideEvents=()=>Array.from(ctx.window.dataLayer).filter(e=>e[0]==="event" && e[1].startsWith("guide_weapon_"));
 assert.equal(ctx.window.claimWeaponGuide(),undefined);
 for(const opts of [{ctrlKey:true},{metaKey:true},{shiftKey:true},{button:1},{altKey:true}]){
@@ -204,6 +230,7 @@ revoked();
 assert.equal(guideEvents().length,4);
 assert.equal(ctx.window.claimWeaponGuide,undefined);
 assert.equal(ctx.window.claimSkillGuide,undefined);
+assert.equal(ctx.window.lagGuide,undefined);
 assert(!changed && !visibility && !listeners.size && !observed.size);
 const entries = ["skills/bonestorm","skills/rapid-shot","skills/rain-of-arrows",
   "builds/poe2-witch-bonestorm-build","builds/poe2-mercenary-rapid-shot-build",
@@ -221,4 +248,4 @@ for (const entry of entries) {
   assert(!page.includes("www.exitlag.com/refer/"),entry);
   assert(!page.includes("Best POE2 skill guide for"),entry);
 }
-console.log("GA4 初始化、点击、两类可见事件和六个入口检查通过");
+console.log("GA4 初始化、点击、可见事件和十四个延迟排查入口检查通过");

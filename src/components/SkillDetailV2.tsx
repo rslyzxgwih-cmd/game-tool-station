@@ -1,4 +1,4 @@
-import { GuideTools, hasEarlyTools } from "./GuideData";
+import { GuideTools, hasEarlyTools, hasTimingCheck } from "./GuideData";
 import Link from "next/link";
 import options from "@/lib/supportOptions.json";
 
@@ -151,6 +151,8 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
             ))}
           </ul>
         </section>
+
+        {hasTimingCheck(skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
         <section className="mt-6 border border-amber-300/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">Related Builds</h2>

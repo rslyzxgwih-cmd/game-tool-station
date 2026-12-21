@@ -34,9 +34,9 @@ assert.match(compareRoutes(["40","40","0","0"]).verdict,/No change/);
 for(const n of ["","-1","1e2","0.5","100000"])assert.equal(compareRoutes([n,"45","5","1"]),null);
 const jsx=(type,props)=>({type,props});
 const lag=lib("lag");
-function simulate(enabled){
+function simulate(enabled,guide){
   let answers=["","",""],mounted=false,idx=0;
-  const refs=[],queue=[],window=enabled?{lagEntry:{placement:"planner",until:Date.now()+5000},gtag:(...args)=>queue.push(args)}:{};
+  const refs=[],queue=[],window=enabled?{lagEntry:{placement:guide?"skills":"planner",guide,until:Date.now()+5000},gtag:(...args)=>queue.push(args)}:{};
   const react={useEffect:fn=>{if(!mounted){fn()?.();fn();mounted=true}},
     useState:()=>[answers,a=>answers=a],useRef:v=>refs[idx++]??={current:v}};
   const ctx={exports:{},window,require:id=>id==="./RouteHistory"?{useRouteHistory:()=>({runs:[]})}:id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/lag"?lag:{}};
@@ -61,11 +61,12 @@ function simulate(enabled){
   pick(1);pick(3);
   assert.deepEqual(queue.map(a=>a[1]),enabled?["lag_check_start","lag_check_complete","lag_route_ready","lag_baseline_ready","lag_comparison_done","lag_comparison_saved","lag_check_start","lag_check_complete"]:[]);
   for(const e of queue){
-    assert.equal(e[2].entry_placement,"planner");
-    assert.deepEqual(Object.keys(e[2]).sort(),["entry_placement","partner","tool"]);
+    assert.equal(e[2].entry_placement,guide?"skills":"planner");
+    assert.equal(e[2].entry_guide,guide);
+    assert.deepEqual(Object.keys(e[2]).sort(),[...(guide?["entry_guide"]:[]),"entry_placement","partner","tool"]);
   }
 }
-simulate(true);simulate(false);
+simulate(true);simulate(true,"/skills/ice-nova");simulate(false);
 // 按页面输入顺序录入，核对保存格式、失败重试与推广入口可见性。
 {
   const state=[],stages=[];

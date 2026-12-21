@@ -8,7 +8,23 @@ export function WebsiteData() {
   return <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: siteConfig.name, url: absoluteUrl("/") }} />;
 }
 
+const timingChecks: Record<string,string> = {
+  "ice-nova": "If the nova lands away from you, check the nearby Frostbolt first. If dodges also feel late, compare ping and frame time.",
+  "perfect-strike": "Practice releasing at the timing cue. If movement also lags between strikes, check ping and frame time.",
+  "toxic-growth": "The pustules have their own timer. If movement also stutters before they burst, compare ping and frame time.",
+  "stormcaller-arrow": "The lightning bolt follows the arrow after a delay. If ordinary shots and dodges also feel late, check ping and frame time.",
+};
+
+export function hasTimingCheck(slug:string){
+  return Object.hasOwn(timingChecks,slug);
+}
+
 const latencyChecks: Record<string, string> = {
+  ...timingChecks,
+  "poe2-sorceress-ice-nova-build": "If the screen stutters as you cast into a pack, compare a quiet cast and a crowded fight. Check ping and frame time before changing gear.",
+  "poe2-warrior-perfect-strike-build": "If the release cue feels inconsistent, try a few swings in a quiet area. Check ping and frame time if dodges also feel late.",
+  "poe2-ranger-toxic-growth-build": "Watch your movement between bursts. If you snap back while moving, compare ping and frame time during the same fight.",
+  "poe2-ranger-stormcaller-arrow-build": "Compare a direct shot with the delayed bolt. If both shots and movement feel sluggish, check ping and frame time.",
   "rapid-shot": "If movement also feels delayed with a full clip, compare ping and frame time.",
   "poe2-mercenary-rapid-shot-build": "Shots firing late? Compare latency and frame time before changing your gear.",
   bonestorm: "A longer channel takes time. If movement also feels delayed after release, compare ping and frame time.",
@@ -32,9 +48,9 @@ export function GuideTools({ group, slug }: { group: "skills" | "builds"; slug: 
       </aside>}
     {latencyChecks[slug] && (
       <aside className="mx-auto max-w-4xl border-t border-cyan-300/20 px-5 py-4 text-sm text-zinc-300">
-        {latencyChecks[slug]}{" "}
-        <Link className="text-cyan-200 underline" href="/tools/exitlag" data-placement={group}>
-          Check for network lag
+        <p className="leading-6">{latencyChecks[slug]}</p>
+        <Link className="inline-flex min-h-11 items-center font-bold text-cyan-200 underline underline-offset-4" href="/tools/exitlag" data-placement={group}>
+          Check ping and frame time →
         </Link>
       </aside>
     )}
@@ -61,7 +77,7 @@ export function GuideData({ group, slug, title, children }: {
       </aside>
     )}
     {children}
-    {!hasEarlyTools(group, slug) && <GuideTools group={group} slug={slug} />}
+    {!hasEarlyTools(group, slug) && !(group==="skills" && hasTimingCheck(slug)) && <GuideTools group={group} slug={slug} />}
     <GuideAdPreview />
   </>;
 }

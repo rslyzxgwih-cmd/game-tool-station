@@ -13,7 +13,8 @@ declare global {
     dataLayer?: unknown[];
     claimSkillGuide?:(slug:string)=>undefined|(()=>void);
     claimWeaponGuide?:()=>undefined|(()=>void);
-    lagEntry?: { placement:string; until:number };
+    lagEntry?: { placement:string; until:number; guide?:string };
+    lagGuide?:string;
     lagPlacement?:string;
     gtag?: (...args: unknown[]) => void;
   }
@@ -50,9 +51,10 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       const external = link.origin === "https://www.exitlag.com" && link.pathname.startsWith("/refer/");
       if (!internal && !external) return;
       const placement=link.dataset.placement ?? (internal ? "recommendation" : "guide");
-      // 只在同标签页短暂传递固定入口类型，不带角色信息或查询参数。
+      // 只传递固定来源类型和白名单攻略路径，不传查询或锚点。
       if (internal && !view) {
-        window.lagEntry={placement:["skills","builds","planner","class_picker"].includes(placement)?placement:"recommendation",until:Date.now()+15000};
+        const guide=/^\/(?:skills\/(?:ice-nova|perfect-strike|toxic-growth|stormcaller-arrow|bonestorm|rapid-shot|rain-of-arrows)|builds\/poe2-(?:sorceress-ice-nova|warrior-perfect-strike|ranger-toxic-growth|ranger-stormcaller-arrow|witch-bonestorm|mercenary-rapid-shot|ranger-rain-of-arrows)-build)$/.test(location.pathname)?location.pathname:undefined;
+        window.lagEntry={guide,placement:["skills","builds","planner","class_picker"].includes(placement)?placement:"recommendation",until:Date.now()+15000};
       }
       const name = internal
         ? (view ? "lag_cta_view" : "lag_guide_open")
@@ -62,6 +64,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         partner: "exitlag",
         source_path: location.pathname,
         placement,
+        ...(!internal && window.lagGuide && {entry_guide:window.lagGuide}),
         ...(!internal && {entry_placement:window.lagPlacement ?? "unattributed"}),
       });
     }
@@ -88,6 +91,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
       pending=undefined;
+      delete window.lagEntry;
       const link = event.target.closest<HTMLAnchorElement>(selector);
       if (!link) return;
       if(link.origin===location.origin &&
@@ -105,7 +109,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         }
       }
       track(link, false);
-      if (event.ctrlKey || event.metaKey || event.shiftKey || link.target==="_blank") delete window.lagEntry;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button || event.defaultPrevented || (link.target && link.target!=="_self")) delete window.lagEntry;
     }
     document.addEventListener("click", click, true);
 
@@ -141,6 +145,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       active=false;
       delete window.claimSkillGuide;
       delete window.claimWeaponGuide;
+      delete window.lagGuide;
       delete window.lagPlacement;
       document.removeEventListener("click", click, true);
       document.removeEventListener("visibilitychange", scan);

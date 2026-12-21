@@ -3,7 +3,7 @@
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { QuoteReview } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
-import { listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+import { quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -36,6 +36,14 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
   </div>;
 }
 
+function QuoteNote({item,now}:{item:Target;now:number}){
+  const {days,delta,due}=quoteStatus(item,now);
+  return <span className={due?"block text-xs text-amber-200":"block text-xs text-cyan-100"}>
+    {days===null?"Date unknown":days===0?"Checked within 24h":"Checked "+days+"d ago"}
+    {delta===null?"":delta===0?" · Unchanged":(delta>0?" · Up ":" · Down ")+fmt(Math.abs(delta))}
+  </span>;
+}
+
 function PurchaseOrder({plan}:{plan:Plan}){
   const queues=currencies.map(unit=>({unit,...upgradeQueue(plan,unit)})).filter(q=>q.steps.length);
   if(!queues.some(q=>q.steps.length>1))return null;
@@ -64,6 +72,13 @@ function PurchaseOrder({plan}:{plan:Plan}){
 export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
 
 export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
+  const [now,setNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    const refresh=()=>setNow(Date.now());
+    document.addEventListener("visibilitychange",refresh);
+    const timer=setInterval(refresh,60000);
+    return ()=>{document.removeEventListener("visibilitychange",refresh);clearInterval(timer);};
+  },[]);
   const [review,setReview]=useState<Plan|null>(null);
   const [showPicks,setShowPicks]=useState(false);
   const [personal,setPersonal]=useState(!!owner);
@@ -75,6 +90,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [removing,setRemoving]=useState("");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const due=plan.items.filter(item=>quoteStatus(item,now).due).length;
   const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
   function track(event:"upgrade_quotes_open"|"upgrade_quotes_apply"|"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done"){
     window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:personal?"character":"shared"});
@@ -106,16 +122,17 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       if(personal && owner)owner.save(readPlan(JSON.stringify(next)));
       else setShared(savePlan(localStorage,plan,next));
       if(next.items.every(i=>i.bought))setShowPicks(false);
-      setMessage(msg);setRemoving("");setError("");return true;
+      setNow(Date.now());setMessage(msg);setRemoving("");setError("");return true;
     }catch{setError("Could not save. Reload to check for changes or check browser storage.");return false;}
   }
-  function submit(target:Target,original=""){
+  function submit(target:Target,original="",manual=false){
     if(!nameId(target.name)){setError("Enter an item name.");return;}
     if(plan.items.some(i=>i.name!==original && nameId(i.name)===nameId(target.name))){
       setError("Already on your list. Edit the existing item or choose another name.");return;
     }
     if(!original && plan.items.length>=50){setError("List full. Remove an item first.");return;}
     try{priceNumber(target.amount);}catch{setError("Enter a non-negative cost with up to 9 whole digits and 4 decimals.");return;}
+    if(manual)target=recordQuote(plan.items.find(i=>i.name===original),target,Date.now());
     const items=original?plan.items.map(i=>i.name===original?target:i):[target,...plan.items];
     const ok=save({...plan,items},target.name+(original?" updated.":" added to your list."));
     if(ok && !original)track("upgrade_target_add");
@@ -168,11 +185,12 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     {!!picks.length && <div>
       <button className={btn+" w-full text-cyan-100 disabled:opacity-60"} disabled={!!editing || (!personal && !!sharedError)}
         onClick={()=>{setReview(plan);track("upgrade_quotes_open");}}>Review prices · {plan.items.length-done} pending</button>
+      {due>0 && <p className="mt-2 text-xs text-amber-200">{due} to review · Missing price, unknown date or at least 7 days old</p>}
       {editing && <p className="mt-1 text-zinc-300">Save or cancel your edit before reviewing prices.</p>}
     </div>}
     {review && <QuoteReview initial={review} current={plan} close={()=>setReview(null)}
       apply={(next,count)=>{
-        if(!save(next,count===1?"Updated 1 price.":"Updated "+count+" prices."))return false;
+        if(!save(next,count===1?"Reviewed 1 price.":"Reviewed "+count+" prices."))return false;
         track("upgrade_quotes_apply");
         return true;
       }} />}
@@ -203,6 +221,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       </>}
     </section>}
     <PurchaseOrder key={String(personal)} plan={plan} />
+    {editing && draft.quotes && <p className="text-amber-200">Changing this target’s name or currency, or clearing its cost, resets its price history.</p>}
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <label className="min-w-0">Gear target
         <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>
@@ -221,7 +240,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         </select>
       </label>
       <div className="flex gap-2">
-        <button className={primary} onClick={()=>{if(submit(draft,editing))reset();}}>{editing?"Save changes":"Add target"}</button>
+        <button className={primary} onClick={()=>{if(submit(draft,editing,true))reset();}}>{editing?"Save changes":"Add target"}</button>
         {editing && <button className={btn} onClick={reset}>Cancel</button>}
       </div>
     </div>
@@ -233,7 +252,9 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}
             onChange={()=>toggle(item)}/>
           <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
-            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span></span>
+            <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span>
+            {!item.bought && item.amount && <QuoteNote item={item} now={now}/>}
+          </span>
         </label>
         <button className={btn} aria-label={"Edit "+item.name} onClick={()=>edit(item)}>Edit</button>
         {removing===item.name?<><button className={btn} onClick={()=>setRemoving("")}>Keep</button>

@@ -2,7 +2,9 @@ import { currencies, nameId, priceNumber, type Price } from "./weaponShelf";
 
 export const listKey="poe2-upgrades-v1";
 export const priorities=["Essential","Standard","Optional"] as const;
-export type Target=Price & {priority?:typeof priorities[number];name:string; bought:boolean};
+type Quote={amount:string;at:number|null};
+export const quoteLimit=6;
+export type Target=Price & {quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
 export type Plan={items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
 
 function amount(value:string){
@@ -10,6 +12,42 @@ function amount(value:string){
   priceNumber(value);
   return value.trim();
 }
+function readQuotes(item:Target):Quote[]|undefined{
+  if(item.quotes===undefined)return;
+  if(!Array.isArray(item.quotes)||!item.quotes.length||item.quotes.length>quoteLimit)throw Error("Invalid quotes");
+  const size=item.quotes.length;
+  const quotes=item.quotes.map((q,i)=>{
+    const value=amount(q.amount);
+    if(!value || (q.at===null ? i===0 || i!==size-1 :
+      !Number.isSafeInteger(q.at)||q.at<=0||q.at>8640000000000000))throw Error("Invalid quote");
+    return {amount:value,at:q.at};
+  });
+  if(priceNumber(quotes[0].amount)!==priceNumber(item.amount))throw Error("Price mismatch");
+  return quotes;
+}
+
+// 不给旧存档补造时间。更换目标或通货时不沿用旧报价。
+export function recordQuote(previous:Target|undefined,target:Target,at:number,confirm=false):Target{
+  const clean={...target,amount:target.amount.trim()};
+  delete clean.quotes;
+  if(!clean.amount)return clean;
+  const old=previous && previous.unit===target.unit && nameId(previous.name)===nameId(target.name)?previous:undefined;
+  const same=old && priceNumber(old.amount)===priceNumber(clean.amount);
+  if((same && !confirm) || target.bought){
+    return same && old.quotes?{...clean,quotes:old.quotes}:clean;
+  }
+  const history=old?.quotes??(old?.amount && !same?[{amount:old.amount,at:null}]:[]);
+  return {...clean,quotes:[{amount:clean.amount,at},...history].slice(0,quoteLimit)};
+}
+
+export function quoteStatus(item:Target,now:number){
+  const latest=item.quotes?.[0]?.at;
+  const days=latest && latest<=now?Math.floor((now-latest)/86400000):null;
+  const earlier=item.quotes?.[1];
+  const delta=earlier?(Math.round(Number(item.amount)*10000)-Math.round(Number(earlier.amount)*10000))/10000:null;
+  return {days,delta,due:!item.bought && (days===null || days>=7)};
+}
+
 export function readPlan(raw:string|null):Plan{
   if(raw===null)return {items:[],budgets:{}};
   const data=JSON.parse(raw);
@@ -24,7 +62,8 @@ export function readPlan(raw:string|null):Plan{
     if(typeof name!=="string"||name.length>60||!nameId(name)||used.has(nameId(name))||
       !currencies.includes(unit)||typeof bought!=="boolean")throw Error("Invalid item");
     used.add(nameId(name));
-    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(priority?{priority}:{})};
+    const quotes=readQuotes(item);
+    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
   });
   return {items,budgets};
 }
@@ -82,20 +121,21 @@ export function nextUpgrade(plan:Plan,unit:Price["unit"]){
 }
 
 // 批量报价只覆盖未购项。任一输入无效时不生成可保存的方案。
-export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>){
+export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confirmed:ReadonlySet<string>=new Set(),at=Date.now()){
   const invalid=new Set<string>();
   const changes=new Map<string,number|null>();
   const items=plan.items.map(item=>{
-    const raw=drafts.get(item.name);
+    const confirm=confirmed.has(item.name) && !!item.amount;
+    const raw=drafts.get(item.name)??(confirm?item.amount:undefined);
     if(item.bought || raw===undefined)return item;
     try{
       const value=amount(raw);
       const cost=priceNumber(value);
       const before=priceNumber(item.amount);
-      if(cost===before)return item;
+      if(cost===before && !confirm)return item;
       if(cost===null)throw Error("Missing cost");
       changes.set(item.name,before===null?null:(Math.round(cost*10000)-Math.round(before*10000))/10000);
-      return {...item,amount:value};
+      return recordQuote(item,{...item,amount:value},at,confirm);
     }catch{
       invalid.add(item.name);
       return item;

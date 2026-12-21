@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { currencies } from "@/lib/weaponShelf";
-import { reviewPrices, upgradeQueue, type Plan } from "@/lib/upgradePlan";
+import { quoteStatus, quoteLimit, reviewPrices, upgradeQueue, type Plan } from "@/lib/upgradePlan";
 
 const fmt=(n:number)=>Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:4});
 
@@ -9,6 +9,7 @@ export function QuoteReview({initial,current,close,apply}:{
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const [drafts,setDrafts]=useState(new Map<string,string>());
+  const [confirmed,setConfirmed]=useState(new Set<string>());
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
     const element=dialog.current!;
@@ -16,14 +17,14 @@ export function QuoteReview({initial,current,close,apply}:{
     return ()=>element.close();
   },[]);
   const stale=JSON.stringify(initial)!==JSON.stringify(current);
-  const {preview,invalid,changes}=reviewPrices(initial,drafts);
+  const {preview,invalid,changes}=reviewPrices(initial,drafts,confirmed);
   const blocked=stale || !preview || !changes.size || failed;
   return <dialog ref={dialog} onCancel={close} aria-labelledby="quote-review-title"
     className="m-auto w-[calc(100%-1.5rem)] max-w-xl rounded-xl border border-cyan-200/25 bg-zinc-950 text-sm text-zinc-100 shadow-xl backdrop:bg-black/80">
     <div className="flex max-h-[85dvh] flex-col">
       <div className="border-b border-white/10 p-4">
         <h3 id="quote-review-title" className="text-lg font-bold text-cyan-100">Review pending prices</h3>
-        <p className="mt-1 text-zinc-300">Enter current net costs manually. Preview uses saved budgets. Past purchases stay unchanged.</p>
+        <p className="mt-1 text-zinc-300">Enter net costs or confirm unchanged prices. Keeps the last {quoteLimit} entries per item. No live market feed.</p>
       </div>
       <div className="min-h-0 overflow-y-auto px-4">
         {currencies.map(unit=>{
@@ -35,20 +36,47 @@ export function QuoteReview({initial,current,close,apply}:{
             <h4 className="font-bold text-amber-100">{unit}</h4>
             {original.map(({item})=>{
               const diff=changes.get(item.name);
-              return <label key={item.name} className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2 border-b border-white/10 py-3">
+              const status=quoteStatus(item,Date.now());
+              return <div key={item.name} className="border-b border-white/10 py-3">
+              <label className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-2">
                 <span className="min-w-0 break-words">
                   <strong>{item.name}</strong>
                   <span className="block text-xs text-zinc-300">{item.priority??"Standard"} · {item.amount?"Was "+item.amount:"Unpriced"}</span>
+                  <span className="block text-xs text-zinc-300">{!item.amount?"Needs a quote":status.days===null?"Date unknown":status.days===0?"Checked within 24h":"Checked "+status.days+"d ago"}</span>
                   {diff!==undefined && <span className={diff===null || diff<0?"text-cyan-200":"text-amber-200"}>
-                    {diff===null?"New quote":(diff<0?"Down ":"Up ")+fmt(diff)}
+                    {diff===null?"New quote":diff===0?"Confirmed":(diff<0?"Down ":"Up ")+fmt(diff)}
                   </span>}
                 </span>
                 <input inputMode="decimal" maxLength={24} aria-label={"New cost for "+item.name+" in "+unit}
                   className="min-h-11 w-full rounded-md border border-white/30 bg-zinc-900 px-2 text-base aria-invalid:border-amber-300"
                   aria-invalid={invalid.has(item.name)} placeholder="Unknown" value={drafts.get(item.name)??item.amount}
-                  onChange={e=>setDrafts(new Map(drafts).set(item.name,e.target.value))}/>
+                  onChange={e=>{
+                    setDrafts(new Map(drafts).set(item.name,e.target.value));
+                    const next=new Set(confirmed);
+                    next.delete(item.name);
+                    setConfirmed(next);
+                  }}/>
                 {invalid.has(item.name) && <span className="col-span-full text-amber-200">Enter zero or a positive cost with up to 9 whole digits and 4 decimals.</span>}
-              </label>;
+              </label>
+              {item.amount && !invalid.has(item.name) && (diff===undefined || diff===0) &&
+                <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                  <input className="size-5 accent-amber-200" type="checkbox" aria-label={"Confirm unchanged price for "+item.name}
+                    checked={confirmed.has(item.name)} onChange={e=>{
+                      const next=new Set(confirmed);
+                      if(e.target.checked)next.add(item.name);
+                      else next.delete(item.name);
+                      setConfirmed(next);
+                    }}/>
+                  Checked · Same price
+                </label>}
+              {item.quotes && <details>
+                <summary className="cursor-pointer py-3 text-cyan-100">Price history · {item.quotes.length}</summary>
+                <ol>{item.quotes.map((q,i)=><li key={i} className="flex flex-wrap justify-between gap-1 py-1 tabular-nums">
+                  <span>{q.at===null?"Date unknown":new Date(q.at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"medium"})}</span>
+                  <strong>{q.amount}</strong>
+                </li>)}</ol>
+              </details>}
+              </div>;
             })}
             {queue && <div className="mt-3 break-words rounded-lg bg-cyan-950/40 p-3">
               <p className="font-bold">Preview · {unit}</p>
@@ -69,7 +97,8 @@ export function QuoteReview({initial,current,close,apply}:{
           <button className="min-h-11 rounded-md bg-amber-200 px-4 font-bold text-zinc-950 disabled:opacity-50"
             disabled={blocked} onClick={()=>{
               if(!preview || blocked)return;
-              if(apply(preview,changes.size))close();
+              const saved=reviewPrices(initial,drafts,confirmed).preview;
+              if(saved && apply(saved,changes.size))close();
               else setFailed(true);
             }}>Apply {changes.size} {changes.size===1?"price":"prices"}</button>
         </div>

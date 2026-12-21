@@ -82,3 +82,38 @@ assert.equal(totals(priced.preview,ex).unknown,0);
 assert.equal(totals(priced.preview,ex).spent,0.1);
 const cheaper=reviewPrices({items:[small,row("Hat","5")],budgets:{[ex]:"4"}},new Map([["Hat","1"]]));
 assert.deepEqual(stepsFor(cheaper.preview),[["Hat",3],["Belt",0]]);
+
+const {recordQuote,quoteStatus,quoteLimit}=load("upgradePlan",shelf);
+const t0=1700000000000, week=7*86400000;
+assert.equal(quoteStatus(small,t0).due,true);
+const firstQuote=recordQuote(undefined,small,t0);
+assert.equal(quoteStatus(firstQuote,t0+week-1).due,false);
+assert.equal(quoteStatus(firstQuote,t0+week).due,true);
+assert.equal(quoteStatus({...firstQuote,bought:true},t0+week).due,false);
+assert.equal(quoteStatus(firstQuote,t0-1).due,true);
+assert.equal(recordQuote(firstQuote,{...firstQuote,priority:"Essential"},t0+week).quotes[0].at,t0);
+const confirmedPlan=reviewPrices({items:[firstQuote,paid],budgets:{}},new Map(),new Set(["Boots","Belt"]),t0+week);
+assert.equal(confirmedPlan.changes.size,1);
+assert.equal(confirmedPlan.changes.get("Belt"),0);
+assert.equal(confirmedPlan.preview.items[1],paid);
+assert.equal(confirmedPlan.preview.items[0].quotes[0].at,t0+week);
+assert.equal(quoteStatus(confirmedPlan.preview.items[0],t0+week).delta,0);
+const legacyChange=recordQuote(small,{...small,amount:"2.9"},t0);
+assert.equal(legacyChange.quotes[1].at,null);
+assert.equal(quoteStatus(legacyChange,t0).delta,-0.1);
+assert.equal(recordQuote(legacyChange,{...legacyChange,amount:""},t0+1).quotes,undefined);
+for(const patch of [{name:"New belt"},{unit:div}]){
+  const different=recordQuote(legacyChange,{...legacyChange,...patch},t0+1);
+  assert.equal(different.quotes.length,1);
+}
+let latest=legacyChange;
+for(let i=1;i<=9;i++)latest=recordQuote(latest,{...latest,amount:String(i)},t0+i);
+assert.equal(latest.quotes.length,quoteLimit);
+assert.equal(latest.quotes[0].amount,"9");
+assert.equal(quoteStatus(latest,t0+9).delta,1);
+const oldWithQuotes=readPlan(JSON.stringify({items:[legacyChange],budgets:{}}));
+assert.equal(oldWithQuotes.items[0].quotes[1].at,null);
+const restoreQuotes=quotes=>readPlan(JSON.stringify({items:[{...latest,quotes}],budgets:{}}));
+assert.equal(restoreQuotes(latest.quotes).items[0].quotes.length,quoteLimit);
+for(const quotes of [[],null,[...latest.quotes,...latest.quotes],[{amount:"9",at:null}],[{amount:"9",at:-1}],[{amount:"3",at:t0}],[{amount:"",at:t0}]])assert.throws(()=>restoreQuotes(quotes));
+console.log("Quote review reminders, confirmations, legacy prices and history limits passed");

@@ -15,7 +15,7 @@ const updated: Record<string, string> = {
   "/skills/stormcaller-arrow": "2026-12-19",
   "/skills/ice-nova": "2026-12-19",
   "/about": "2026-12-19",
-  "/privacy": "2026-12-20",
+  "/privacy": "2026-12-21",
   "/tools/weapon-dps": "2026-12-20",
   "/tools/support-gems": "2026-12-20",
   "": "2026-12-20",

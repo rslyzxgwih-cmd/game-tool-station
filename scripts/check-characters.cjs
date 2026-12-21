@@ -86,6 +86,22 @@ console.log("Character shopping list isolation, validation and backups passed");
   const char={...other.characters[0],goals:[{text:"Private note",done:false}],shopping:{...shopping,items:shopping.items.map(i=>({...i,bought:false}))}};
   const summary=homeProgress(raw({characters:[char],active:0}),null);
   assert.equal(summary.pending,1);
+  assert.equal(summary.due,1);
+  assert.equal(original.due,0);
+  assert.equal(active.due,0);
+  assert.equal(homeProgress(null,JSON.stringify(legacy)).due,0);
+  const at=1700000000000,week=7*86400000;
+  const stored=raw({characters:[{...char,shopping:{budgets:{},items:[
+    {name:"Hidden gloves",unit:"Divine Orb",amount:"123.45",bought:false,quotes:[{amount:"123.45",at}]},
+    {name:"Hidden boots",unit:"Chaos Orb",amount:"",bought:false},
+    {name:"Purchased",unit:"Exalted Orb",amount:"",bought:true}
+  ]}},other.characters[1]],active:0});
+  const recent=homeProgress(stored,null,at+week-1);
+  assert.equal(recent.due,1);
+  assert.equal(recent.pending,2);
+  assert.equal(homeProgress(stored,null,at+week).due,2);
+  assert.equal(homeProgress(raw({...JSON.parse(stored),active:1}),null,at+week).due,0);
+  assert(!/Hidden gloves|Hidden boots|123\.45|1700000000000/.test(JSON.stringify(recent)));
   assert.equal(summary.goals,1);
   assert.equal(JSON.stringify(summary).includes("Private note"),false);
   for(const invalid of ["broken","{}",raw({...other,active:99}),raw({characters:[{...char,shopping:{}}],active:0})])

@@ -152,7 +152,10 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(!personal){
       reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
     }
-    if(reviewDue && owner.plan)openReview(owner.plan,true,true);
+    if(reviewDue){
+      if(owner.plan && dueQuotes(owner.plan,Date.now()).size)openReview(owner.plan,true,true);
+      else setMessage("No prices need review for this character.");
+    }
   },add(name,price){
     submit({...price,name,bought:false});
     document.getElementById("upgrade-list")?.focus();

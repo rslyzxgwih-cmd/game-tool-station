@@ -84,6 +84,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       if(!hash.startsWith("#resume-"))return;
       if(hash==="#resume-history" && document.getElementById("upgrade-history"))return navigateGear.current?.("history");
       if(hash==="#resume-targets" && document.getElementById("price-targets"))return navigateGear.current?.("targets");
+      if(hash==="#resume-quotes")return navigateGear.current?.("quotes");
       if(hash==="#resume-shopping")return navigateGear.current?.("shopping");
       const section=document.getElementById(hash==="#resume-skills"?"saved-skills":"character-overview");
       section?.focus({preventScroll:true});

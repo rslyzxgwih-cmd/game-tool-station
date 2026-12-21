@@ -1,45 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect,useState } from "react";
+import { useEffect,useRef,useState } from "react";
 import { hiddenKey,legacyKey,libraryKey } from "@/lib/characterKeys";
 import type { HomeSummary } from "@/lib/homeProgress";
 
 export function HomeResume(){
   const [summary,setSummary]=useState<HomeSummary|null>(null);
+  const localChoice=useRef<boolean|null>(null);
   const [hidden,setHidden]=useState(false);
   useEffect(()=>{
     let revision=0;
+    let timer:number|undefined;
     async function refresh(){
       const current=++revision;
+      window.clearTimeout(timer);
       try{
         const raw=localStorage.getItem(libraryKey);
         const legacy=raw===null?localStorage.getItem(legacyKey):null;
         if(!raw&&!legacy){setSummary(null);return;}
-        const hide=localStorage.getItem(hiddenKey)==="1";
         const {homeProgress}=await import("@/lib/homeProgress");
         if(current!==revision)return;
-        setHidden(hide);setSummary(homeProgress(raw,legacy));
+        const hide=localChoice.current??(localStorage.getItem(hiddenKey)==="1");
+        const next=homeProgress(raw,legacy);
+        setHidden(hide);setSummary(next);
+        // 页面停留跨过复查期限时更新计数，无未到期报价时不轮询。
+        if(next && next.pending>next.due && !hide && !document.hidden){
+          timer=window.setTimeout(refresh,60000);
+        }
       }catch{if(current===revision)setSummary(null);}
     }
     function changed(event:StorageEvent){
       if(event.key===null||[libraryKey,legacyKey,hiddenKey].includes(event.key))void refresh();
     }
+    function visible(){
+      if(!document.hidden)void refresh();
+    }
     void refresh();
+    document.addEventListener("visibilitychange",visible);
     window.addEventListener("storage",changed);
     window.addEventListener("pageshow",refresh);
-    return ()=>{revision++;window.removeEventListener("storage",changed);window.removeEventListener("pageshow",refresh);};
-  },[]);
+    return ()=>{
+      revision++;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange",visible);
+      window.removeEventListener("storage",changed);
+      window.removeEventListener("pageshow",refresh);
+    };
+  },[hidden]);
   if(!summary)return null;
   function toggle(){
     setHidden(!hidden);
-    try{if(hidden)localStorage.removeItem(hiddenKey);else localStorage.setItem(hiddenKey,"1");}catch{/* 仅在本页切换显示。 */}
+    try{
+      if(hidden)localStorage.removeItem(hiddenKey);
+      else localStorage.setItem(hiddenKey,"1");
+      localChoice.current=null;
+    }catch{localChoice.current=!hidden;}
   }
   function track(destination:string){
     window.gtag?.("event","home_character_resume",{tool:"support_gems",destination});
   }
   if(hidden)return <button className="peer min-h-11 self-start text-sm font-semibold text-amber-100 underline" onClick={toggle}>Show saved progress</button>;
-  const {name,level,done,goals,skills,pending,hits,plans}=summary;
+  const {name,level,done,goals,skills,pending,due,hits,plans}=summary;
   const counts=[goals?done+"/"+goals+" goals":"",skills?skills+" saved skill"+(skills===1?"":"s"):"",
     pending?pending+" to buy":"",plans?plans+" saved plan"+(plans===1?"":"s"):""].filter(Boolean);
   const shortcut=hits?["targets",hits+" price target"+(hits===1?"":"s")+" met"]:
@@ -53,6 +75,10 @@ export function HomeResume(){
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
       <Link href="/tools/support-gems#resume-dashboard" prefetch={false} onClick={()=>track("dashboard")}
         className="inline-flex min-h-11 items-center rounded-md bg-amber-200 px-4 text-zinc-950 hover:bg-amber-100">Continue character →</Link>
+      {due>0 && <Link href="/tools/support-gems#resume-quotes" prefetch={false} onClick={()=>track("quotes")}
+        className="inline-flex min-h-11 items-center rounded-md border border-amber-200/50 px-3 text-amber-100 hover:border-amber-200">
+        Review {due} {due===1?"price":"prices"} →
+      </Link>}
       {shortcut && <Link href={"/tools/support-gems#resume-"+shortcut[0]} prefetch={false} onClick={()=>track(shortcut[0])}
         className="inline-flex min-h-11 items-center text-cyan-100 underline underline-offset-4">{shortcut[1]}</Link>}
       <button className="absolute right-1 top-0 min-h-11 min-w-12 text-xs text-zinc-300 hover:text-white sm:top-1/2 sm:-translate-y-1/2" aria-label="Hide saved progress" onClick={toggle}>Hide</button>

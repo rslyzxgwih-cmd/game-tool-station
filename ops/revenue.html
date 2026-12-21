@@ -52,7 +52,7 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 </header>
 <section id="entry"><h2>01　记录周期</h2><p>每周一为起始日。仅在本浏览器保存，未核实的数字留空，确认为零才填 0。此页面不会登录或请求任何后台。</p>
 <div class="grid"><label>周一日期<input id="week" type="date"></label><label>结算币种<select id="currency"><option value="">请选择币种</option><option>SGD</option><option>USD</option><option>EUR</option><option>GBP</option><option>CNY</option><option>BRL</option></select></label></div>
-<h3>搜索与访问</h3><p>输入 Search Console 同周网页搜索数据和 GA4 用户数。两个平台的统计范围不同，缺失数据留空。</p>
+<h3>搜索与访问</h3><p>输入 Search Console 同周网页搜索数据和 GA4 用户数。浏览用户覆盖率按同一过滤条件下触发 page_view 的用户数除以总用户数计算，不能据此推断跳出率。两个平台的统计范围不同，缺失数据留空。</p>
 <div id="growth" class="grid"></div></section>
 <section><h2>02　GA4 事件次数</h2>
 <p>选同一完整周，使用事件次数。只统计同意分析的访问。站外直达排查页的玩家也可能开始排查，不能将各阶段视为同一批人。</p>
@@ -179,7 +179,7 @@ function deltaText(value,prior,cash){
  return "较上周 "+(delta>0?"+":"")+(cash?money(delta):String(delta));
 }
 const overviewGroups={
- "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 用户","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
+ "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 用户","total_users"],["有浏览记录的用户","pageview_users"],["浏览用户覆盖率","pageview_users","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
  "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
  "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
  "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]

@@ -20,6 +20,11 @@ assert.equal(charts.deltaText(0.3,0.1,true),"较上周 +0.20");
 assert.equal(charts.deltaText(0,0,false),"与上周持平");
 assert.equal(charts.deltaText(0,3,false),"较上周 -3");
 assert.match(charts.deltaText(5,null,false),/缺数据/);
+const coverage=charts.overviewGroups["搜索与访问"].find(([label])=>label==="浏览用户覆盖率");
+assert(coverage);
+for(const [pageview_users,total_users,expected] of [[38,251,"15.1%"],[0,251,"0.0%"],[null,251,"—"],[0,0,"—"],[38,null,"—"]]){
+  assert.equal(charts.trendValue({pageview_users,total_users},...coverage.slice(1)),expected);
+}
 for(const rows of Object.values(charts.overviewGroups)){
   for(const [,key,den] of rows)assert(charts.keys.includes(key)&&(!den||charts.keys.includes(den)));
 }

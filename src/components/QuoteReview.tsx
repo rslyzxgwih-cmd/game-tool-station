@@ -26,7 +26,7 @@ export function ReviewTotals({impact}:{impact:QuoteImpact}){
 
 export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
   onlyDue:boolean; openedAt:number;
-  initial:Plan; current:Plan; close:()=>void; apply:(plan:Plan,count:number,impacts:QuoteImpact[])=>boolean;
+  initial:Plan; current:Plan; close:()=>void; apply:(plan:Plan)=>boolean;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const [drafts,setDrafts]=useState(new Map<string,string>());
@@ -133,7 +133,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
             disabled={blocked} onClick={()=>{
               if(!preview || blocked)return;
               const saved=reviewPrices(initial,drafts,confirmed);
-              if(saved.preview && apply(saved.preview,saved.changes.size,saved.impacts))close();
+              if(saved.preview && apply(saved.preview))close();
               else setFailed(true);
             }}>Apply {changes.size} {changes.size===1?"price":"prices"}</button>
         </div>

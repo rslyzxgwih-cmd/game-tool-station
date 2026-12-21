@@ -145,3 +145,35 @@ assert.equal(reviewPrices(batch,new Map(),new Set(["C"])).impacts[0].same,1);
 assert.equal(totals(batchResult.preview,ex).planned,112);
 assert.equal(totals(batchResult.preview,ex).spent,3);
 console.log("Review totals by currency, first quotes, unchanged prices and precision passed");
+
+const assertStoredEqual=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)));
+const {reviewedCount}=load("upgradePlan",shelf);
+const priorReview=batchResult.preview.lastReview;
+assert.equal(reviewedCount(priorReview),7);
+assert.equal(JSON.stringify(priorReview).includes("Boots"),false);
+assert.equal(readPlan(JSON.stringify(batch)).lastReview,undefined);
+const restoredBatch=readPlan(JSON.stringify(batchResult.preview));
+assertStoredEqual(restoredBatch.lastReview,priorReview);
+assert.equal(reviewPrices(restoredBatch,new Map()).preview.lastReview,restoredBatch.lastReview);
+const refreshedBatch=reviewPrices(restoredBatch,new Map([["A","0.5"]]),new Set(),t0);
+assert.equal(reviewedCount(refreshedBatch.preview.lastReview),1);
+assert.equal(refreshedBatch.preview.lastReview.at,t0);
+assert.equal(refreshedBatch.preview.lastReview.impacts[0].delta,-1.5);
+assertStoredEqual(restoredBatch.lastReview,priorReview);
+const emptyAfterRemoval=readPlan(JSON.stringify({...restoredBatch,items:[]}));
+assertStoredEqual(emptyAfterRemoval.lastReview,priorReview);
+const corrupted=[null,{}, {at:-1,impacts:priorReview.impacts},{at:t0,impacts:[]},
+  {at:t0,impacts:[priorReview.impacts[0],priorReview.impacts[0]]},
+  ...[{unit:"other"},{added:51},{same:-1},{before:0.00001},{after:"7"},{newCost:-1}].map(change=>({at:t0,impacts:[{...priorReview.impacts[0],...change}]}))];
+for(const lastReview of corrupted){
+  const recovered=readPlan(JSON.stringify({...restoredBatch,lastReview}));
+  assert.equal(recovered.lastReview,undefined);
+  assertStoredEqual(recovered.items,restoredBatch.items);
+}
+store.clear();
+const savedBatch=savePlan(storage,empty,restoredBatch);
+assertStoredEqual(savedBatch.lastReview,priorReview);
+const clearedBatch=savePlan(storage,savedBatch,{...savedBatch,lastReview:undefined});
+assert.equal(clearedBatch.lastReview,undefined);
+assertStoredEqual(clearedBatch.items,savedBatch.items);
+console.log("Last review restoration, replacement, corruption isolation and clearing passed");

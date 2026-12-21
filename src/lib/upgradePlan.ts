@@ -5,7 +5,8 @@ export const priorities=["Essential","Standard","Optional"] as const;
 type Quote={amount:string;at:number|null};
 export const quoteLimit=6;
 export type Target=Price & {quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
-export type Plan={items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
+export type LastReview={at:number;impacts:QuoteImpact[]};
+export type Plan={lastReview?:LastReview;items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
 
 function amount(value:string){
   if(typeof value!=="string" || value.length>24)throw Error("Invalid amount");
@@ -69,7 +70,8 @@ export function readPlan(raw:string|null):Plan{
     const quotes=readQuotes(item);
     return {name:name.trim(),unit,bought,amount:amount(item.amount),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
   });
-  return {items,budgets};
+  const lastReview=readLastReview(data.lastReview);
+  return {items,budgets,...(lastReview?{lastReview}:{})};
 }
 
 export function savePlan(storage:Storage,previous:Plan,next:Plan){
@@ -153,6 +155,33 @@ function quoteImpacts(plan:Plan,changes:ReadonlyMap<string,number|null>){
 
 export type QuoteImpact=ReturnType<typeof quoteImpacts>[number];
 
+// 摘要独立于单件报价历史。损坏的可选摘要不影响清单或角色恢复。
+function readLastReview(value:LastReview|undefined):LastReview|undefined{
+  if(!value || !Number.isSafeInteger(value.at) || value.at<=0 || value.at>8640000000000000 ||
+    !Array.isArray(value.impacts) || !value.impacts.length || value.impacts.length>currencies.length)return;
+  const impacts:QuoteImpact[]=[];
+  let count=0;
+  for(const row of value.impacts){
+    if(!row || !currencies.includes(row.unit) || impacts.some(r=>r.unit===row.unit))return;
+    const {unit,before,after,lower,higher,same,added,newCost}=row;
+    if(![lower,higher,same,added].every(n=>Number.isInteger(n)&&n>=0&&n<=50))return;
+    const compared=lower+higher+same;
+    count+=compared+added;
+    if((!compared && !added) || count>50)return;
+    const valid=(cost:number,n:number)=>Number.isFinite(cost) && cost>=0 &&
+      ticks(cost)<=9999999999999*n && ticks(cost)/10000===cost;
+    if(!valid(before,compared)||!valid(after,compared)||!valid(newCost,added))return;
+    const delta=(ticks(after)-ticks(before))/10000;
+    if((!higher && delta>0)||(!lower && delta<0)||(delta===0 && Boolean(higher)!==Boolean(lower)))return;
+    impacts.push({unit,before,after,delta,lower,higher,same,added,newCost});
+  }
+  return {at:value.at,impacts};
+}
+
+export function reviewedCount(review:LastReview){
+  return review.impacts.reduce((sum,row)=>sum+row.lower+row.higher+row.same+row.added,0);
+}
+
 // 批量报价只覆盖未购项。任一输入无效时不生成可保存的方案。
 export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confirmed:ReadonlySet<string>=new Set(),at=Date.now()){
   const invalid=new Set<string>();
@@ -175,5 +204,7 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
     }
   });
   const preview=invalid.size?null:{...plan,items};
-  return {invalid,changes,preview,impacts:preview?quoteImpacts(preview,changes):[]};
+  const impacts=preview?quoteImpacts(preview,changes):[];
+  if(preview && impacts.length)preview.lastReview={at,impacts};
+  return {invalid,changes,preview,impacts};
 }

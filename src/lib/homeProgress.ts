@@ -27,7 +27,7 @@ export function homeProgress(raw:string|null,legacy:string|null,now=Date.now()):
     const items=shopping.items;
     if(data.characters.length===1 && c.name==="My first character" && c.level===1 && !c.hero && !c.build &&
       !c.goals.length && !c.plans.length && !sets.length && !plans.length && !watches.length &&
-      !items.length && !Object.values(shopping.budgets).some(Boolean) && !c.baseline && !c.resistances)return null;
+      !items.length && !shopping.lastReview && !Object.values(shopping.budgets).some(Boolean) && !c.baseline && !c.resistances)return null;
     return {name:c.name.trim(),level:c.level,done:c.goals.filter(g=>g.done).length,goals:c.goals.length,
       skills:c.plans.length,pending:items.filter(i=>!i.bought).length,due:dueQuotes(shopping,now).size,
       hits:watchResults(watches,plans,sets).filter(row=>row.hit).length,plans:plans.length};

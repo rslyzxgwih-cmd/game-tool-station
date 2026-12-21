@@ -2,7 +2,8 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Entry, Plan } from "@/lib/planner";
 
-export function SkillCompare({entries, active, level, plans, add}: {
+export function SkillCompare({entries, active, level, plans, add, check}: {
+  check: (item:Entry, support:string, checked:boolean)=>void;
   entries: Entry[]; active: Entry; level: number; plans: Plan[]; add: (slug:string)=>void;
 }) {
   const [pair, setPair] = useState<Entry[]>([]);
@@ -28,7 +29,7 @@ export function SkillCompare({entries, active, level, plans, add}: {
         {pair.length ? "Close comparison" : "Compare skills"}</button>
     </div>
     {!!pair.length && <>
-      <p className="my-4 text-sm text-zinc-400">Starting values only. Check your actual gem and equipment in game. Shared suggestions appear in cyan.</p>
+      <p className="my-4 text-sm text-zinc-400">Starting values only. Check your actual gem and equipment in game. Save a skill to track its supports here. Check shared supports separately for each skill.</p>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm [overflow-wrap:anywhere] sm:gap-x-6">
         {pair.map((item,i) => <div key={i} className="row-span-6 grid min-w-0 grid-rows-subgrid">
           <select aria-label={i ? "Second skill" : "First skill"} value={item.slug}
@@ -42,9 +43,7 @@ export function SkillCompare({entries, active, level, plans, add}: {
           <div><h3 className="font-bold text-amber-200">{item.name}</h3>{item.use}</div>
           <div><strong>{item.level ? "Level " + item.level + (level >= item.level ? " · Level met" : " · +" + (item.level-level) + " needed") : "Level unverified"}</strong>
             <p>{item.attributes || "Attributes unverified"}</p><p>{item.weapon || "Gear unverified"}</p></div>
-          <div><strong>Support ideas</strong>{item.supports.length ? item.supports.map(s =>
-            <p key={s} className={pair[1-i].supports.includes(s) ? "text-cyan-200" : "text-zinc-300"}>
-              {s}{pair[1-i].supports.includes(s) && " · Shared"}</p>) : <p>No shortlist yet</p>}</div>
+          <SupportProgress item={item} other={pair[1-i]} plan={plans.find(p=>p.slug===item.slug)} check={check} />
           <button disabled={plans.some(p => p.slug === item.slug)} onClick={() => add(item.slug)}
             className="min-h-11 rounded border border-amber-200 text-amber-200 disabled:border-zinc-700 disabled:text-zinc-400">
             {plans.some(p => p.slug === item.slug) ? "Saved" : "Add to checklist"}</button>
@@ -54,4 +53,24 @@ export function SkillCompare({entries, active, level, plans, add}: {
       </div>
     </>}
   </section>;
+}
+
+function SupportProgress({item,other,plan,check}: {
+  item: Entry; other: Entry; plan?: Plan;
+  check: (item:Entry, support:string, checked:boolean)=>void;
+}) {
+  if (!item.supports.length) return <div><strong>Support ideas</strong><p>No shortlist yet</p></div>;
+  return <fieldset className="min-w-0">
+    <legend className="font-bold">Support ideas</legend>
+    {plan && <p aria-live="polite" className="text-amber-200">{plan.found.length} of {item.supports.length} found</p>}
+    {item.supports.map(s => {
+      const shared=other.supports.includes(s);
+      const text=<span className={shared ? "text-cyan-200" : "text-zinc-300"}>{s}{shared && " · Shared"}</span>;
+      return plan ? <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 border-b border-white/10 py-2">
+        <input type="checkbox" className="size-5 shrink-0 accent-amber-200" aria-label={item.name+" · "+s}
+          checked={plan.found.includes(s)} onChange={e=>check(item,s,e.target.checked)} />
+        {text}
+      </label> : <p className="py-2" key={s}>{text}</p>;
+    })}
+  </fieldset>;
 }

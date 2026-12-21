@@ -3,6 +3,7 @@
 import type { GearDestination } from "@/lib/dashboard";
 import { CharacterRoute } from "./CharacterRoute";
 import { GearTools } from "./ResistanceCheck";
+import { setChecked } from "@/lib/roadmap";
 import { SkillCompare } from "./SkillCompare";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -171,6 +172,10 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       saveResistance={resistances=>save(updateCharacter(library,{resistances}))} />}
     {ready && <SkillCompare key={library.active} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
+      check={(item,support,checked) => {
+        commit(setChecked(plans,item,support,checked));
+        if (checked) event("gem_check");
+      }}
       add={slug => {commit([{slug,found:[]},...plans]);event("gem_save");}} />}
     <section id="saved-skills" tabIndex={-1} className={panel+" scroll-mt-40"} aria-label="Saved skills">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -1,3 +1,4 @@
+import { QuoteHistory } from "./QuoteHistory";
 import { useEffect, useRef, useState } from "react";
 import { currencies } from "@/lib/weaponShelf";
 import { dueQuotes, quoteStatus, quoteLimit, reviewPrices, upgradeQueue, type QuoteImpact, type Plan } from "@/lib/upgradePlan";
@@ -103,13 +104,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
                     }}/>
                   Checked · Same price
                 </label>}
-              {item.quotes && <details>
-                <summary className="cursor-pointer py-3 text-cyan-100">Price history · {item.quotes.length}</summary>
-                <ol>{item.quotes.map((q,i)=><li key={i} className="flex flex-wrap justify-between gap-1 py-1 tabular-nums">
-                  <span>{q.at===null?"Date unknown":new Date(q.at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"medium"})}</span>
-                  <strong>{q.amount}</strong>
-                </li>)}</ol>
-              </details>}
+              <QuoteHistory item={item}/>
               </div>;
             })}
             {impact && !stale && <div className="mt-3" aria-live="polite"><ReviewTotals impact={impact}/></div>}

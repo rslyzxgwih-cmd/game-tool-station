@@ -1,5 +1,6 @@
 "use client";
 
+import { QuoteHistory } from "./QuoteHistory";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
@@ -318,6 +319,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           <button className={btn+" text-amber-200"} onClick={()=>{
             if(save({...plan,items:plan.items.filter(i=>i!==item)},"Target removed.") && editing===item.name)reset();
           }}>Confirm removal</button></>:<button className={btn} aria-label={"Remove "+item.name} onClick={()=>setRemoving(item.name)}>Remove</button>}
+        {(item.quotes?.length??0)>1 && <QuoteHistory key={String(personal)+":"+JSON.stringify(item.quotes)} item={item}/>}
       </li>)}
     </ul>
   </section>;

@@ -85,6 +85,20 @@ export function savePlan(storage:Storage,previous:Plan,next:Plan){
 // 按万分之一通货累加，避免小数相减留下虚假缺口。
 const ticks=(v:number)=>Math.round(v*10000);
 
+// 旧报价可能没有日期，横轴按记录顺序排列，不推算时间间隔。
+export function quoteTrend(item:Target){
+  const history=[...(item.quotes??[])].reverse();
+  if(!history.length)return null;
+  const values=history.map(q=>ticks(Number(q.amount)));
+  const low=Math.min(...values),high=Math.max(...values);
+  const points=history.map((q,i)=>({
+    at:q.at,aboveLow:(values[i]-low)/10000,amount:values[i]/10000,lowest:values[i]===low,
+    x:history.length===1?50:100*i/(history.length-1),
+    y:high===low?50:100*(high-values[i])/(high-low)
+  }));
+  return {points,low:low/10000,high:high/10000,aboveLow:(values[values.length-1]-low)/10000};
+}
+
 export function totals(plan:Plan,unit:Price["unit"]){
   const budget=priceNumber(plan.budgets[unit]??"");
   let spent=0,planned=0,unknown=0;

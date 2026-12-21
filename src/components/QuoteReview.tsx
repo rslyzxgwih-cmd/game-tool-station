@@ -1,12 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import { currencies } from "@/lib/weaponShelf";
-import { dueQuotes, quoteStatus, quoteLimit, reviewPrices, upgradeQueue, type Plan } from "@/lib/upgradePlan";
+import { dueQuotes, quoteStatus, quoteLimit, reviewPrices, upgradeQueue, type QuoteImpact, type Plan } from "@/lib/upgradePlan";
 
 const fmt=(n:number)=>Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:4});
 
+export function ReviewTotals({impact}:{impact:QuoteImpact}){
+  const {unit,lower,higher,same,added,newCost,before,after,delta}=impact;
+  const counts=[lower && lower+" lower",higher && higher+" higher",same && same+" unchanged"].filter(Boolean);
+  return <div className="min-w-0 break-words rounded-lg border border-white/15 bg-zinc-950/60 p-3 tabular-nums">
+    <div className="flex flex-wrap items-baseline justify-between gap-1">
+      <strong className="text-white">{unit}</strong>
+      {!!counts.length && <strong className={delta>0?"text-amber-200":"text-cyan-100"}>
+        {delta===0?"No net change":fmt(delta)+(delta<0?" less":" more")}
+      </strong>}
+    </div>
+    {!!counts.length && <>
+      <p className="mt-1 text-zinc-200">Reviewed costs · {fmt(before)} → {fmt(after)}</p>
+      <p className="text-xs text-zinc-300">{counts.join(" · ")}</p>
+    </>}
+    {added>0 && <p className="mt-1 text-zinc-200">{added} first {added===1?"quote":"quotes"} · {fmt(newCost)} total
+      <span className="block text-xs text-zinc-400">Included in the plan. Excluded from price changes.</span>
+    </p>}
+  </div>;
+}
+
 export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
   onlyDue:boolean; openedAt:number;
-  initial:Plan; current:Plan; close:()=>void; apply:(plan:Plan,count:number)=>boolean;
+  initial:Plan; current:Plan; close:()=>void; apply:(plan:Plan,count:number,impacts:QuoteImpact[])=>boolean;
 }){
   const dialog=useRef<HTMLDialogElement>(null);
   const [drafts,setDrafts]=useState(new Map<string,string>());
@@ -21,7 +41,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
     return ()=>element.close();
   },[]);
   const stale=JSON.stringify(initial)!==JSON.stringify(current);
-  const {preview,invalid,changes}=reviewPrices(initial,drafts,confirmed);
+  const {preview,invalid,changes,impacts}=reviewPrices(initial,drafts,confirmed);
   const extra=filtered && [...changes.keys(),...invalid].some(name=>!due.has(name));
   const blocked=stale || !preview || !changes.size || failed;
   return <dialog ref={dialog} onCancel={close} aria-labelledby="quote-review-title"
@@ -43,6 +63,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
           const original=upgradeQueue(initial,unit).steps.filter(({item})=>
             !filtered || due.has(item.name) || changes.has(item.name) || invalid.has(item.name));
           if(!original.length)return null;
+          const impact=impacts.find(row=>row.unit===unit);
           const queue=preview && upgradeQueue(preview,unit);
           const last=queue?.steps.at(-1)?.remaining;
           return <section key={unit} className="py-4">
@@ -91,7 +112,8 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
               </details>}
               </div>;
             })}
-            {queue && <div className="mt-3 break-words rounded-lg bg-cyan-950/40 p-3">
+            {impact && !stale && <div className="mt-3" aria-live="polite"><ReviewTotals impact={impact}/></div>}
+            {queue && !stale && <div className="mt-3 break-words rounded-lg bg-cyan-950/40 p-3">
               <p className="font-bold">Preview · {unit}</p>
               <p className="mt-1 text-zinc-300">{queue.steps.map(s=>s.item.name).join(" → ")}</p>
               <p className="mt-1 text-cyan-100">{last!=null?
@@ -110,8 +132,8 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
           <button className="min-h-11 rounded-md bg-amber-200 px-4 font-bold text-zinc-950 disabled:opacity-50"
             disabled={blocked} onClick={()=>{
               if(!preview || blocked)return;
-              const saved=reviewPrices(initial,drafts,confirmed).preview;
-              if(saved && apply(saved,changes.size))close();
+              const saved=reviewPrices(initial,drafts,confirmed);
+              if(saved.preview && apply(saved.preview,saved.changes.size,saved.impacts))close();
               else setFailed(true);
             }}>Apply {changes.size} {changes.size===1?"price":"prices"}</button>
         </div>

@@ -126,3 +126,22 @@ const refreshed=reviewPrices(duePlan,new Map([["Hat","2"]]),new Set(["Ring"]),t0
 assert.equal(dueQuotes(refreshed,t0+week-1).size,0);
 assert.equal(upgradeQueue(refreshed,ex).steps.at(-1).remaining,2);
 assert.deepEqual([...dueQuotes(refreshed,t0+week)],["Belt"]);
+
+// 本轮复查分开计算首报、可比项与已购记录，按通货分别汇总。
+const batch={items:[row("A","6"),row("B","3"),row("C","0"),row("D",""),paid,
+  row("E","0.1",div),row("F","0.2",div),row("G","",chaos),row("Untouched","99")],budgets:{}};
+const drafts=new Map([["A","2"],["B","4"],["D","7"],["Boots","40"],["E","0.2"],["F","0.3"],["G","0"]]);
+const batchResult=reviewPrices(batch,drafts,new Set(["C"]));
+assert.deepEqual(JSON.parse(JSON.stringify(batchResult.impacts)),[
+  {unit:ex,before:9,after:6,delta:-3,lower:1,higher:1,same:1,added:1,newCost:7},
+  {unit:div,before:0.3,after:0.5,delta:0.2,lower:0,higher:2,same:0,added:0,newCost:0},
+  {unit:chaos,before:0,after:0,delta:0,lower:0,higher:0,same:0,added:1,newCost:0}
+]);
+assert.equal(reviewPrices(batch,new Map()).impacts.length,0);
+assert.equal(reviewPrices(batch,new Map([...drafts,["A","-1"]])).impacts.length,0);
+assert.equal(reviewPrices(batch,new Map([["A","5.9999"],["B","3.0001"]])).impacts[0].delta,0);
+assert.equal(reviewPrices(batch,new Map([["A","5.9999"]])).impacts[0].delta,-0.0001);
+assert.equal(reviewPrices(batch,new Map(),new Set(["C"])).impacts[0].same,1);
+assert.equal(totals(batchResult.preview,ex).planned,112);
+assert.equal(totals(batchResult.preview,ex).spent,3);
+console.log("Review totals by currency, first quotes, unchanged prices and precision passed");

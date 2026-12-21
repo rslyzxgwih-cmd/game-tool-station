@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
-import { QuoteReview } from "./QuoteReview";
+import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+import { dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type QuoteImpact, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
 const primary=btn+" bg-amber-200 text-zinc-950";
 const fmt=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:4});
 const blank={...emptyPrice,name:"",bought:false};
+type ListMessage=string|{count:number;impacts:QuoteImpact[]};
 export type ListActions={personal:(reviewDue?:boolean)=>void;add:(name:string,price:Price)=>void};
 
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
@@ -85,7 +86,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [draft,setDraft]=useState<Target>(blank);
   const [editing,setEditing]=useState("");
   const [removing,setRemoving]=useState("");
-  const [message,setMessage]=useState("");
+  const [message,setMessage]=useState<ListMessage>("");
   const [error,setError]=useState("");
   const due=dueQuotes(plan,now).size;
   const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
@@ -119,7 +120,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     load();window.addEventListener("storage",load);
     return ()=>window.removeEventListener("storage",load);
   },[personal]);
-  function save(next:Plan,msg:string){
+  function save(next:Plan,msg:ListMessage){
     try{
       if(personal && owner)owner.save(readPlan(JSON.stringify(next)));
       else setShared(savePlan(localStorage,plan,next));
@@ -203,9 +204,13 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       {due>0 && <p className="mt-2 text-xs text-amber-200">{due} to review · Missing price, unknown date or at least 7 days old</p>}
       {editing && <p className="mt-1 text-zinc-300">Save or cancel your edit before reviewing prices.</p>}
     </div>}
+    {!error && typeof message!=="string" && <div role="status" className="space-y-2">
+      <p className="font-bold text-cyan-100">{message.count===1?"Reviewed 1 price.":"Reviewed "+message.count+" prices."}</p>
+      {message.impacts.map(row=><ReviewTotals key={row.unit} impact={row}/>)}
+    </div>}
     {review && <QuoteReview {...review} current={plan} close={()=>setReview(null)}
-      apply={(next,count)=>{
-        if(!save(next,count===1?"Reviewed 1 price.":"Reviewed "+count+" prices."))return false;
+      apply={(next,count,impacts)=>{
+        if(!save(next,{count,impacts}))return false;
         track("upgrade_quotes_apply");
         return true;
       }} />}
@@ -259,7 +264,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         {editing && <button className={btn} onClick={reset}>Cancel</button>}
       </div>
     </div>
-    <p role="status" className="break-words text-cyan-100">{error?"":message}</p>
+    <p role="status" className="break-words text-cyan-100">{!error && typeof message==="string"?message:""}</p>
     {error && <p role="alert" className="text-amber-200">{error}</p>}
     <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">
       {plan.items.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">

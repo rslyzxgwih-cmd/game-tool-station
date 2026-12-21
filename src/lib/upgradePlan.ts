@@ -80,9 +80,10 @@ export function savePlan(storage:Storage,previous:Plan,next:Plan){
   return clean;
 }
 
+// 按万分之一通货累加，避免小数相减留下虚假缺口。
+const ticks=(v:number)=>Math.round(v*10000);
+
 export function totals(plan:Plan,unit:Price["unit"]){
-  // 按万分之一通货累加，避免小数相减留下虚假缺口。
-  const ticks=(v:number)=>Math.round(v*10000);
   const budget=priceNumber(plan.budgets[unit]??"");
   let spent=0,planned=0,unknown=0;
   for(const item of plan.items){
@@ -124,6 +125,34 @@ export function nextUpgrade(plan:Plan,unit:Price["unit"]){
   return {kind:remaining<0?"save" as const:"ready" as const,item,remaining};
 }
 
+// 首次报价没有对照价，单列金额。仅对同通货、已知前后报价的本轮复查项计算涨跌。
+function quoteImpacts(plan:Plan,changes:ReadonlyMap<string,number|null>){
+  return currencies.flatMap(unit=>{
+    let before=0,after=0,newCost=0,added=0,lower=0,higher=0,same=0;
+    for(const item of plan.items){
+      if(item.unit!==unit || item.bought)continue;
+      const change=changes.get(item.name);
+      if(change===undefined)continue;
+      const cost=ticks(Number(item.amount));
+      if(change===null){
+        newCost+=cost;
+        added++;
+        continue;
+      }
+      before+=cost-ticks(change);
+      after+=cost;
+      if(change>0)higher++;
+      else if(change<0)lower++;
+      else same++;
+    }
+    if(!added && !lower && !higher && !same)return [];
+    return [{unit,before:before/10000,after:after/10000,delta:(after-before)/10000,
+      lower,higher,same,added,newCost:newCost/10000}];
+  });
+}
+
+export type QuoteImpact=ReturnType<typeof quoteImpacts>[number];
+
 // 批量报价只覆盖未购项。任一输入无效时不生成可保存的方案。
 export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confirmed:ReadonlySet<string>=new Set(),at=Date.now()){
   const invalid=new Set<string>();
@@ -145,5 +174,6 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
       return item;
     }
   });
-  return {invalid,changes,preview:invalid.size?null:{...plan,items}};
+  const preview=invalid.size?null:{...plan,items};
+  return {invalid,changes,preview,impacts:preview?quoteImpacts(preview,changes):[]};
 }

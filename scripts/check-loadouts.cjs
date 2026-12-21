@@ -338,6 +338,27 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(d.review,null);
   const reviewed=require("../src/lib/upgradePlan.ts").reviewPrices(char.shopping,new Map([["Belt","0.1"],["Ring","2"]])).preview;
   const summary=dashboardData({...char,shopping:{...reviewed,items:[]}},index).review;
+  const at=reviewed.lastReview.at;
+  const drops=(shopping,now=at)=>dashboardData({...char,shopping},index,now).drops;
+  assert.equal(d.drops.length,0);
+  assert.equal(drops(reviewed).length,1);
+  const drop=drops(reviewed)[0];
+  assert.equal(drop.name,"Belt");
+  assert.equal(drop.saving,0.1);
+  assert.equal(drop.remaining,0.1);
+  assert.equal(drops(reviewed,at-1).length,0);
+  assert.equal(drops(reviewed,at+604800000).length,0);
+  assert.equal(drops(reviewed,at+604799999)[0].days,6);
+  const belt=reviewed.items.find(i=>i.name==="Belt");
+  const withEarlier=item=>drops({...reviewed,items:[item,belt]});
+  assert.equal(withEarlier(items[3])[0].remaining,0.2);
+  assert.equal(drops({...reviewed,items:[{...belt,bought:true}]}).length,0);
+  assert.equal(withEarlier({...items[0],bought:false,priority:"Essential",amount:"0.3"})[0].remaining,-0.1);
+  assert.equal(withEarlier({...items[0],amount:""})[0].remaining,null);
+  assert.equal(drops({...reviewed,budgets:{}})[0].missing,"Set budget");
+  for(const amount of ["0.1","0.05"]){
+    assert.equal(drops({...reviewed,items:[{...belt,quotes:[belt.quotes[0],{amount,at:at-1}]}]}).length,0);
+  }
   assert.equal(summary.count,2);
   assert.equal(summary.at,reviewed.lastReview.at);
   assert.equal(summary.impacts.find(r=>r.unit===ex).delta,-0.1);

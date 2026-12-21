@@ -46,6 +46,28 @@ export function CharacterDashboard({character,index,jump}:{
       <strong>{countLabel(d.dueCount,"price")} to review</strong>
       <span className="text-xs">Review now →</span>
     </button>}
+    {d.drops.length>0 && <details className="rounded-lg border border-emerald-200/30 bg-emerald-950/30 px-3"
+      onToggle={event=>{if(event.currentTarget.open)window.gtag?.("event","character_dashboard_open",{tool:"support_gems",destination:"price_drops"});}}>
+      <summary className="cursor-pointer py-3 text-emerald-100">
+        <strong>{countLabel(d.drops.length,"price drop")} · Personal list</strong>
+        <span className="mt-1 block break-words text-xs">{d.drops[0].name} · {fmt(d.drops[0].saving)} {d.drops[0].unit} less
+          {d.drops.length>1?" · +"+(d.drops.length-1)+" more":""}</span>
+      </summary>
+      <p className="text-xs leading-5 text-zinc-300">Your last two saved quotes per item. Latest quote under 7 days old. Check live prices before buying. Balances include purchases and earlier items in your plan.</p>
+      <ul className="mt-2 divide-y divide-white/10 text-sm tabular-nums">
+        {d.drops.map(row=><li key={row.name} className="py-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+            <strong className="min-w-0 break-words">{row.name}</strong>
+            <span className="text-emerald-100">{fmt(row.saving)} {row.unit} less</span>
+          </div>
+          <p className="break-words text-xs text-zinc-300">{fmt(row.previous)} → {fmt(row.cost)} {row.unit} · {row.days?countLabel(row.days,"day")+" ago":"Under 24h ago"}</p>
+          <p className={row.remaining===null || row.remaining<0?"text-xs text-amber-200":"text-xs text-cyan-100"}>
+            {row.remaining===null?row.missing:"After this item · "+(row.remaining<0?"Short by ":"Remaining ")+fmt(row.remaining)+" "+row.unit}
+          </p>
+        </li>)}
+      </ul>
+      <button className="min-h-11 text-cyan-100 underline" onClick={()=>go("shopping")}>Open personal shopping list →</button>
+    </details>}
     {d.review && <button onClick={()=>go("summary")}
       className="block w-full rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3 text-left hover:border-cyan-200">
       <span className="flex flex-wrap items-center justify-between gap-1">

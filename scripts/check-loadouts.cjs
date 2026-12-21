@@ -379,7 +379,7 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(d.bought,2);
   assert.equal(d.dueCount,2);
   assert.equal(dashboardData(initial,index).dueCount,0);
-  assert.equal(d.balances[0].pick.kind,"ready");
+  assert.equal(d.balances[0].pick.kind,"refresh");
   assert.equal(d.balances[1].pick.kind,"quote");
   assert.equal(d.balances[2].pick,null);
   assert.deepEqual(d.balances.map(b=>[b.left,b.after]),[[0.2,0],[0,null],[null,null]]);

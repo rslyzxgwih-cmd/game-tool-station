@@ -42,7 +42,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
     return ()=>element.close();
   },[]);
   const stale=JSON.stringify(initial)!==JSON.stringify(current);
-  const {preview,invalid,changes,impacts}=reviewPrices(initial,drafts,confirmed);
+  const {preview,invalid,changes,impacts}=reviewPrices(initial,drafts,confirmed,openedAt);
   const extra=filtered && [...changes.keys(),...invalid].some(name=>!due.has(name));
   const blocked=stale || !preview || !changes.size || failed;
   return <dialog ref={dialog} onCancel={close} aria-labelledby="quote-review-title"
@@ -61,11 +61,11 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
       </div>
       <div className="min-h-0 overflow-y-auto px-4">
         {currencies.map(unit=>{
-          const original=upgradeQueue(initial,unit).steps.filter(({item})=>
+          const original=upgradeQueue(initial,unit,openedAt).steps.filter(({item})=>
             !filtered || due.has(item.name) || changes.has(item.name) || invalid.has(item.name));
           if(!original.length)return null;
           const impact=impacts.find(row=>row.unit===unit);
-          const queue=preview && upgradeQueue(preview,unit);
+          const queue=preview && upgradeQueue(preview,unit,openedAt);
           const last=queue?.steps.at(-1)?.remaining;
           return <section key={unit} className="py-4">
             <h4 className="font-bold text-amber-100">{unit}</h4>

@@ -127,32 +127,53 @@ export function totals(plan:Plan,unit:Price["unit"]){
     balance:budget===null?null:(ticks(budget)-spent-planned)/10000};
 }
 
-// 只对未购项排序。缺价会阻断本项和后续余额，不把未知金额当成零。
-export function upgradeQueue(plan:Plan,unit:Price["unit"]) {
+// 同一优先级内，每选一件就用剩余预算重新判断。不同通货不混算。
+export function upgradeQueue(plan:Plan,unit:Price["unit"],now=Date.now()) {
   const rows=plan.items.filter(i=>i.unit===unit);
   const receipt=rows.find(i=>i.bought && priceNumber(i.amount)===null);
-  const rank=(i:Target)=>priorities.indexOf(i.priority??"Standard");
-  const pending=rows.filter(i=>!i.bought).sort((a,b)=>rank(a)-rank(b)||
-    (priceNumber(a.amount)??Infinity)-(priceNumber(b.amount)??Infinity)||a.name.localeCompare(b.name,"en"));
   const budget=priceNumber(plan.budgets[unit]??"");
-  let ticks=budget===null || receipt ? null : Math.round(budget*10000)-Math.round(totals(plan,unit).spent*10000);
-  const steps=pending.map(item=>{
+  let left=budget===null || receipt ? null : ticks(budget)-ticks(totals(plan,unit).spent);
+  const pending=rows.filter(i=>!i.bought).map(item=>{
     const cost=priceNumber(item.amount);
-    if (ticks===null || cost===null) ticks=null;
-    else ticks-=Math.round(cost*10000);
-    return {item,remaining:ticks===null?null:ticks/10000};
+    const target=buyStatus(item,now);
+    const trend=quoteTrend(item);
+    const low=!!trend && trend.high>trend.low && trend.aboveLow===0;
+    const due=quoteStatus(item,now).due;
+    const waiting=!!target && !target.met && !due;
+    const tier=priorities.indexOf(item.priority??"Standard");
+    const reason=target?.met?"target" as const:low?"low" as const:"cost" as const;
+    return {item,cost:cost===null?null:ticks(cost),tier,due,waiting,reason,target};
   });
+  type Candidate=typeof pending[number];
+  function rank(row:Candidate){
+    if(row.cost===null)return 6;
+    if(row.due)return 5;
+    if(row.waiting)return 4;
+    if(left===null || row.cost>left)return 3;
+    return row.reason==="target"?0:row.reason==="low"?1:2;
+  }
+  const steps=[];
+  while(pending.length){
+    pending.sort((a,b)=>a.tier-b.tier || rank(a)-rank(b) ||
+      (a.cost??Infinity)-(b.cost??Infinity) || a.item.name.localeCompare(b.item.name,"en"));
+    const {item,cost,due,waiting,reason,target}=pending.shift()!;
+    if(left===null || cost===null)left=null;
+    else left-=cost;
+    steps.push({item,remaining:left===null?null:left/10000,due,waiting,reason,target});
+  }
   return {receipt,steps};
 }
 
-export function nextUpgrade(plan:Plan,unit:Price["unit"]){
-  const {receipt,steps}=upgradeQueue(plan,unit);
+export function nextUpgrade(plan:Plan,unit:Price["unit"],now=Date.now()){
+  const {receipt,steps}=upgradeQueue(plan,unit,now);
   if(!steps.length)return null;
   if(receipt)return {kind:"receipt" as const,item:receipt};
-  const {item,remaining}=steps[0];
+  const {item,remaining,due,waiting,reason,target}=steps[0];
   if(priceNumber(item.amount)===null)return {kind:"quote" as const,item};
+  if(due)return {kind:"refresh" as const,item,remaining};
+  if(waiting && target?.gap!=null)return {kind:"wait" as const,item,gap:target.gap};
   if(remaining===null)return {kind:"budget" as const,item};
-  return {kind:remaining<0?"save" as const:"ready" as const,item,remaining};
+  return {kind:remaining<0?"save" as const:"ready" as const,item,remaining,reason};
 }
 
 // 首次报价没有对照价，单列金额。仅对同通货、已知前后报价的本轮复查项计算涨跌。

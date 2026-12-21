@@ -109,7 +109,8 @@ export function CharacterDashboard({character,index,jump}:{
         <span className={unknown || (after!==null&&after<0)?"text-amber-200":"text-zinc-300"}>{unknown?unknown+" unpriced":after===null?"Set budget →":"After plan · "+balance(after)}</span>
         {pick && <span className="col-span-full break-words text-cyan-100">
           {pick.kind==="receipt"?"Check past cost · ":"Next · "}{pick.item.name}
-          {pick.kind==="ready"?" · Fits budget":pick.kind==="save"?" · Short "+fmt(pick.remaining):
+          {pick.kind==="refresh"?" · Recheck price":pick.kind==="wait"?" · Above target by "+fmt(pick.gap):
+           pick.kind==="ready"?" · Fits budget"+(pick.reason==="target"?" · Target met":pick.reason==="low"?" · At saved low":""):pick.kind==="save"?" · Short "+fmt(pick.remaining):
             pick.kind==="quote"?" · Price needed":pick.kind==="budget"?" · Set budget":""}
         </span>}
       </span>)}

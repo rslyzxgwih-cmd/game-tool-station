@@ -18,7 +18,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>,now=Da
   const resume=ordered.find(r=>!resumeRanking(r,loadouts).blocked);
   // 沿用购买顺序扣减预算，各通货独立计算。只比较相邻的两次个人报价。
   const drops=shopping?currencies.flatMap(unit=>{
-    const {steps,receipt}=upgradeQueue(shopping,unit);
+    const {steps,receipt}=upgradeQueue(shopping,unit,now);
     return steps.flatMap(({item,remaining})=>{
       const {days,delta,due}=quoteStatus(item,now);
       const [latest,previous]=item.quotes??[];
@@ -37,7 +37,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>,now=Da
     // 已购价格缺失时不能给出可用余额，未购缺价只影响预计余额。
     const left=budget===null || items.some(i=>i.bought && !i.amount)?null:
       (Math.round(budget*10000)-Math.round(spent*10000))/10000;
-    return [{unit,budget,left,pick:nextUpgrade(shopping,unit),after:unknown?null:balance,unknown}];
+    return [{unit,budget,left,pick:nextUpgrade(shopping,unit,now),after:unknown?null:balance,unknown}];
   }):[];
   return {
     done:goals.filter(g=>g.done).length,next:goals.find(g=>!g.done)?.text,

@@ -89,20 +89,20 @@ function QuoteNote({item,now}:{item:Target;now:number}){
   </span>;
 }
 
-function PurchaseOrder({plan}:{plan:Plan}){
-  const queues=currencies.map(unit=>({unit,...upgradeQueue(plan,unit)})).filter(q=>q.steps.length);
+function PurchaseOrder({plan,now}:{plan:Plan;now:number}){
+  const queues=currencies.map(unit=>({unit,...upgradeQueue(plan,unit,now)})).filter(q=>q.steps.length);
   if(!queues.some(q=>q.steps.length>1))return null;
   return <details className="rounded-lg border border-white/15 bg-black/20 px-3">
     <summary className="cursor-pointer py-3 font-bold text-cyan-100">Plan purchase order · {queues.reduce((n,q)=>n+q.steps.length,0)} remaining</summary>
-    <p className="text-zinc-300">Each balance includes past purchases and every item above it in the same currency. Higher priorities come first, then the lowest known price. Edit a target below to change the order.</p>
+    <p className="text-zinc-300">Each balance includes past purchases and every item above it in the same currency. Higher priorities come first. Within each tier, affordable target hits and saved lows come first. Estimates include items still waiting for a better or newer price.</p>
     {queues.map(({unit,steps,receipt})=><div key={unit} className="my-4">
       <h3 className="font-bold text-amber-100">{unit}</h3>
       {receipt && <p className="break-words text-amber-200">Add the purchase cost for {receipt.name} to check balances.</p>}
       <ol className="divide-y divide-white/10">
-        {steps.map(({item,remaining},i)=><li key={item.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
+        {steps.map(({item,remaining,waiting,due},i)=><li key={item.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <div className="min-w-0 basis-48 grow break-words">
             <strong>{i+1}. {item.name}</strong>
-            <p className="text-xs text-zinc-300">{item.priority??"Standard"} · {item.amount||"Unpriced"}</p>
+            <p className="text-xs text-zinc-300">{item.priority??"Standard"} · {item.amount||"Unpriced"}{waiting?" · Above target":due && item.amount?" · Recheck price":""}</p>
           </div>
           <span className={remaining!==null && remaining>=0?"text-cyan-100":"text-amber-200"}>
             {remaining!==null?(remaining<0?"Short by ":"Left ")+fmt(Math.abs(remaining)):
@@ -132,7 +132,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [message,setMessage]=useState<ListMessage>("");
   const [error,setError]=useState("");
   const due=dueQuotes(plan,now).size;
-  const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
+  const picks=currencies.map(unit=>nextUpgrade(plan,unit,now)).filter(p=>p!==null);
   function track(event:"upgrade_review_reopen"|"upgrade_quotes_open"|"upgrade_quotes_apply"|"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done",isPersonal=personal){
     window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:isPersonal?"character":"shared"});
   }
@@ -267,7 +267,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         setShowPicks(!showPicks);
       }}>{showPicks?"Hide recommendations":"What should I upgrade next?"}</button>
       {showPicks && <>
-        <p className="my-3 text-zinc-300">One next step per currency. Essential comes first, then Standard, then Optional. Lowest known cost wins within each tier. Save for higher priorities before cheaper lower-tier items. Rankings use your priorities and saved prices only.</p>
+        <p className="my-3 text-zinc-300">One next step per currency. Essential comes first, then Standard, then Optional. Within each tier, affordable items meeting your target come first, then those at a low among your last six quotes. Lower cost breaks ties. Check live prices before buying.</p>
         <ul aria-live="polite" className="divide-y divide-white/10">
           {picks.map(p=><li key={p.item.unit} className="flex flex-wrap items-center gap-3 py-3">
             <div className="min-w-0 flex-1 basis-52">
@@ -276,18 +276,22 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
               <p className={p.kind==="ready"?"text-cyan-100":"text-amber-200"}>
                 {p.kind==="receipt"?"Enter the cost of this past purchase to check your balance.":
                  p.kind==="quote"?"Get a price for this priority tier first.":
+                 p.kind==="refresh"?"Confirm the saved price before buying. It is undated or due for review.":
+                 p.kind==="wait"?"Wait for "+p.item.buyAt+" or less · "+fmt(p.gap)+" above target.":
                  p.kind==="budget"?"Set a budget above to check whether you can afford this.":
                  p.kind==="save"?"Save "+fmt(-p.remaining)+" more for this target.":
-                 "Fits your budget · "+p.item.amount+" now · "+fmt(p.remaining)+" left after purchase."}
+                 (p.reason==="target"?"Target met · ":p.reason==="low"?"At saved low · ":"Lowest eligible cost · ")+"Fits your budget · "+p.item.amount+" now · "+fmt(p.remaining)+" left after purchase."}
               </p>
             </div>
             {p.kind==="ready" && <button className={primary} aria-label={"Mark "+p.item.name+" bought"} onClick={()=>toggle(p.item)}>Mark bought</button>}
-            <button className={btn} aria-label={"Review "+p.item.name} onClick={()=>edit(p.item)}>Review</button>
+            {p.kind==="refresh" || p.kind==="quote" || p.kind==="wait"?
+              <button className={btn} disabled={!!editing || (!personal && !!sharedError)} onClick={()=>openReview(plan,p.kind!=="wait")}>Review prices</button>:
+              <button className={btn} disabled={!!editing} aria-label={"Review "+p.item.name} onClick={()=>edit(p.item)}>Review</button>}
           </li>)}
         </ul>
       </>}
     </section>}
-    <PurchaseOrder key={String(personal)} plan={plan} />
+    <PurchaseOrder key={String(personal)} plan={plan} now={now} />
     {editing && draft.quotes && <p className="text-amber-200">Changing this target’s name or currency, or clearing its cost, resets its price history.</p>}
     <p className="text-xs text-zinc-300">Set an optional buy target for this item. Only manual quotes under 7 days old trigger a reminder here. Clear the target to turn it off. Changing currency clears both prices.</p>
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-3">

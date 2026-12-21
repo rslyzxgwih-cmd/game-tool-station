@@ -33,7 +33,7 @@ assert.throws(()=>savePlan(storage,bought,empty));
 assert.equal(store.get(listKey),"broken");
 console.log("Gear shopping list checks passed");
 
-const {nextUpgrade}=load("upgradePlan",shelf);
+const {nextUpgrade,upgradeQueue}=load("upgradePlan",shelf);
 const pick=(items,limit="10")=>nextUpgrade({items,budgets:{[ex]:limit}},ex);
 const essential={...row("Shield","8"),priority:"Essential"};
 const small=row("Belt","3"),paid=row("Boots","3",ex,true);
@@ -52,3 +52,15 @@ assert.equal(pick([row("Hat","5"),small]).item.name,"Belt");
 assert.equal(readPlan(JSON.stringify({items:[essential],budgets:{}})).items[0].priority,"Essential");
 assert.throws(()=>readPlan(JSON.stringify({items:[{...essential,priority:"Other"}],budgets:{}})));
 console.log("Priority, missing prices, paid targets and currency isolation passed");
+
+const queuePlan={items:[small,paid,essential,row("Gem","1",div)],budgets:{[ex]:"10",[div]:"1"}};
+const stepsFor=plan=>Array.from(upgradeQueue(plan,ex).steps,s=>[s.item.name,s.remaining]);
+assert.deepEqual(stepsFor(queuePlan),[["Shield",-1],["Belt",-4]]);
+assert.deepEqual(stepsFor(readPlan(JSON.stringify(queuePlan))),stepsFor(queuePlan));
+assert.deepEqual(stepsFor({...queuePlan,items:[small,paid,{...essential,bought:true}]}),[["Belt",-4]]);
+assert.deepEqual(stepsFor({...queuePlan,items:[small,{...essential,amount:""}]}),[["Shield",null],["Belt",null]]);
+assert.deepEqual(stepsFor({...queuePlan,items:[small,{...paid,amount:""}]}),[["Belt",null]]);
+assert.deepEqual(stepsFor({...queuePlan,budgets:{}}),[["Shield",null],["Belt",null]]);
+assert.deepEqual(stepsFor({items:[row("A","0.1"),row("B","0.2")],budgets:{[ex]:"0.3"}}),[["A",0.2],["B",0]]);
+assert.equal(upgradeQueue(queuePlan,div).steps[0].remaining,0);
+assert.equal(queuePlan.items[0],small);

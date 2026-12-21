@@ -4,7 +4,7 @@ import { roadmap } from "./roadmap";
 import { watchResults } from "./priceWatch";
 import { resumeRanking } from "./rankingArchive";
 import { currencies, priceNumber } from "./weaponShelf";
-import { totals } from "./upgradePlan";
+import { nextUpgrade, totals } from "./upgradePlan";
 
 export type GearDestination="shopping"|"gear"|"history"|"targets";
 export type Destination=GearDestination|"goals"|"skills";
@@ -24,7 +24,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>){
     // 已购价格缺失时不能给出可用余额，未购缺价只影响预计余额。
     const left=budget===null || items.some(i=>i.bought && !i.amount)?null:
       (Math.round(budget*10000)-Math.round(spent*10000))/10000;
-    return [{unit,budget,left,after:unknown?null:balance,unknown}];
+    return [{unit,budget,left,pick:nextUpgrade(shopping,unit),after:unknown?null:balance,unknown}];
   }):[];
   return {
     done:goals.filter(g=>g.done).length,next:goals.find(g=>!g.done)?.text,

@@ -41,10 +41,15 @@ export function CharacterDashboard({character,index,jump}:{
     </div>
     {!!d.balances.length && <button className="block w-full rounded-lg border border-white/10 bg-zinc-950/70 p-3 text-left hover:border-cyan-200" onClick={()=>go("shopping")}>
       <span className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-zinc-300">Personal budgets<span className="text-cyan-100">Manage →</span></span>
-      {d.balances.map(({unit,budget,left,after,unknown})=><span key={unit} className="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-2 text-xs tabular-nums sm:grid-cols-3">
+      {d.balances.map(({unit,budget,left,after,unknown,pick})=><span key={unit} className="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-2 text-xs tabular-nums sm:grid-cols-3">
         <strong className="col-span-2 sm:col-span-1">{unit}</strong>
         <span className={left!==null&&left<0?"text-amber-200":"text-white"}>{budget===null?"No budget set":left===null?"Check purchase costs":"Now · "+balance(left)}</span>
         <span className={unknown || (after!==null&&after<0)?"text-amber-200":"text-zinc-300"}>{unknown?unknown+" unpriced":after===null?"Set budget →":"After plan · "+balance(after)}</span>
+        {pick && <span className="col-span-full break-words text-cyan-100">
+          {pick.kind==="receipt"?"Check past cost · ":"Next · "}{pick.item.name}
+          {pick.kind==="ready"?" · Fits budget":pick.kind==="save"?" · Short "+fmt(pick.remaining):
+            pick.kind==="quote"?" · Price needed":pick.kind==="budget"?" · Set budget":""}
+        </span>}
       </span>)}
     </button>}
   </section>;

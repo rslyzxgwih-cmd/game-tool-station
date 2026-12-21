@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
-import { listKey, nextUpgrade, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+import { listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -33,6 +33,31 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
       {missingSpend?"Past purchase price missing":balance===null?"No budget set":(balance<0?"Short by ":"Left after plan ")+fmt(Math.abs(balance))}</p>
     {!!unknown && <p className="text-amber-200">{unknown} unpriced · excluded from totals</p>}
   </div>;
+}
+
+function PurchaseOrder({plan}:{plan:Plan}){
+  const queues=currencies.map(unit=>({unit,...upgradeQueue(plan,unit)})).filter(q=>q.steps.length);
+  if(!queues.some(q=>q.steps.length>1))return null;
+  return <details className="rounded-lg border border-white/15 bg-black/20 px-3">
+    <summary className="cursor-pointer py-3 font-bold text-cyan-100">Plan purchase order · {queues.reduce((n,q)=>n+q.steps.length,0)} remaining</summary>
+    <p className="text-zinc-300">Each balance includes past purchases and every item above it in the same currency. Higher priorities come first, then the lowest known price. Edit a target below to change the order.</p>
+    {queues.map(({unit,steps,receipt})=><div key={unit} className="my-4">
+      <h3 className="font-bold text-amber-100">{unit}</h3>
+      {receipt && <p className="break-words text-amber-200">Add the purchase cost for {receipt.name} to check balances.</p>}
+      <ol className="divide-y divide-white/10">
+        {steps.map(({item,remaining},i)=><li key={item.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <div className="min-w-0 basis-48 grow break-words">
+            <strong>{i+1}. {item.name}</strong>
+            <p className="text-xs text-zinc-300">{item.priority??"Standard"} · {item.amount||"Unpriced"}</p>
+          </div>
+          <span className={remaining!==null && remaining>=0?"text-cyan-100":"text-amber-200"}>
+            {remaining!==null?(remaining<0?"Short by ":"Left ")+fmt(Math.abs(remaining)):
+              !item.amount?"Price needed":receipt?"Check past cost":!plan.budgets[unit]?"Set budget":"Earlier price missing"}
+          </span>
+        </li>)}
+      </ol>
+    </div>)}
+  </details>;
 }
 
 export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
@@ -164,6 +189,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         </ul>
       </>}
     </section>}
+    <PurchaseOrder key={String(personal)} plan={plan} />
     <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
       <label className="min-w-0">Gear target
         <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>

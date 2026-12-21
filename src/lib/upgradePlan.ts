@@ -53,21 +53,30 @@ export function totals(plan:Plan,unit:Price["unit"]){
     balance:budget===null?null:(ticks(budget)-spent-planned)/10000};
 }
 
-// 每种通货只给出下一步，已购支出只扣一次。未标价的支出会使可用余额不确定。
-export function nextUpgrade(plan:Plan,unit:Price["unit"]){
+// 只对未购项排序。缺价会阻断本项和后续余额，不把未知金额当成零。
+export function upgradeQueue(plan:Plan,unit:Price["unit"]) {
   const rows=plan.items.filter(i=>i.unit===unit);
-  const pending=rows.filter(i=>!i.bought);
-  if(!pending.length)return null;
-  const spentUnknown=rows.find(i=>i.bought && !i.amount);
-  if(spentUnknown)return {kind:"receipt" as const,item:spentUnknown};
+  const receipt=rows.find(i=>i.bought && priceNumber(i.amount)===null);
   const rank=(i:Target)=>priorities.indexOf(i.priority??"Standard");
-  pending.sort((a,b)=>rank(a)-rank(b)||
+  const pending=rows.filter(i=>!i.bought).sort((a,b)=>rank(a)-rank(b)||
     (priceNumber(a.amount)??Infinity)-(priceNumber(b.amount)??Infinity)||a.name.localeCompare(b.name,"en"));
-  const item=pending[0];
-  const cost=priceNumber(item.amount);
-  if(cost===null)return {kind:"quote" as const,item};
   const budget=priceNumber(plan.budgets[unit]??"");
-  if(budget===null)return {kind:"budget" as const,item};
-  const remaining=(Math.round(budget*10000)-Math.round(totals(plan,unit).spent*10000)-Math.round(cost*10000))/10000;
+  let ticks=budget===null || receipt ? null : Math.round(budget*10000)-Math.round(totals(plan,unit).spent*10000);
+  const steps=pending.map(item=>{
+    const cost=priceNumber(item.amount);
+    if (ticks===null || cost===null) ticks=null;
+    else ticks-=Math.round(cost*10000);
+    return {item,remaining:ticks===null?null:ticks/10000};
+  });
+  return {receipt,steps};
+}
+
+export function nextUpgrade(plan:Plan,unit:Price["unit"]){
+  const {receipt,steps}=upgradeQueue(plan,unit);
+  if(!steps.length)return null;
+  if(receipt)return {kind:"receipt" as const,item:receipt};
+  const {item,remaining}=steps[0];
+  if(priceNumber(item.amount)===null)return {kind:"quote" as const,item};
+  if(remaining===null)return {kind:"budget" as const,item};
   return {kind:remaining<0?"save" as const:"ready" as const,item,remaining};
 }

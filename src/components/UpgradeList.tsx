@@ -3,14 +3,15 @@
 import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { QuoteReview } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
-import { quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
+import { useQuoteClock } from "./useQuoteClock";
+import { dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
 const primary=btn+" bg-amber-200 text-zinc-950";
 const fmt=(n:number)=>n.toLocaleString("en-US",{maximumFractionDigits:4});
 const blank={...emptyPrice,name:"",bought:false};
-export type ListActions={personal:()=>void;add:(name:string,price:Price)=>void};
+export type ListActions={personal:(reviewDue?:boolean)=>void;add:(name:string,price:Price)=>void};
 
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
@@ -31,7 +32,8 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
     {invalid && <p role="alert" className="text-amber-200">Use a positive number or zero, up to 4 decimals.</p>}
     <p className="mt-3 tabular-nums">Spent {fmt(spent)} · Planned {fmt(planned)}</p>
     <p className={balance!==null && balance<0?"text-amber-200":"text-cyan-100"}>
-      {missingSpend?"Past purchase price missing":balance===null?"No budget set":(balance<0?"Short by ":"Left after plan ")+fmt(Math.abs(balance))}</p>
+      {missingSpend?"Past purchase price missing":balance===null?"No budget set":
+        (unknown?"Priced items only · ":"")+(balance<0?"Short by ":unknown?"Left ":"Left after plan ")+fmt(Math.abs(balance))}</p>
     {!!unknown && <p className="text-amber-200">{unknown} unpriced · excluded from totals</p>}
   </div>;
 }
@@ -72,14 +74,9 @@ function PurchaseOrder({plan}:{plan:Plan}){
 export type ListOwner={name:string;plan?:Plan;temporary:boolean;save:(next:Plan)=>void};
 
 export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}){
-  const [now,setNow]=useState(()=>Date.now());
-  useEffect(()=>{
-    const refresh=()=>setNow(Date.now());
-    document.addEventListener("visibilitychange",refresh);
-    const timer=setInterval(refresh,60000);
-    return ()=>{document.removeEventListener("visibilitychange",refresh);clearInterval(timer);};
-  },[]);
-  const [review,setReview]=useState<Plan|null>(null);
+  const now=useQuoteClock();
+  const [reviewBlocked,setReviewBlocked]=useState(false);
+  const [review,setReview]=useState<{initial:Plan;onlyDue:boolean;openedAt:number}|null>(null);
   const [showPicks,setShowPicks]=useState(false);
   const [personal,setPersonal]=useState(!!owner);
   const [shared,setShared]=useState<Plan>(()=>readPlan(null));
@@ -90,10 +87,15 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [removing,setRemoving]=useState("");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const due=plan.items.filter(item=>quoteStatus(item,now).due).length;
+  const due=dueQuotes(plan,now).size;
   const picks=currencies.map(unit=>nextUpgrade(plan,unit)).filter(p=>p!==null);
-  function track(event:"upgrade_quotes_open"|"upgrade_quotes_apply"|"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done"){
-    window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:personal?"character":"shared"});
+  function track(event:"upgrade_quotes_open"|"upgrade_quotes_apply"|"upgrade_suggest"|"upgrade_target_add"|"upgrade_pick_done",isPersonal=personal){
+    window.gtag?.("event",event,{tool:owner?"support_gems":"weapon_dps",list_scope:isPersonal?"character":"shared"});
+  }
+  function openReview(initial:Plan,onlyDue:boolean,isPersonal=personal){
+    setReviewBlocked(false);
+    setReview({initial,onlyDue,openedAt:Date.now()});
+    track("upgrade_quotes_open",isPersonal);
   }
   function edit(item:Target){
     setEditing(item.name);setDraft(item);setError("");setMessage("Editing "+item.name);
@@ -122,7 +124,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       if(personal && owner)owner.save(readPlan(JSON.stringify(next)));
       else setShared(savePlan(localStorage,plan,next));
       if(next.items.every(i=>i.bought))setShowPicks(false);
-      setNow(Date.now());setMessage(msg);setRemoving("");setError("");return true;
+      setReviewBlocked(false);setMessage(msg);setRemoving("");setError("");return true;
     }catch{setError("Could not save. Reload to check for changes or check browser storage.");return false;}
   }
   function submit(target:Target,original="",manual=false){
@@ -138,13 +140,19 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(ok && !original)track("upgrade_target_add");
     return ok;
   }
-  useImperativeHandle(ref,()=>({personal(){
-    if(!owner || personal)return;
-    if(editing || draft.name || draft.amount || document.querySelector("#upgrade-list [data-budget-dirty=true]")){
-      setMessage("Finish or cancel shared edits, then select "+owner.name+" to view the personal list.");
+  useImperativeHandle(ref,()=>({personal(reviewDue=false){
+    if(!owner || (personal && !reviewDue))return;
+    if(editing || (!personal && (draft.name || draft.amount || draft.priority || removing)) ||
+        document.querySelector("#upgrade-list [data-budget-dirty=true]")){
+      setError("");
+      setReviewBlocked(true);
       return;
     }
-    reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
+    setReviewBlocked(false);
+    if(!personal){
+      reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
+    }
+    if(reviewDue && owner.plan)openReview(owner.plan,true,true);
   },add(name,price){
     submit({...price,name,bought:false});
     document.getElementById("upgrade-list")?.focus();
@@ -155,11 +163,15 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <h2 className="text-xl font-bold">Gear shopping list</h2>
       <span className="rounded-full bg-cyan-200/10 px-3 py-1 font-semibold text-cyan-100">{done} of {plan.items.length} bought</span>
     </div>
+    {reviewBlocked && <div className="flex items-center gap-2 rounded border border-amber-200/40 p-2 text-amber-100" role="alert">
+      <p>Finish or cancel list edits and set any changed budgets, then try the dashboard shortcut again.</p>
+      <button className={btn} onClick={()=>setReviewBlocked(false)}>Dismiss</button>
+    </div>}
     {owner?<div className="space-y-2">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Shopping list scope">
         {[true,false].map(isOwn=><button key={String(isOwn)} aria-pressed={personal===isOwn}
           className={(personal===isOwn?primary:btn)+" min-w-0 break-words"}
-          onClick={()=>{if(personal!==isOwn){reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
+          onClick={()=>{if(personal!==isOwn){setReviewBlocked(false);reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
           {isOwn?owner.name:"Shared · all characters"}</button>)}
       </div>
       {personal && owner.temporary && <p role="alert" className="text-amber-200">Temporary changes only. Export this character before leaving.</p>}
@@ -184,11 +196,11 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     </div>
     {!!picks.length && <div>
       <button className={btn+" w-full text-cyan-100 disabled:opacity-60"} disabled={!!editing || (!personal && !!sharedError)}
-        onClick={()=>{setReview(plan);track("upgrade_quotes_open");}}>Review prices · {plan.items.length-done} pending</button>
+        onClick={()=>openReview(plan,false)}>Review prices · {plan.items.length-done} pending</button>
       {due>0 && <p className="mt-2 text-xs text-amber-200">{due} to review · Missing price, unknown date or at least 7 days old</p>}
       {editing && <p className="mt-1 text-zinc-300">Save or cancel your edit before reviewing prices.</p>}
     </div>}
-    {review && <QuoteReview initial={review} current={plan} close={()=>setReview(null)}
+    {review && <QuoteReview {...review} current={plan} close={()=>setReview(null)}
       apply={(next,count)=>{
         if(!save(next,count===1?"Reviewed 1 price.":"Reviewed "+count+" prices."))return false;
         track("upgrade_quotes_apply");

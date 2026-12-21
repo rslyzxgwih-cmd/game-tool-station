@@ -1,3 +1,4 @@
+import { useQuoteClock } from "./useQuoteClock";
 import type { Character } from "@/lib/characters";
 import type { Entry } from "@/lib/planner";
 import { dashboardData, type Destination } from "@/lib/dashboard";
@@ -9,7 +10,8 @@ const balance=(n:number)=>n<0?"Short "+fmt(n):fmt(n)+" left";
 export function CharacterDashboard({character,index,jump}:{
   character:Character;index:Map<string,Entry>;jump:(key:Destination)=>void;
 }){
-  const d=dashboardData(character,index);
+  const now=useQuoteClock();
+  const d=dashboardData(character,index,now);
   function go(key:Destination){
     jump(key);
     window.gtag?.("event","character_dashboard_open",{tool:"support_gems",destination:key});
@@ -39,6 +41,11 @@ export function CharacterDashboard({character,index,jump}:{
       {shortcut(d.watchCount?"targets":"gear","Price targets",d.watchCount?d.met+"/"+d.watchCount+" met":"Track a price",
         d.firstHit?"Saved quote · "+d.firstHit:d.unverified?d.unverified+" to verify":d.watchCount?"Above target":"Rank two saved loadouts",d.met>0)}
     </div>
+    {d.dueCount>0 && <button onClick={()=>go("quotes")}
+      className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200/40 bg-amber-200/10 p-3 text-left text-amber-100 hover:border-amber-200">
+      <strong>{countLabel(d.dueCount,"price")} to review</strong>
+      <span className="text-xs">Review now →</span>
+    </button>}
     {!!d.balances.length && <button className="block w-full rounded-lg border border-white/10 bg-zinc-950/70 p-3 text-left hover:border-cyan-200" onClick={()=>go("shopping")}>
       <span className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-zinc-300">Personal budgets<span className="text-cyan-100">Manage →</span></span>
       {d.balances.map(({unit,budget,left,after,unknown,pick})=><span key={unit} className="mt-2 grid grid-cols-2 gap-1 border-t border-white/10 pt-2 text-xs tabular-nums sm:grid-cols-3">

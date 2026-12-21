@@ -4,12 +4,12 @@ import { roadmap } from "./roadmap";
 import { watchResults } from "./priceWatch";
 import { resumeRanking } from "./rankingArchive";
 import { currencies, priceNumber } from "./weaponShelf";
-import { nextUpgrade, totals } from "./upgradePlan";
+import { dueQuotes, nextUpgrade, totals } from "./upgradePlan";
 
-export type GearDestination="shopping"|"gear"|"history"|"targets";
+export type GearDestination="shopping"|"quotes"|"gear"|"history"|"targets";
 export type Destination=GearDestination|"goals"|"skills";
 
-export function dashboardData(character:Character,index:Map<string,Entry>){
+export function dashboardData(character:Character,index:Map<string,Entry>,now=Date.now()){
   const {goals,plans,shopping,rankings=[],loadouts=[],watches=[]}=character;
   const route=roadmap(index,plans,character.level);
   const results=watchResults(watches,rankings,loadouts);
@@ -29,6 +29,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>){
   return {
     done:goals.filter(g=>g.done).length,next:goals.find(g=>!g.done)?.text,
     missing:route.missing.length,groups:route.groups.length,nextLevel:route.future[0]?.target,
+    dueCount:shopping?dueQuotes(shopping,now).size:0,
     bought:shopping?.items.filter(i=>i.bought).length??0,items:shopping?.items.length??0,
     met:met.length,firstHit:met[0]?.w.item.name,unverified:results.filter(r=>r.reason).length,
     watchCount:watches.length,sets:loadouts.length,records:rankings.length,resume,balances

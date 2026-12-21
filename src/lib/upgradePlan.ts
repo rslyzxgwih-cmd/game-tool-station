@@ -48,6 +48,10 @@ export function quoteStatus(item:Target,now:number){
   return {days,delta,due:!item.bought && (days===null || days>=7)};
 }
 
+export function dueQuotes(plan:Plan,now:number){
+  return new Set(plan.items.filter(item=>quoteStatus(item,now).due).map(item=>item.name));
+}
+
 export function readPlan(raw:string|null):Plan{
   if(raw===null)return {items:[],budgets:{}};
   const data=JSON.parse(raw);

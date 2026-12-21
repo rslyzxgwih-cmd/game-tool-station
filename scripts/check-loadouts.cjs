@@ -330,8 +330,8 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   const skill={name:"A",slug:"a",level:12,supports:["X","Y"]},index=new Map([["a",skill]]);
   const record={title:"Trial",time:1,base:left,pinned:true,start:"100",rows:[{item:right,dps:"150",prices:{[ex]:"10"}}]};
   const watch={base:left,item:right,from:"100",to:"150",unit:ex,target:"10"};
-  const items=[{unit:ex,bought:true,amount:"0.1"},{unit:ex,bought:false,amount:"0.2"},
-    {unit:div,bought:false,amount:""},{unit:chaos,bought:true,amount:""}];
+  const items=[{name:"Boots",unit:ex,bought:true,amount:"0.1"},{name:"Belt",unit:ex,bought:false,amount:"0.2"},
+    {name:"Ring",unit:div,bought:false,amount:""},{name:"Shield",unit:chaos,bought:true,amount:""}];
   const char={...initial,plans:[{slug:"a",found:["X"]}],goals:[{text:"Done",done:true},{text:"Next",done:false}],
     shopping:{items,budgets:{[ex]:"0.3",[div]:"0",[chaos]:"5"}},loadouts:[left,right],rankings:[record],watches:[watch]};
   const d=dashboardData(char,index);
@@ -343,6 +343,8 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(d.firstHit,right.name);
   assert.equal(d.resume.title,"Trial");
   assert.equal(d.bought,2);
+  assert.equal(d.dueCount,2);
+  assert.equal(dashboardData(initial,index).dueCount,0);
   assert.equal(d.balances[0].pick.kind,"ready");
   assert.equal(d.balances[1].pick.kind,"quote");
   assert.equal(d.balances[2].pick,null);

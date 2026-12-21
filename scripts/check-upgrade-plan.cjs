@@ -117,3 +117,12 @@ const restoreQuotes=quotes=>readPlan(JSON.stringify({items:[{...latest,quotes}],
 assert.equal(restoreQuotes(latest.quotes).items[0].quotes.length,quoteLimit);
 for(const quotes of [[],null,[...latest.quotes,...latest.quotes],[{amount:"9",at:null}],[{amount:"9",at:-1}],[{amount:"3",at:t0}],[{amount:"",at:t0}]])assert.throws(()=>restoreQuotes(quotes));
 console.log("Quote review reminders, confirmations, legacy prices and history limits passed");
+
+const {dueQuotes}=load("upgradePlan",shelf);
+const duePlan={items:[firstQuote,paid,row("Hat",""),row("Ring","1",div)],budgets:{[ex]:"10"}};
+assert.deepEqual([...dueQuotes(duePlan,t0+week-1)],["Hat","Ring"]);
+assert.deepEqual([...dueQuotes(duePlan,t0+week)],["Belt","Hat","Ring"]);
+const refreshed=reviewPrices(duePlan,new Map([["Hat","2"]]),new Set(["Ring"]),t0+week-1).preview;
+assert.equal(dueQuotes(refreshed,t0+week-1).size,0);
+assert.equal(upgradeQueue(refreshed,ex).steps.at(-1).remaining,2);
+assert.deepEqual([...dueQuotes(refreshed,t0+week)],["Belt"]);

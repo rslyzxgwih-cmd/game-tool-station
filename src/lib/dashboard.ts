@@ -4,7 +4,7 @@ import { roadmap } from "./roadmap";
 import { watchResults } from "./priceWatch";
 import { resumeRanking } from "./rankingArchive";
 import { currencies, priceNumber } from "./weaponShelf";
-import { dueQuotes, nextUpgrade, quoteStatus, reviewedCount, totals, upgradeQueue } from "./upgradePlan";
+import { buyStatus, dueQuotes, nextUpgrade, quoteStatus, reviewedCount, totals, upgradeQueue } from "./upgradePlan";
 
 export type GearDestination="shopping"|"summary"|"quotes"|"gear"|"history"|"targets";
 export type Destination=GearDestination|"goals"|"skills";
@@ -42,6 +42,7 @@ export function dashboardData(character:Character,index:Map<string,Entry>,now=Da
   return {
     done:goals.filter(g=>g.done).length,next:goals.find(g=>!g.done)?.text,
     missing:route.missing.length,groups:route.groups.length,nextLevel:route.future[0]?.target,
+    buyHits:shopping?.items.filter(item=>buyStatus(item,now)?.met)??[],
     drops,
     review:shopping?.lastReview?{...shopping.lastReview,count:reviewedCount(shopping.lastReview)}:null,
     dueCount:shopping?dueQuotes(shopping,now).size:0,

@@ -343,6 +343,11 @@ console.log("Upgrade draft validation, isolated backup, rename, changed baseline
   assert.equal(d.drops.length,0);
   assert.equal(drops(reviewed).length,1);
   const drop=drops(reviewed)[0];
+  const buyChar={...char,shopping:{...reviewed,items:reviewed.items.map(i=>({...i,buyAt:"0.1"}))}};
+  assert.equal(dashboardData(buyChar,index,at).buyHits.length,1);
+  assert.equal(dashboardData(buyChar,index,at).buyHits[0].name,"Belt");
+  assert.equal(dashboardData(buyChar,index,at+604800000).buyHits.length,0);
+  assert.equal(dashboardData(initial,index).buyHits.length,0);
   assert.equal(drop.name,"Belt");
   assert.equal(drop.saving,0.1);
   assert.equal(drop.remaining,0.1);

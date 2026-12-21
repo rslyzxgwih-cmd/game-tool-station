@@ -46,6 +46,19 @@ export function CharacterDashboard({character,index,jump}:{
       <strong>{countLabel(d.dueCount,"price")} to review</strong>
       <span className="text-xs">Review now →</span>
     </button>}
+    {d.buyHits.length>0 && <section className="rounded-lg border border-amber-200/40 bg-amber-100/10 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <strong className="text-amber-100">{countLabel(d.buyHits.length,"buy target")} met · Personal list</strong>
+        <button className="min-h-11 text-xs text-cyan-100 underline" onClick={()=>go("shopping")}>Open list →</button>
+      </div>
+      <p className="text-xs text-zinc-300">Saved quotes under 7 days old. Check the live price and your budget before buying.</p>
+      <ul className="mt-1 max-h-44 divide-y divide-white/10 overflow-y-auto">
+        {d.buyHits.map(item=><li key={item.name} className="flex flex-wrap justify-between gap-x-2 py-2 text-xs">
+          <strong className="min-w-0 break-words">{item.name}</strong>
+          <span className="break-words tabular-nums">{fmt(Number(item.amount))} {item.unit} · Target ≤ {fmt(Number(item.buyAt))}</span>
+        </li>)}
+      </ul>
+    </section>}
     {d.drops.length>0 && <details className="rounded-lg border border-emerald-200/30 bg-emerald-950/30 px-3"
       onToggle={event=>{if(event.currentTarget.open)window.gtag?.("event","character_dashboard_open",{tool:"support_gems",destination:"price_drops"});}}>
       <summary className="cursor-pointer py-3 text-emerald-100">

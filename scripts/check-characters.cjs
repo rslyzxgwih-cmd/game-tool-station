@@ -110,7 +110,7 @@ console.log("Character shopping list isolation, validation and backups passed");
   console.log("Homepage summary: active character, legacy, empty, corrupt and private goal text passed");
 }
 
-const historyShopping={...shopping,items:[{...shopping.items[0],bought:false,quotes:[{amount:"12.5",at:1700000000000},{amount:"13",at:null}]}]};
+const historyShopping={...shopping,items:[{...shopping.items[0],buyAt:"12.5",bought:false,quotes:[{amount:"12.5",at:1700000000000},{amount:"13",at:null}]}]};
 assert.deepEqual(roundTrip({...library.characters[0],shopping:historyShopping}).shopping,historyShopping);
 
 const withReview={...historyShopping,lastReview:{at:1700000000000,impacts:[

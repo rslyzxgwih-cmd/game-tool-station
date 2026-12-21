@@ -78,6 +78,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
                   <strong>{item.name}</strong>
                   <span className="block text-xs text-zinc-300">{item.priority??"Standard"} · {item.amount?"Was "+item.amount:"Unpriced"}</span>
                   <span className="block text-xs text-zinc-300">{!item.amount?"Needs a quote":status.days===null?"Date unknown":status.days===0?"Checked within 24h":"Checked "+status.days+"d ago"}{status.due && " · Due"}</span>
+                  {item.buyAt && <span className="block text-xs text-amber-100">Buy at ≤ {fmt(Number(item.buyAt))}</span>}
                   {diff!==undefined && <span className={diff===null || diff<0?"text-cyan-200":"text-amber-200"}>
                     {diff===null?"New quote":diff===0?"Confirmed":(diff<0?"Down ":"Up ")+fmt(diff)}
                   </span>}

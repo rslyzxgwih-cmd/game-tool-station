@@ -4,7 +4,7 @@ export const listKey="poe2-upgrades-v1";
 export const priorities=["Essential","Standard","Optional"] as const;
 type Quote={amount:string;at:number|null};
 export const quoteLimit=6;
-export type Target=Price & {quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
+export type Target=Price & {buyAt?:string;quotes?:Quote[];priority?:typeof priorities[number];name:string; bought:boolean};
 export type LastReview={at:number;impacts:QuoteImpact[]};
 export type Plan={lastReview?:LastReview;items:Target[]; budgets:Partial<Record<Price["unit"],string>>};
 
@@ -49,6 +49,17 @@ export function quoteStatus(item:Target,now:number){
   return {days,delta,due:!item.bought && (days===null || days>=7)};
 }
 
+// 目标价只和未过期的同通货手动报价比较。零是有效价格。
+export function buyStatus(item:Target,now:number){
+  if(item.bought || !item.buyAt)return null;
+  const cost=priceNumber(item.amount);
+  const limit=priceNumber(item.buyAt);
+  if(limit===null)return null;
+  if(cost===null || quoteStatus(item,now).due)return {limit,met:false,gap:null};
+  const gap=(ticks(cost)-ticks(limit))/10000;
+  return {limit,met:gap<=0,gap};
+}
+
 export function dueQuotes(plan:Plan,now:number){
   return new Set(plan.items.filter(item=>quoteStatus(item,now).due).map(item=>item.name));
 }
@@ -68,7 +79,10 @@ export function readPlan(raw:string|null):Plan{
       !currencies.includes(unit)||typeof bought!=="boolean")throw Error("Invalid item");
     used.add(nameId(name));
     const quotes=readQuotes(item);
-    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
+    let buyAt="";
+    // 可选提醒损坏时保留其他装备、报价和预算。
+    try{if(item.buyAt!==undefined)buyAt=amount(item.buyAt);}catch{buyAt="";}
+    return {name:name.trim(),unit,bought,amount:amount(item.amount),...(buyAt?{buyAt}:{}),...(priority?{priority}:{}),...(quotes?{quotes}:{})};
   });
   const lastReview=readLastReview(data.lastReview);
   return {items,budgets,...(lastReview?{lastReview}:{})};

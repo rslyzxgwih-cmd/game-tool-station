@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
+import { buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -71,6 +71,14 @@ function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:
         (unknown?"Priced items only · ":"")+(balance<0?"Short by ":unknown?"Left ":"Left after plan ")+fmt(Math.abs(balance))}</p>
     {!!unknown && <p className="text-amber-200">{unknown} unpriced · excluded from totals</p>}
   </div>;
+}
+
+function BuyNote({item,now}:{item:Target;now:number}){
+  const status=buyStatus(item,now);
+  if(!status)return null;
+  return <span className={status.met?"block text-xs font-bold text-amber-100":"block text-xs text-zinc-300"}>
+    Buy at ≤ {fmt(status.limit)} {item.unit} · {status.met?"Target met":status.gap===null?"Check price":fmt(status.gap)+" above target"}
+  </span>;
 }
 
 function QuoteNote({item,now}:{item:Target;now:number}){
@@ -170,6 +178,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     }
     if(!original && plan.items.length>=50){setError("List full. Remove an item first.");return;}
     try{priceNumber(target.amount);}catch{setError("Enter a non-negative cost with up to 9 whole digits and 4 decimals.");return;}
+    try{priceNumber(target.buyAt??"");}catch{setError("Enter a non-negative buy target with up to 9 whole digits and 4 decimals, or leave it blank.");return;}
     if(manual)target=recordQuote(plan.items.find(i=>i.name===original),target,Date.now());
     const items=original?plan.items.map(i=>i.name===original?target:i):[target,...plan.items];
     const ok=save({...plan,items},target.name+(original?" updated.":" added to your list."));
@@ -178,7 +187,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   }
   useImperativeHandle(ref,()=>({personal(destination){
     if(!owner || (personal && destination==="shopping"))return;
-    if(editing || (!personal && (draft.name || draft.amount || draft.priority || removing)) ||
+    if(editing || (!personal && (draft.name || draft.amount || draft.buyAt || draft.priority || removing)) ||
         document.querySelector("#upgrade-list [data-budget-dirty=true]")){
       setError("");
       setReviewBlocked(true);
@@ -280,15 +289,19 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     </section>}
     <PurchaseOrder key={String(personal)} plan={plan} />
     {editing && draft.quotes && <p className="text-amber-200">Changing this target’s name or currency, or clearing its cost, resets its price history.</p>}
-    <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <p className="text-xs text-zinc-300">Set an optional buy target for this item. Only manual quotes under 7 days old trigger a reminder here. Clear the target to turn it off. Changing currency clears both prices.</p>
+    <div id="upgrade-editor" className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-3">
       <label className="min-w-0">Gear target
         <input className={field} maxLength={60} placeholder="Boots · 30% movement speed" value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/>
       </label>
       <label className="min-w-0">Net upgrade cost
         <input className={field} inputMode="decimal" maxLength={24} placeholder="Unknown" value={draft.amount} onChange={e=>setDraft({...draft,amount:e.target.value})}/>
       </label>
+      <label className="min-w-0">Buy at or below
+        <input className={field} inputMode="decimal" maxLength={24} placeholder={"Optional · "+draft.unit} value={draft.buyAt??""} onChange={e=>setDraft({...draft,buyAt:e.target.value})}/>
+      </label>
       <label>Target currency
-        <select className={field} value={draft.unit} onChange={e=>setDraft({...draft,unit:e.target.value as Price["unit"],amount:""})}>
+        <select className={field} value={draft.unit} onChange={e=>setDraft({...draft,unit:e.target.value as Price["unit"],amount:"",buyAt:""})}>
           {currencies.map(c=><option key={c}>{c}</option>)}
         </select>
       </label>
@@ -311,6 +324,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
             onChange={()=>toggle(item)}/>
           <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
             <span className="block text-zinc-300">{item.amount||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span>
+            <BuyNote item={item} now={now}/>
             {!item.bought && item.amount && <QuoteNote item={item} now={now}/>}
           </span>
         </label>

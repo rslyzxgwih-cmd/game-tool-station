@@ -16,7 +16,28 @@ function costText(a:number,b:number,price:Price){
   return value+" "+price.unit+" per extra DPS";
 }
 
-export function WeaponShelf({items,price,setPrice,restore}:{
+function ShoppingTarget({price,invalid,add}:{price:Price;invalid:boolean;add:(name:string,price:Price)=>boolean}){
+  const [label,setLabel]=useState("");
+  return <form className="mt-4 border-t border-amber-200/20 pt-3" onSubmit={e=>{
+    e.preventDefault();
+    if(!invalid && nameId(label) && add(label.trim(),price))setLabel("");
+  }}>
+    <div className="flex flex-wrap items-end gap-2">
+      <label className="min-w-0 flex-1 basis-48">Name for Weapon B
+        <input className={input} maxLength={40} value={label} placeholder="Bossing crossbow"
+          onChange={e=>setLabel(e.target.value)}/>
+      </label>
+      <button className={button+" text-cyan-100"} disabled={invalid || !nameId(label)}>Add B to shopping list</button>
+    </div>
+    <p className="mt-2 break-words text-xs leading-5 text-zinc-300">
+      Shared list on this device · {invalid?"Check the net cost above.":price.amount.trim()?price.amount.trim()+" "+price.unit:"Unpriced"}.
+      Save the comparison separately to restore both weapons.
+    </p>
+  </form>;
+}
+
+export function WeaponShelf({items,price,setPrice,restore,demo}:{
+  demo:boolean;
   items:Weapon[];price:Price;setPrice:(p:Price)=>void;
   restore:(items:Weapon[],price:Price)=>void;
 }){
@@ -73,6 +94,8 @@ export function WeaponShelf({items,price,setPrice,restore}:{
       <button className={button+" bg-amber-200 text-zinc-950"} disabled={invalid}
         onClick={()=>write(s=>({...s,history:[{time:Date.now(),a:items[0],b:items[1],price},...s.history].slice(0,10)}),"Comparison saved in this browser.")}>Save comparison</button>
       <span className="ml-2 text-xs text-zinc-300">Latest 10 saves</span>
+      {!demo && <ShoppingTarget key={JSON.stringify(items[1])} price={price} invalid={invalid}
+        add={(name,cost)=>list.current?.add(name,cost)??false}/>}
     </section>:null}
     <section className="rounded-xl border border-white/15 bg-zinc-900/60 p-4">
       <h2 className="text-lg font-bold">Favorite weapons · {shelf.favorites.length}/30</h2>

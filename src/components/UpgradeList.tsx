@@ -46,7 +46,7 @@ function LastReviewPanel({review,justApplied,reopen,clear,requested,handled}:{
     </div>}
   </section>;
 }
-export type ListActions={personal:(destination:"shopping"|"quotes"|"summary")=>void;add:(name:string,price:Price)=>void};
+export type ListActions={personal:(destination:"shopping"|"quotes"|"summary")=>void;add:(name:string,price:Price)=>boolean};
 
 function Budget({unit,plan,save}:{unit:Price["unit"];plan:Plan;save:(p:Plan,msg:string)=>boolean}){
   const [value,setValue]=useState(plan.budgets[unit]??"");
@@ -232,8 +232,9 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       else setMessage("No prices need review for this character.");
     }
   },add(name,price){
-    submit({...price,name,bought:false});
+    const added=submit({...price,name,bought:false});
     document.getElementById("upgrade-list")?.focus();
+    return !!added;
   }}));
   const visibleRows=shoppingRows(plan,view);
   const done=plan.items.filter(i=>i.bought).length;

@@ -124,7 +124,7 @@ export function WeaponDps() {
         </div>
       </> : <p>Complete both weapons to compare total DPS and see which damage types change.</p>}
     </div>
-    <WeaponShelf items={items} price={price} setPrice={setPrice} restore={(saved,cost)=>{
+    <WeaponShelf demo={demo} items={items} price={price} setPrice={setPrice} restore={(saved,cost)=>{
       setItems(saved);setPrice(cost);setDemo(false);setSession(s=>s+1);
     }}/>
   </section>;

@@ -115,3 +115,32 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   assert.equal(comparisons,1);
   assert.deepEqual(events,["weapon_dps_calculate","weapon_dps_compare"]);
 }
+
+// 模拟候选武器直接加入清单。保存失败保留输入，成功才清空。
+{
+  const source=fs.readFileSync("src/components/WeaponShelf.tsx","utf8");
+  const code=source.slice(source.indexOf("function ShoppingTarget"),source.indexOf("export function WeaponShelf"));
+  const forms=[];
+  let label="",accepted=false;
+  const jsx=(type,props)=>{if(type==="form")forms.push(props);};
+  const env={require:()=>({jsx,jsxs:jsx}),exports:{},button:"",input:"",nameId:s=>s.trim(),
+    useState:()=>[label,v=>{label=v}]};
+  require("node:vm").runInNewContext(ts.transpileModule(code+"\nexport { ShoppingTarget };",{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}
+  }).outputText,env);
+  const attempts=[];
+  function send(amount,invalid=false){
+    env.exports.ShoppingTarget({price:{unit:"Chaos",amount},invalid,add:(name,p)=>{
+      attempts.push([name,p.amount,p.unit]);return accepted;
+    }});
+    forms.pop().onSubmit({preventDefault(){}});
+  }
+  label="  ";send("3");
+  label="  Bow  ";send("-1",true);
+  assert.equal(attempts.length,0);
+  send("12.5");assert.equal(label,"  Bow  ");
+  accepted=true;send("0");assert.equal(label,"");
+  label="Crossbow";send("");
+  assert.deepEqual(attempts,[["Bow","12.5","Chaos"],["Bow","0","Chaos"],["Crossbow","","Chaos"]]);
+  assert(source.includes("!demo && <ShoppingTarget"));
+}

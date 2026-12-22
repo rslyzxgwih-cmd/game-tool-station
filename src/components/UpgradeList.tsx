@@ -108,10 +108,14 @@ function PurchaseProgress({plan,done}:{plan:Plan;done:number}){
   </div>;
 }
 
-function QuoteNote({item,now}:{item:Target;now:number}){
+function QuoteNote({item,now,showDrop}:{item:Target;now:number;showDrop:boolean}){
   const {days,delta,due}=quoteStatus(item,now);
   return <span className={due?"block text-xs text-amber-200":"block text-xs text-cyan-100"}>
+    {showDrop && item.quotes?.[1] && <strong className="block tabular-nums">
+      {fmt(Number(item.quotes[1].amount))} → {fmt(Number(item.amount))} {item.unit}
+    </strong>}
     {days===null?"Date unknown":days===0?"Checked within 24h":"Checked "+days+"d ago"}
+    {due && " · Recheck price"}
     {delta===null?"":delta===0?" · Unchanged":(delta>0?" · Up ":" · Down ")+fmt(Math.abs(delta))}
   </span>;
 }
@@ -370,7 +374,10 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           {mode} · {shoppingRows(plan,mode).length}
         </button>)}
       </div>
-      <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."} Unpriced includes pending targets without a quote. Budgets cover the full list.</p>
+      <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."}
+        {" "}{view==="Price drops"
+          ?"Pending targets where your latest quote is lower than the previous one. Recheck older prices before buying."
+          :"Unpriced includes pending targets without a quote."} Budgets cover the full list.</p>
     </div>}
     <ul ref={rows} key={view} className="max-h-96 divide-y divide-white/10 overflow-y-auto">
       {visibleRows.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
@@ -380,7 +387,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
           <span className="min-w-0 break-words"><strong className={item.bought?"text-zinc-400 line-through":""}>{item.name}</strong>
             <span className="block text-zinc-300">{item.bought?"Paid · ":""}{itemCost(item)||"Unpriced"} · {item.unit} · {item.priority??"Standard"}</span>
             <BuyNote item={item} now={now}/>
-            {!item.bought && item.amount && <QuoteNote item={item} now={now}/>}
+            {!item.bought && item.amount && <QuoteNote item={item} now={now} showDrop={view==="Price drops"}/>}
           </span>
         </label>
         <button className={btn} aria-label={"Edit "+item.name} onClick={()=>edit(item)}>Edit</button>

@@ -313,3 +313,25 @@ assert.equal(names("All"),"Paid,Free,Ring,Boots");
   assert.equal(legacyTrend.points[0].at,null);
   assert.equal(item.quotes[0].amount,"7.5");
 }
+
+// 降价按最后两次同通货报价判定。已购、缺价、同价确认或更换通货均不列入。
+{
+  const base=recordQuote(undefined,row("Crossbow","12.5"),t0);
+  const drop=recordQuote(base,{...base,amount:"10"},t0+1);
+  const drops=item=>shoppingRows({items:[item],budgets:{}},"Price drops").length;
+  assert.equal(drops(base),0);
+  assert.equal(drops(drop),1);
+  assert.equal(drops({...drop,bought:true}),0);
+  assert.equal(drops(recordQuote(drop,{...drop,amount:"11"},t0+2)),0);
+  assert.equal(drops(recordQuote(drop,drop,t0+2,true)),0);
+  assert.equal(drops(recordQuote(drop,{...drop,amount:""},t0+2)),0);
+  assert.equal(drops(recordQuote(drop,{...drop,amount:"1",unit:div},t0+2)),0);
+  assert.equal(drops(recordQuote(drop,{...drop,amount:"9.9999"},t0+2)),1);
+  assert.equal(drops(recordQuote(drop,{...drop,amount:"0"},t0+2)),1);
+  assert.equal(quoteStatus(drop,t0+week+1).due,true);
+  assert.equal(drops(drop),1);
+  const plan={items:[drop,row("Boots","8")],budgets:{[ex]:"20"}};
+  const restored=readPlan(JSON.stringify(plan));
+  assert.equal(shoppingRows(restored,"Price drops")[0].name,"Crossbow");
+  assert.equal(totals(restored,ex).planned,18);
+}

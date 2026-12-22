@@ -53,11 +53,17 @@ export function weaponTarget(name:string,price:Price,now=Date.now()):Target{
     ? recordQuote(undefined,target,at) : target;
 }
 
+// 比较相邻两次保存的报价。旧的降价记录仍可查看，复查状态独立判断。
+function lastQuoteChange(item:Target){
+  const previous=item.quotes?.[1];
+  if(!previous || !item.amount)return null;
+  return (ticks(Number(item.amount))-ticks(Number(previous.amount)))/10000;
+}
+
 export function quoteStatus(item:Target,now:number){
   const latest=item.quotes?.[0]?.at;
   const days=latest && latest<=now?Math.floor((now-latest)/86400000):null;
-  const earlier=item.quotes?.[1];
-  const delta=earlier?(Math.round(Number(item.amount)*10000)-Math.round(Number(earlier.amount)*10000))/10000:null;
+  const delta=lastQuoteChange(item);
   return {days,delta,due:!item.bought && (days===null || days>=7)};
 }
 
@@ -300,8 +306,13 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
   return {invalid,changes,preview,impacts};
 }
 
-export const shoppingViews=["All","Pending","Unpriced","Bought"] as const;
+export const shoppingViews=["All","Pending","Price drops","Unpriced","Bought"] as const;
 export function shoppingRows(plan:Plan,view:typeof shoppingViews[number]){
-  return plan.items.filter(item=>view==="All" || (view==="Bought" ? item.bought :
-    !item.bought && (view==="Pending" || !item.amount)));
+  return plan.items.filter(item=>{
+    if(view==="All")return true;
+    if(view==="Bought")return item.bought;
+    if(item.bought)return false;
+    if(view==="Price drops")return (lastQuoteChange(item)??0)<0;
+    return view==="Pending" || !item.amount;
+  });
 }

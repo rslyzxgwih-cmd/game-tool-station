@@ -306,12 +306,13 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
   return {invalid,changes,preview,impacts};
 }
 
-export const shoppingViews=["All","Pending","Price drops","Unpriced","Bought"] as const;
-export function shoppingRows(plan:Plan,view:typeof shoppingViews[number]){
+export const shoppingViews=["All","Pending","Price drops","Target met","Unpriced","Bought"] as const;
+export function shoppingRows(plan:Plan,view:typeof shoppingViews[number],now=Date.now()){
   return plan.items.filter(item=>{
     if(view==="All")return true;
     if(view==="Bought")return item.bought;
     if(item.bought)return false;
+    if(view==="Target met")return buyStatus(item,now)?.met===true;
     if(view==="Price drops")return (lastQuoteChange(item)??0)<0;
     return view==="Pending" || !item.amount;
   });

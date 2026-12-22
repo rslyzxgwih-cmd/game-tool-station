@@ -335,3 +335,24 @@ assert.equal(names("All"),"Paid,Free,Ring,Boots");
   assert.equal(shoppingRows(restored,"Price drops")[0].name,"Crossbow");
   assert.equal(totals(restored,ex).planned,18);
 }
+
+// 目标价按每件装备独立判断，预算不足不影响筛选，七天整即过期。
+{
+  const matched=(item,now=t0)=>shoppingRows({items:[item],budgets:{[ex]:"0"}},"Target met",now).length;
+  assert.equal(matched(watchItem),1);
+  assert.equal(matched({...watchItem,buyAt:"3.0001"}),1);
+  assert.equal(matched({...watchItem,buyAt:"2.9999"}),0);
+  assert.equal(matched(watchItem,t0+week-1),1);
+  assert.equal(matched(watchItem,t0+week),0);
+  assert.equal(matched(watchItem,t0-1),0);
+  assert.equal(matched({...watchItem,bought:true}),0);
+  assert.equal(matched(firstQuote),0);
+  assert.equal(matched({...watchItem,quotes:undefined}),0);
+  assert.equal(matched({...watchItem,amount:"",quotes:undefined}),0);
+  const free=recordQuote(watchItem,{...watchItem,amount:"0",buyAt:"0"},t0+1);
+  assert.equal(matched(free,t0+1),1);
+  const saved=readPlan(JSON.stringify({items:[free],budgets:{}}));
+  assert.equal(shoppingRows(saved,"Target met",t0+1).length,1);
+  assert.equal(shoppingRows(saved,"Price drops",t0+week+1).length,1);
+  assert.equal(shoppingRows(saved,"Target met",t0+week+1).length,0);
+}

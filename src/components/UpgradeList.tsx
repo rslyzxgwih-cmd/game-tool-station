@@ -247,7 +247,8 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     });
     return !!added;
   }}));
-  const visibleRows=shoppingRows(plan,view);
+  const visibleRows=shoppingRows(plan,view,now);
+  const needsTargetCheck=view==="Target met"?plan.items.filter(item=>buyStatus(item,now)?.gap===null).length:0;
   const done=plan.items.filter(i=>i.bought).length;
   return <section id="upgrade-list" tabIndex={-1} className="scroll-mt-40 my-5 space-y-4 rounded-xl border border-amber-200/25 bg-zinc-900/70 p-4 text-sm text-zinc-100">
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -371,13 +372,20 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <div className="flex flex-wrap gap-2">
         {shoppingViews.map(mode=><button type="button" key={mode} aria-pressed={mode===view}
           className={mode===view?primary:btn} onClick={()=>{setRemoving("");setView(mode);}}>
-          {mode} · {shoppingRows(plan,mode).length}
+          {mode} · {shoppingRows(plan,mode,now).length}
         </button>)}
       </div>
       <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."}
-        {" "}{view==="Price drops"
+        {" "}{view==="Target met"
+          ?"Pending items at or below your buy price, using quotes less than 7 days old. Check your remaining budget separately."
+          :view==="Price drops"
           ?"Pending targets where your latest quote is lower than the previous one. Recheck older prices before buying."
           :"Unpriced includes pending targets without a quote."} Budgets cover the full list.</p>
+      {needsTargetCheck>0 && <p className="text-sm text-amber-200">
+        {needsTargetCheck} {needsTargetCheck===1?"target needs":"targets need"} a fresh quote.
+        <button type="button" className="block min-h-11 text-cyan-200 underline disabled:opacity-60"
+          disabled={!!editing || (!personal && !!sharedError)} onClick={()=>openReview(plan,true)}>Review all due prices</button>
+      </p>}
     </div>}
     <ul ref={rows} key={view} className="max-h-96 divide-y divide-white/10 overflow-y-auto">
       {visibleRows.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">

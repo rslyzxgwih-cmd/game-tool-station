@@ -118,7 +118,10 @@ export function quoteTrend(item:Target){
   if(!history.length)return null;
   const values=history.map(q=>ticks(Number(q.amount)));
   const low=Math.min(...values),high=Math.max(...values);
+  const latest=values[values.length-1];
   const points=history.map((q,i)=>({
+    change:(latest-values[i])/10000,
+    percent:values[i]===0?null:100*(latest-values[i])/values[i],
     at:q.at,aboveLow:(values[i]-low)/10000,amount:values[i]/10000,lowest:values[i]===low,
     x:history.length===1?50:100*i/(history.length-1),
     y:high===low?50:100*(high-values[i])/(high-low)

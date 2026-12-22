@@ -295,3 +295,21 @@ assert.equal(names("All"),"Paid,Free,Ring,Boots");
     assert.equal(weaponTarget("Bow",price,at).quotes,undefined);
   }
 }
+
+// 每个历史点都以该点为基准，与最新报价比较。零报价没有百分比基数。
+{
+  const samples=["12.5","0","10","7.5"].map((amount,i)=>({amount,at:t0+i})).reverse();
+  const item={...firstQuote,amount:"7.5",quotes:samples};
+  const {points}=quoteTrend(item);
+  assert.equal(points[0].change,-5);
+  assert.equal(points[0].percent,-40);
+  assert.equal(points[1].change,7.5);
+  assert.equal(points[1].percent,null);
+  assert.equal(points[2].percent,-25);
+  assert.equal(points[3].change,0);
+  assert.equal(trend.points[0].percent,125);
+  assert.equal(quoteTrend(zero).points[0].percent,-100);
+  assert.equal(flat.points[0].change,0);
+  assert.equal(legacyTrend.points[0].at,null);
+  assert.equal(item.quotes[0].amount,"7.5");
+}

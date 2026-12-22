@@ -105,7 +105,7 @@ export function QuoteReview({initial,current,close,apply,onlyDue,openedAt}:{
                     }}/>
                   Checked · Same price
                 </label>}
-              <QuoteHistory item={item}/>
+              <QuoteHistory now={openedAt} item={item}/>
               </div>;
             })}
             {impact && !stale && <div className="mt-3" aria-live="polite"><ReviewTotals impact={impact}/></div>}

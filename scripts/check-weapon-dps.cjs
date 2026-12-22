@@ -85,7 +85,7 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
 // 用本地替身驱动输入框，示例和无效输入不能触发攻略对比。
 {
   const slots=[],controls=new Map(),events=[];
-  let cursor=0,comparisons=0;
+  let cursor=0,comparisons=0,shelfProps,panel;
   const hooks={
     useState(value){
       const i=cursor++;
@@ -96,6 +96,8 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
     useEffect(fn){fn();}
   };
   function jsx(type,props){
+    if(props.setShelf)shelfProps=props;
+    if(props.ref && type==="section")panel=props.ref;
     if(type==="button")controls.set(props.children,props.onClick);
     if(type==="input")controls.set(props["aria-label"],value=>props.onChange({target:{value}}));
   }
@@ -114,6 +116,31 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   act("Weapon B Physical","7-11");act("Weapon B Physical","7-12");
   assert.equal(comparisons,1);
   assert.deepEqual(events,["weapon_dps_calculate","weapon_dps_compare"]);
+  const render=()=>{controls.clear();cursor=0;mock.exports.WeaponDps();};
+  const entry={a:parseWeapon(text),b:parseWeapon(text),price:{unit:"Chaos Orb",amount:"0"},time:1000};
+  shelfProps.setShelf({history:[entry],favorites:[]});
+  render();
+  assert(!controls.has("Resume comparison"));
+  mock.confirm=()=>false;
+  assert.equal(shelfProps.resume(entry),false);
+  act("Reset both");render();
+  panel.current={querySelectorAll:()=>[{value:"unfinished paste"}],querySelector:()=>null};
+  assert.equal(controls.get("Resume comparison")(),false);
+  assert.equal(events.length,2);
+  panel.current=null;
+  assert.equal(controls.get("Resume comparison")(),true);
+  render();
+  assert.equal(shelfProps.price.amount,"0");
+  assert.equal(shelfProps.items[1],entry.b);
+  assert(!controls.has("Resume comparison"));
+  assert.equal(events.at(-1),"weapon_comparison_restore");
+  assert.equal(comparisons,1);
+  mock.window.gtag=undefined;
+  act("Reset both");render();controls.get("Resume comparison")();
+  assert.equal(events.length,3);
+  shelfProps.setShelf({history:[],favorites:[]});
+  act("Reset both");render();
+  assert(!controls.has("Resume comparison"));
 }
 
 // 模拟候选武器直接加入清单。保存失败保留输入，成功才清空。

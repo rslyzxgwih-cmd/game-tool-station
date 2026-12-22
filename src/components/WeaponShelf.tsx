@@ -2,7 +2,7 @@ import { UpgradeList, type ListActions } from "./UpgradeList";
 import { WeaponRanking } from "./WeaponRanking";
 import { useEffect, useRef, useState } from "react";
 import { weaponDps, type Weapon } from "@/lib/weaponDps";
-import { currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Shelf } from "@/lib/weaponShelf";
+import { currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Comparison, type Shelf } from "@/lib/weaponShelf";
 
 const button="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-cyan-200 disabled:opacity-40";
 const input="block w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-base min-h-11 mt-1";
@@ -36,13 +36,14 @@ function ShoppingTarget({price,invalid,add}:{price:Price;invalid:boolean;add:(na
   </form>;
 }
 
-export function WeaponShelf({items,price,setPrice,restore,demo}:{
+export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,resume}:{
+  shelf:Shelf;setShelf:(s:Shelf)=>void;
+  resume:(entry:Comparison)=>boolean;
   demo:boolean;
   items:Weapon[];price:Price;setPrice:(p:Price)=>void;
   restore:(items:Weapon[],price:Price)=>void;
 }){
   const list=useRef<ListActions>(null);
-  const [shelf,setShelf]=useState<Shelf>({favorites:[],history:[]});
   const [name,setName]=useState("");
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
@@ -56,13 +57,13 @@ export function WeaponShelf({items,price,setPrice,restore,demo}:{
   useEffect(()=>{
     function refresh(){
       try {setShelf(readShelf(localStorage.getItem(shelfKey)));setError("");}
-      catch {setError("Cannot read saved weapons. Existing data was left untouched. You can still compare weapons.");}
+      catch {setShelf({favorites:[],history:[]});setError("Cannot read saved weapons. Existing data was left untouched. You can still compare weapons.");}
     }
     function sync(e:StorageEvent){if(e.key===null || e.key===shelfKey){refresh();setNotice("");}}
     refresh();
     window.addEventListener("storage",sync);
     return ()=>window.removeEventListener("storage",sync);
-  },[]);
+  },[setShelf]);
   function write(change:(s:Shelf)=>Shelf,feedback:string){
     try{
       setShelf(updateShelf(localStorage,change));
@@ -92,7 +93,7 @@ export function WeaponShelf({items,price,setPrice,restore,demo}:{
       </div>
       <p className={"my-3 text-base font-bold "+(invalid?"text-amber-200":"text-cyan-100")} role="status">{message}</p>
       <button className={button+" bg-amber-200 text-zinc-950"} disabled={invalid}
-        onClick={()=>write(s=>({...s,history:[{time:Date.now(),a:items[0],b:items[1],price},...s.history].slice(0,10)}),"Comparison saved in this browser.")}>Save comparison</button>
+        onClick={()=>{if(write(s=>({...s,history:[{time:Date.now(),a:items[0],b:items[1],price},...s.history].slice(0,10)}),"Comparison saved in this browser.") && !demo)window.gtag?.("event","weapon_comparison_save",{tool:"weapon_dps"});}}>Save comparison</button>
       <span className="ml-2 text-xs text-zinc-300">Latest 10 saves</span>
       {!demo && <ShoppingTarget key={JSON.stringify(items[1])} price={price} invalid={invalid}
         add={(name,cost)=>list.current?.add(name,cost)??false}/>}
@@ -143,7 +144,7 @@ export function WeaponShelf({items,price,setPrice,restore,demo}:{
             <strong>{number(left)} → {number(right)} DPS</strong>
             {h.price.amount && <p className="text-zinc-300">{h.price.amount} {h.price.unit} · {costText(left,right,h.price)}</p>}
           </div>
-          <button className={button} onClick={()=>{restore([h.a,h.b],h.price);setNotice("Both weapons and the saved price restored.");}}>Restore both</button>
+          <button className={button} onClick={()=>{if(resume(h))setNotice("Both weapons and the saved price restored.");}}>Restore both</button>
           <button className="min-h-11 underline" onClick={()=>{
             if(confirm("Delete this saved comparison?"))write(s=>({...s,history:s.history.filter(v=>v.time!==h.time)}),"Comparison deleted.");
           }}>Delete</button>

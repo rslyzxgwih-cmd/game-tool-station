@@ -1,7 +1,7 @@
 "use client";
 
 import { WeaponShelf } from "./WeaponShelf";
-import { emptyPrice } from "@/lib/weaponShelf";
+import { emptyPrice, type Shelf, type Comparison, type Price } from "@/lib/weaponShelf";
 import { useEffect, useRef, useState } from "react";
 import { blankWeapon, parseWeapon, weaponDps, type Weapon } from "@/lib/weaponDps";
 
@@ -49,6 +49,9 @@ export function WeaponDps() {
   const [items,setItems]=useState([blankWeapon,blankWeapon]);
   const [session,setSession]=useState(0);
   const [demo,setDemo]=useState(false);
+  const [shelf,setShelf]=useState<Shelf>({favorites:[],history:[]});
+  const latest=shelf.history[0];
+  const panel=useRef<HTMLElement>(null);
   const guideCompare=useRef<(()=>void)|undefined>(undefined);
   useEffect(()=>{guideCompare.current??=window.claimWeaponGuide?.();},[]);
   const seen=useRef(new Set<string>());
@@ -73,7 +76,36 @@ export function WeaponDps() {
     setItems(sample?example:[blankWeapon,blankWeapon]);
     setSession(s=>s+1); setDemo(sample); seen.current.clear();
   }
-  return <section className="mt-6 text-sm">
+  function restore(saved:Weapon[],cost:Price){
+    setItems(saved);setPrice(cost);setDemo(false);setSession(s=>s+1);
+  }
+  const jumpToResult=useRef(false);
+  function resume(entry:Comparison){
+    const draft=Array.from(panel.current?.querySelectorAll("textarea, form input")??[])
+      .some(field=>(field as HTMLInputElement).value.trim());
+    if((draft || items.some(w=>Object.values(w).some(Boolean))) &&
+      !confirm("Replace both weapons, pasted text, unsaved target name and current cost with this saved comparison?"))return false;
+    jumpToResult.current=true;
+    restore([entry.a,entry.b],entry.price);
+    window.gtag?.("event","weapon_comparison_restore",{tool:"weapon_dps"});
+    return true;
+  }
+  useEffect(()=>{
+    if(!jumpToResult.current)return;
+    jumpToResult.current=false;
+    const result=panel.current?.querySelector<HTMLElement>("#weapon-result");
+    result?.focus({preventScroll:true});
+    result?.scrollIntoView({block:"start"});
+  },[session]);
+  return <section ref={panel} className="mt-6 text-sm">
+    {latest && !items.some(w=>Object.values(w).some(Boolean)) && <aside className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-200/30 bg-cyan-950/30 p-4">
+      <div className="min-w-0 break-words">
+        <p className="text-xs text-cyan-100">Last saved on this device · {new Date(latest.time).toLocaleString()}</p>
+        <p className="mt-1 font-bold tabular-nums">{format(weaponDps(latest.a)!.total!)} → {format(weaponDps(latest.b)!.total!)} DPS</p>
+        <p className="text-zinc-300">{latest.price.amount?"Saved cost · "+latest.price.amount+" "+latest.price.unit:"No saved price"}</p>
+      </div>
+      <button className={action+" bg-cyan-200 font-bold text-zinc-950"} onClick={()=>resume(latest)}>Resume comparison</button>
+    </aside>}
     <div className="flex flex-wrap items-center justify-between gap-2 border-y border-white/15 py-3">
       <span className="font-bold text-amber-100">{demo?"Sample weapons · Reset before entering your own":"Weapon comparison"}</span>
       <div className="flex gap-2">
@@ -124,8 +156,7 @@ export function WeaponDps() {
         </div>
       </> : <p>Complete both weapons to compare total DPS and see which damage types change.</p>}
     </div>
-    <WeaponShelf demo={demo} items={items} price={price} setPrice={setPrice} restore={(saved,cost)=>{
-      setItems(saved);setPrice(cost);setDemo(false);setSession(s=>s+1);
-    }}/>
+    <WeaponShelf demo={demo} items={items} price={price} setPrice={setPrice} restore={restore}
+      shelf={shelf} setShelf={setShelf} resume={resume}/>
   </section>;
 }

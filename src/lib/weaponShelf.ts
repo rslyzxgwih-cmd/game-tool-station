@@ -13,6 +13,14 @@ export function enteredPrice(unit:Price["unit"],amount:string,now=Date.now()):Pr
   return amount.trim()?{unit,amount,quotedAt:now}:{unit,amount};
 }
 
+export function weaponQuoteAge(price:Price,now:number){
+  if(!price.amount.trim())return null;
+  const at=price.quotedAt;
+  if(!at || at>now || at<0 || !Number.isSafeInteger(at))return {days:null,review:true};
+  const days=Math.floor((now-at)/86400000);
+  return {days,review:days>=7};
+}
+
 export function priceNumber(amount:string) {
   const raw=amount.trim();
   if (!raw) return null;

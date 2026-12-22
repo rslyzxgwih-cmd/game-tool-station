@@ -1,6 +1,7 @@
 "use client";
 
-import { WeaponShelf } from "./WeaponShelf";
+import { useQuoteClock } from "./useQuoteClock";
+import { WeaponQuoteDate, WeaponShelf } from "./WeaponShelf";
 import { emptyPrice, type Shelf, type Comparison, type Price } from "@/lib/weaponShelf";
 import { useEffect, useRef, useState } from "react";
 import { blankWeapon, parseWeapon, weaponDps, type Weapon } from "@/lib/weaponDps";
@@ -51,6 +52,7 @@ export function WeaponDps() {
   const [demo,setDemo]=useState(false);
   const [shelf,setShelf]=useState<Shelf>({favorites:[],history:[]});
   const latest=shelf.history[0];
+  const now=useQuoteClock();
   const panel=useRef<HTMLElement>(null);
   const guideCompare=useRef<(()=>void)|undefined>(undefined);
   useEffect(()=>{guideCompare.current??=window.claimWeaponGuide?.();},[]);
@@ -103,6 +105,7 @@ export function WeaponDps() {
         <p className="text-xs text-cyan-100">Last saved on this device · {new Date(latest.time).toLocaleString()}</p>
         <p className="mt-1 font-bold tabular-nums">{format(weaponDps(latest.a)!.total!)} → {format(weaponDps(latest.b)!.total!)} DPS</p>
         <p className="text-zinc-300">{latest.price.amount?"Saved cost · "+latest.price.amount+" "+latest.price.unit:"No saved price"}</p>
+        <WeaponQuoteDate price={latest.price} now={now}/>
       </div>
       <button className={action+" bg-cyan-200 font-bold text-zinc-950"} onClick={()=>resume(latest)}>Resume comparison</button>
     </aside>}
@@ -156,7 +159,7 @@ export function WeaponDps() {
         </div>
       </> : <p>Complete both weapons to compare total DPS and see which damage types change.</p>}
     </div>
-    <WeaponShelf demo={demo} items={items} price={price} setPrice={setPrice} restore={restore}
+    <WeaponShelf now={now} demo={demo} items={items} price={price} setPrice={setPrice} restore={restore}
       shelf={shelf} setShelf={setShelf} resume={resume}/>
   </section>;
 }

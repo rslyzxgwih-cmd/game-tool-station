@@ -2,7 +2,7 @@ import { UpgradeList, type ListActions } from "./UpgradeList";
 import { WeaponRanking } from "./WeaponRanking";
 import { useEffect, useRef, useState } from "react";
 import { weaponDps, type Weapon } from "@/lib/weaponDps";
-import { enteredPrice, currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Comparison, type Shelf } from "@/lib/weaponShelf";
+import { weaponQuoteAge, enteredPrice, currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Comparison, type Shelf } from "@/lib/weaponShelf";
 
 const button="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-cyan-200 disabled:opacity-40";
 const input="block w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-base min-h-11 mt-1";
@@ -14,6 +14,15 @@ function costText(a:number,b:number,price:Price){
   if(!result.gain)return "No total DPS gain. Check the individual damage types before deciding.";
   const value=result.value>0 && result.value<0.0001?"<0.0001":number(result.value);
   return value+" "+price.unit+" per extra DPS";
+}
+
+export function WeaponQuoteDate({price,now}:{price:Price;now:number}){
+  const age=weaponQuoteAge(price,now);
+  if(!age)return null;
+  return <span className={"block text-sm "+(age.review?"font-semibold text-amber-200":"text-zinc-300")}>
+    {age.days===null?"Quote date unknown":"Quote recorded · "+new Date(price.quotedAt!).toLocaleString()}
+    {age.review && <span className="block">Recheck the price before buying.</span>}
+  </span>;
 }
 
 function ShoppingTarget({price,invalid,add}:{price:Price;invalid:boolean;add:(name:string,price:Price)=>boolean}){
@@ -36,7 +45,8 @@ function ShoppingTarget({price,invalid,add}:{price:Price;invalid:boolean;add:(na
   </form>;
 }
 
-export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,resume}:{
+export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,resume,now}:{
+  now:number;
   shelf:Shelf;setShelf:(s:Shelf)=>void;
   resume:(entry:Comparison)=>boolean;
   demo:boolean;
@@ -93,7 +103,7 @@ export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,re
       </div>
       <p className={"my-3 text-base font-bold "+(invalid?"text-amber-200":"text-cyan-100")} role="status">{message}</p>
       {!invalid && !demo && !!price.amount.trim() && <div className="mb-3 flex flex-wrap items-center gap-x-3 rounded-md border border-white/15 px-3 text-sm">
-        <span className="py-2">{price.quotedAt?"Quote recorded · "+new Date(price.quotedAt).toLocaleString():"Quote date unknown"}</span>
+        <div className="py-2"><WeaponQuoteDate price={price} now={now}/></div>
         <button type="button" className="min-h-11 text-cyan-200 underline" onClick={()=>setPrice(enteredPrice(price.unit,price.amount))}>Confirm current price</button>
         <p className="w-full pb-2 text-xs text-zinc-300">Confirm only after checking the price. Save a new comparison to keep this date. Existing shopping targets stay unchanged.</p>
       </div>}
@@ -145,9 +155,10 @@ export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,re
         const left=total(h.a)!,right=total(h.b)!;
         return <li key={h.time} className="flex flex-wrap items-center gap-2 border-b border-white/15 py-3">
           <div className="min-w-0 grow">
-            <p className="text-xs text-zinc-400">{new Date(h.time).toLocaleString()}</p>
+            <p className="text-xs text-zinc-400">Saved · {new Date(h.time).toLocaleString()}</p>
             <strong>{number(left)} → {number(right)} DPS</strong>
             {h.price.amount && <p className="text-zinc-300">{h.price.amount} {h.price.unit} · {costText(left,right,h.price)}</p>}
+            <WeaponQuoteDate price={h.price} now={now}/>
           </div>
           <button className={button} onClick={()=>{if(resume(h))setNotice("Both weapons and the saved price restored.");}}>Restore both</button>
           <button className="min-h-11 underline" onClick={()=>{

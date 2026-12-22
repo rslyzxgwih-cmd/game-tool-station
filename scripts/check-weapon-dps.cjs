@@ -102,7 +102,7 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
     if(type==="input")controls.set(props["aria-label"],value=>props.onChange({target:{value}}));
   }
   const mock={exports:{},window:{gtag:(_,event)=>events.push(event),claimWeaponGuide:()=>()=>comparisons++},
-    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/weaponDps"?ctx.exports:id==="@/lib/weaponShelf"?shelfCtx.exports:{}};
+    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/weaponDps"?ctx.exports:id==="@/lib/weaponShelf"?shelfCtx.exports:id==="./useQuoteClock"?{useQuoteClock:()=>1000}:{}};
   require("node:vm").runInNewContext(ts.transpileModule(fs.readFileSync("src/components/WeaponDps.tsx","utf8"),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}
   }).outputText,mock);
@@ -189,4 +189,17 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   }
   assert.equal(enteredPrice("Divine Orb"," ",200).quotedAt,undefined);
   assert.equal(snapshot(enteredPrice(early.unit,early.amount,800),900).quotedAt,800);
+}
+
+// 在恢复前区分存档日期和报价日期，七天边界与购物清单一致。
+{
+  const {weaponQuoteAge}=shelfCtx.exports;
+  const price={unit:"Chaos Orb",amount:"0",quotedAt:1000};
+  const end=1000+7*86400000;
+  assert.equal(weaponQuoteAge(price,end-1).review,false);
+  assert.equal(weaponQuoteAge(price,end).review,true);
+  assert.equal(weaponQuoteAge(price,end).days,7);
+  assert.equal(weaponQuoteAge(price,999).days,null);
+  assert.equal(weaponQuoteAge(compare.price,end).review,true);
+  assert.equal(weaponQuoteAge({...price,amount:""},end),null);
 }

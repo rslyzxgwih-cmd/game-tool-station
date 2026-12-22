@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { shoppingRows, shoppingViews, itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
+import { weaponTarget, shoppingRows, shoppingViews, itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -234,7 +234,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       else setMessage("No prices need review for this character.");
     }
   },add(name,price){
-    const added=submit({...price,name,bought:false});
+    const added=submit(weaponTarget(name,price));
     // 等筛选器和新行渲染完成，再定位提示和列表首项。
     requestAnimationFrame(()=>{
       if(added && rows.current)rows.current.scrollTop=0;

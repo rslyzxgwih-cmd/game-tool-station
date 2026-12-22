@@ -10,10 +10,11 @@ export function WeaponRanking({base,favorites,initialUnit,choose,addTarget}:{
   addTarget:(name:string,price:Price)=>void;base:Weapon;favorites:Favorite[];initialUnit:Price["unit"];choose:(f:Favorite,price:Price)=>void;
 }){
   const [quotes,setQuotes]=useState(new Map<string,string>());
+  const [dates,setDates]=useState(new Map<string,number>());
   const [unit,setUnit]=useState(initialUnit);
   const [pending,setPending]=useState<Price["unit"]>();
   function switchCurrency(next:Price["unit"]) {
-    setUnit(next);setQuotes(new Map());setBudget("");setPending(undefined);
+    setUnit(next);setDates(new Map());setQuotes(new Map());setBudget("");setPending(undefined);
   }
   const [metric,setMetric]=useState<Metric>("total");
   const [budget,setBudget]=useState("");
@@ -69,7 +70,13 @@ export function WeaponRanking({base,favorites,initialUnit,choose,addTarget}:{
             <span className="break-words">{f.name}</span>
             <input className={input+" aria-invalid:border-amber-300"} aria-label={"Net cost for "+f.name} inputMode="decimal"
               placeholder="Unknown" maxLength={24} value={quotes.get(key)??""} aria-invalid={invalid.has(key)}
-              onChange={e=>setQuotes(new Map(quotes).set(key,e.target.value))}/>
+              onChange={e=>{
+                const value=e.target.value;
+                setQuotes(new Map(quotes).set(key,value));
+                const next=new Map(dates);
+                if(value.trim())next.set(key,Date.now());else next.delete(key);
+                setDates(next);
+              }}/>
             {invalid.has(key) && <span className="col-span-2 text-amber-200">Check the price. Example: 12.5</span>}
           </label>;
         })}
@@ -98,9 +105,9 @@ export function WeaponRanking({base,favorites,initialUnit,choose,addTarget}:{
                 {rate!==null?" · "+(rate>0 && rate<0.0001?"<0.0001":fmt(rate))+" per extra DPS":""}</p>
             </div>
             <button className="min-h-11 rounded-md border border-amber-200/40 px-3 font-semibold text-amber-100 disabled:opacity-40" disabled={invalid}
-              aria-label={"Add "+f.name+" to shopping list"} onClick={()=>addTarget(f.name,{unit,amount})}>Add to list</button>
+              aria-label={"Add "+f.name+" to shopping list"} onClick={()=>addTarget(f.name,{unit,amount,quotedAt:dates.get(key)})}>Add to list</button>
             <button disabled={invalid} className="min-h-11 rounded-md border border-cyan-200/40 px-3 font-bold text-cyan-100 disabled:opacity-40"
-              aria-label={"Compare "+f.name+" as Weapon B"} onClick={()=>choose(f,{unit,amount})}>Use as B</button>
+              aria-label={"Compare "+f.name+" as Weapon B"} onClick={()=>choose(f,{unit,amount,quotedAt:dates.get(key)})}>Use as B</button>
           </li>)}
       </ol>
       <p className="text-xs text-zinc-400">Add to list saves the name and current net cost separately from temporary quotes. Use as B opens the full comparison with this quote. The main upgrade cost uses total DPS.</p>

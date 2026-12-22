@@ -2,11 +2,16 @@ import { weaponDps, type Weapon } from "./weaponDps";
 
 export const shelfKey="poe2-weapons-v1";
 export const currencies=["Exalted Orb","Divine Orb","Chaos Orb"] as const;
-export type Price={amount:string;unit:typeof currencies[number]};
+export type Price={quotedAt?:number;amount:string;unit:typeof currencies[number]};
 export const emptyPrice:Price={amount:"",unit:currencies[0]};
 export type Favorite={name:string;weapon:Weapon};
 export type Comparison={time:number;a:Weapon;b:Weapon;price:Price};
 export type Shelf={favorites:Favorite[];history:Comparison[]};
+
+// 保存对比和确认报价是两次不同的操作，旧记录不能从保存时间推断报价日期。
+export function enteredPrice(unit:Price["unit"],amount:string,now=Date.now()):Price {
+  return amount.trim()?{unit,amount,quotedAt:now}:{unit,amount};
+}
 
 export function priceNumber(amount:string) {
   const raw=amount.trim();
@@ -49,7 +54,9 @@ export function readShelf(raw:string|null):Shelf {
       throw new Error("Invalid comparison");
     priceNumber(price.amount);
     times.add(time);
-    return {time,a:readWeapon(a),b:readWeapon(b),price:{unit:price.unit,amount:price.amount.trim()}};
+    const amount=price.amount.trim(),at=price.quotedAt;
+    const dated=amount && at!==undefined && Number.isSafeInteger(at) && at>0 && at<=time;
+    return {time,a:readWeapon(a),b:readWeapon(b),price:{unit:price.unit,amount,...(dated?{quotedAt:at}:{})}};
   });
   return {favorites,history};
 }

@@ -61,7 +61,7 @@ export function WeaponDps() {
   function change(i:number,item:Weapon) {
     const next=items.map((old,j)=>i===j?item:old);
     setItems(next);
-    setPrice(p=>({...p,amount:""}));
+    setPrice(p=>({unit:p.unit,amount:""}));
     if(demo || !window.gtag) return;
     const count=next.filter(n=>weaponDps(n)?.total).length;
     const event=count===2?"weapon_dps_compare":"weapon_dps_calculate";

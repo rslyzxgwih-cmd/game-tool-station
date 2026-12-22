@@ -46,6 +46,13 @@ export function recordQuote(previous:Target|undefined,target:Target,at:number,co
   return {...clean,quotes:[{amount:clean.amount,at},...history].slice(0,quoteLimit)};
 }
 
+export function weaponTarget(name:string,price:Price,now=Date.now()):Target{
+  const target={name,unit:price.unit,amount:price.amount.trim(),bought:false};
+  const at=price.quotedAt;
+  return at!==undefined && Number.isSafeInteger(at) && at>0 && at<=now
+    ? recordQuote(undefined,target,at) : target;
+}
+
 export function quoteStatus(item:Target,now:number){
   const latest=item.quotes?.[0]?.at;
   const days=latest && latest<=now?Math.floor((now-latest)/86400000):null;

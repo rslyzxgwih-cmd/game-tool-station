@@ -102,7 +102,7 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
     if(type==="input")controls.set(props["aria-label"],value=>props.onChange({target:{value}}));
   }
   const mock={exports:{},window:{gtag:(_,event)=>events.push(event),claimWeaponGuide:()=>()=>comparisons++},
-    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/weaponDps"?ctx.exports:{}};
+    require:id=>id==="react"?hooks:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/weaponDps"?ctx.exports:id==="@/lib/weaponShelf"?shelfCtx.exports:{}};
   require("node:vm").runInNewContext(ts.transpileModule(fs.readFileSync("src/components/WeaponDps.tsx","utf8"),{
     compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}
   }).outputText,mock);
@@ -117,7 +117,7 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   assert.equal(comparisons,1);
   assert.deepEqual(events,["weapon_dps_calculate","weapon_dps_compare"]);
   const render=()=>{controls.clear();cursor=0;mock.exports.WeaponDps();};
-  const entry={a:parseWeapon(text),b:parseWeapon(text),price:{unit:"Chaos Orb",amount:"0"},time:1000};
+  const entry={a:parseWeapon(text),b:parseWeapon(text),price:{unit:"Chaos Orb",amount:"0",quotedAt:500},time:1000};
   shelfProps.setShelf({history:[entry],favorites:[]});
   render();
   assert(!controls.has("Resume comparison"));
@@ -132,12 +132,16 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   render();
   assert.equal(shelfProps.price.amount,"0");
   assert.equal(shelfProps.items[1],entry.b);
+  assert.equal(shelfProps.price.quotedAt,500);
   assert(!controls.has("Resume comparison"));
   assert.equal(events.at(-1),"weapon_comparison_restore");
   assert.equal(comparisons,1);
   mock.window.gtag=undefined;
   act("Reset both");render();controls.get("Resume comparison")();
   assert.equal(events.length,3);
+  act("Weapon A Physical","90-110");render();
+  assert.equal(shelfProps.price.quotedAt,undefined);
+  assert.equal(shelfProps.price.amount,"");
   shelfProps.setShelf({history:[],favorites:[]});
   act("Reset both");render();
   assert(!controls.has("Resume comparison"));
@@ -170,4 +174,19 @@ console.log("Favorite ranking, budget, missing prices, free upgrades, metric swi
   label="Crossbow";send("");
   assert.deepEqual(attempts,[["Bow","12.5","Chaos"],["Bow","0","Chaos"],["Crossbow","","Chaos"]]);
   assert(source.includes("!demo && <ShoppingTarget"));
+}
+
+// 保存日期晚于报价日期时，恢复再保存仍保留原始报价日期。
+{
+  const {enteredPrice}=shelfCtx.exports;
+  const snapshot=(price,time)=>readShelf(JSON.stringify({favorites:[],history:[{...compare,price,time}]})).history[0].price;
+  const early=snapshot(enteredPrice("Divine Orb","0",100),200);
+  assert.equal(early.amount,"0");
+  assert.equal(snapshot(early,900).quotedAt,100);
+  assert.equal(snapshot(compare.price,900).quotedAt,undefined);
+  for(const quotedAt of [0,-1,101,1.1,"10",null]){
+    assert.equal(snapshot({...compare.price,quotedAt},100).quotedAt,undefined);
+  }
+  assert.equal(enteredPrice("Divine Orb"," ",200).quotedAt,undefined);
+  assert.equal(snapshot(enteredPrice(early.unit,early.amount,800),900).quotedAt,800);
 }

@@ -2,7 +2,7 @@ import { UpgradeList, type ListActions } from "./UpgradeList";
 import { WeaponRanking } from "./WeaponRanking";
 import { useEffect, useRef, useState } from "react";
 import { weaponDps, type Weapon } from "@/lib/weaponDps";
-import { currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Comparison, type Shelf } from "@/lib/weaponShelf";
+import { enteredPrice, currencies, nameId, readShelf, shelfKey, updateShelf, upgradeCost, type Price, type Comparison, type Shelf } from "@/lib/weaponShelf";
 
 const button="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-cyan-200 disabled:opacity-40";
 const input="block w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-base min-h-11 mt-1";
@@ -83,7 +83,7 @@ export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,re
       <div className="mt-3 grid items-end gap-3 sm:grid-cols-2">
         <label className="min-w-0">Net cost of B
           <input className={input} inputMode="decimal" placeholder="Optional" value={price.amount} maxLength={24}
-            onChange={e=>setPrice({...price,amount:e.target.value})} aria-invalid={invalid}/>
+            onChange={e=>setPrice(enteredPrice(price.unit,e.target.value))} aria-invalid={invalid}/>
         </label>
         <label>Currency
           <select className={input} value={price.unit} onChange={e=>setPrice({amount:"",unit:e.target.value as Price["unit"]})}>
@@ -92,6 +92,11 @@ export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,re
         </label>
       </div>
       <p className={"my-3 text-base font-bold "+(invalid?"text-amber-200":"text-cyan-100")} role="status">{message}</p>
+      {!invalid && !demo && !!price.amount.trim() && <div className="mb-3 flex flex-wrap items-center gap-x-3 rounded-md border border-white/15 px-3 text-sm">
+        <span className="py-2">{price.quotedAt?"Quote recorded · "+new Date(price.quotedAt).toLocaleString():"Quote date unknown"}</span>
+        <button type="button" className="min-h-11 text-cyan-200 underline" onClick={()=>setPrice(enteredPrice(price.unit,price.amount))}>Confirm current price</button>
+        <p className="w-full pb-2 text-xs text-zinc-300">Confirm only after checking the price. Save a new comparison to keep this date. Existing shopping targets stay unchanged.</p>
+      </div>}
       <button className={button+" bg-amber-200 text-zinc-950"} disabled={invalid}
         onClick={()=>{if(write(s=>({...s,history:[{time:Date.now(),a:items[0],b:items[1],price},...s.history].slice(0,10)}),"Comparison saved in this browser.") && !demo)window.gtag?.("event","weapon_comparison_save",{tool:"weapon_dps"});}}>Save comparison</button>
       <span className="ml-2 text-xs text-zinc-300">Latest 10 saves</span>
@@ -115,7 +120,7 @@ export function WeaponShelf({items,price,setPrice,restore,demo,shelf,setShelf,re
       <ul className="max-h-80 overflow-y-auto">{shelf.favorites.map(f=><li key={f.name} className="flex flex-wrap items-center gap-2 border-t border-white/10 py-2">
         <span className="min-w-0 grow break-words"><strong>{f.name}</strong> · {number(total(f.weapon)!)} DPS</span>
         {["A","B"].map((side,i)=><button className={button} key={side} aria-label={"Load "+f.name+" into "+side}
-          onClick={()=>{restore(items.map((v,j)=>i===j?f.weapon:v),{...price,amount:""});setNotice(f.name+" loaded into "+side+".");}}>Load {side}</button>)}
+          onClick={()=>{restore(items.map((v,j)=>i===j?f.weapon:v),{unit:price.unit,amount:""});setNotice(f.name+" loaded into "+side+".");}}>Load {side}</button>)}
         <button className="min-h-11 underline" aria-label={"Delete favorite "+f.name} onClick={()=>{
           if(confirm("Delete "+f.name+" from favorites? Saved comparisons stay available."))
             write(s=>({...s,favorites:s.favorites.filter(v=>v.name!==f.name)}),"Favorite removed.");

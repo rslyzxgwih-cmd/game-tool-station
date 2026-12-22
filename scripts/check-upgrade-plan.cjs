@@ -281,3 +281,17 @@ sample.items[2].bought=true;
 assert.equal(names("Unpriced"),"");
 assert.equal(names("Bought"),"Paid,Ring");
 assert.equal(names("All"),"Paid,Free,Ring,Boots");
+
+// 新加入清单的武器按原始报价时间计算七日复查，空价、旧版存档不补造日期。
+{
+  const {weaponTarget,quoteStatus}=load("upgradePlan",shelf);
+  const week=7*86400000,at=1720000000000;
+  const item=weaponTarget("Bow",shelf.enteredPrice(ex,"0",at),at+week);
+  const restoredItem=readPlan(JSON.stringify({items:[item],budgets:{}})).items[0];
+  assert.equal(restoredItem.quotes[0].at,at);
+  assert.equal(quoteStatus(restoredItem,at+week-1).due,false);
+  assert.equal(quoteStatus(restoredItem,at+week).due,true);
+  for(const price of [{amount:"12",unit:ex},{amount:"12",unit:ex,quotedAt:at+1},{amount:"",unit:ex,quotedAt:at}]){
+    assert.equal(weaponTarget("Bow",price,at).quotes,undefined);
+  }
+}

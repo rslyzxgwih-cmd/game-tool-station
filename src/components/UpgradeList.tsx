@@ -5,7 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
+import { shoppingRows, shoppingViews, itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -154,6 +154,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [sharedError,setSharedError]=useState("");
   const plan=personal && owner ? owner.plan??readPlan(null) : shared;
   const [draft,setDraft]=useState<Target>(blank);
+  const [view,setView]=useState<typeof shoppingViews[number]>("All");
   const [editing,setEditing]=useState("");
   const [removing,setRemoving]=useState("");
   const [message,setMessage]=useState<ListMessage>("");
@@ -209,6 +210,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     if(manual)target=recordQuote(plan.items.find(i=>i.name===original),target,Date.now());
     const items=original?plan.items.map(i=>i.name===original?target:i):[target,...plan.items];
     const ok=save({...plan,items},target.name+(original?" updated.":" added to your list."));
+    if(ok)setView("All");
     if(ok && !original)track("upgrade_target_add");
     return ok;
   }
@@ -222,7 +224,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     }
     setReviewBlocked(false);
     if(!personal){
-      reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
+      reset();setView("All");setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(true);
     }
     if(destination==="summary" && owner.plan?.lastReview)setSummaryRequested(true);
     if(destination==="quotes"){
@@ -233,6 +235,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     submit({...price,name,bought:false});
     document.getElementById("upgrade-list")?.focus();
   }}));
+  const visibleRows=shoppingRows(plan,view);
   const done=plan.items.filter(i=>i.bought).length;
   return <section id="upgrade-list" tabIndex={-1} className="scroll-mt-40 my-5 space-y-4 rounded-xl border border-amber-200/25 bg-zinc-900/70 p-4 text-sm text-zinc-100">
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -247,7 +250,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Shopping list scope">
         {[true,false].map(isOwn=><button key={String(isOwn)} aria-pressed={personal===isOwn}
           className={(personal===isOwn?primary:btn)+" min-w-0 break-words"}
-          onClick={()=>{if(personal!==isOwn){setReviewBlocked(false);reset();setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
+          onClick={()=>{if(personal!==isOwn){setReviewBlocked(false);reset();setView("All");setShowPicks(false);setRemoving("");setMessage("");setError("");setPersonal(isOwn);}}}>
           {isOwn?owner.name:"Shared · all characters"}</button>)}
       </div>
       {personal && owner.temporary && <p role="alert" className="text-amber-200">Temporary changes only. Export this character before leaving.</p>}
@@ -350,8 +353,17 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     </div>
     <p role="status" className="break-words text-cyan-100">{!error && typeof message==="string"?message:""}</p>
     {error && <p role="alert" className="text-amber-200">{error}</p>}
-    <ul className="max-h-96 divide-y divide-white/10 overflow-y-auto">
-      {plan.items.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
+    {!!plan.items.length && <div role="group" aria-label="Filter shopping list" className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {shoppingViews.map(mode=><button type="button" key={mode} aria-pressed={mode===view}
+          className={mode===view?primary:btn} onClick={()=>{setRemoving("");setView(mode);}}>
+          {mode} · {shoppingRows(plan,mode).length}
+        </button>)}
+      </div>
+      <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."} Unpriced includes pending targets without a quote. Budgets cover the full list.</p>
+    </div>}
+    <ul key={view} className="max-h-96 divide-y divide-white/10 overflow-y-auto">
+      {visibleRows.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
         <label className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3">
           <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}
             onChange={()=>toggle(item)}/>

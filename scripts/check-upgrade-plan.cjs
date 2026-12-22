@@ -7,7 +7,7 @@ function load(name,dependency){
   return ctx.exports;
 }
 const shelf=load("weaponShelf",load("weaponDps"));
-const {readPlan,savePlan,totals,listKey}=load("upgradePlan",shelf);
+const {shoppingRows,readPlan,savePlan,totals,listKey}=load("upgradePlan",shelf);
 const [ex,div,chaos]=shelf.currencies;
 const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
 const row=(name,amount,unit=ex,bought=false)=>({name,amount,unit,bought});
@@ -271,3 +271,13 @@ assert.equal(purchaseStats({items:[{...latest,bought:true}],budgets:{}})[0].net,
 assert.equal(purchaseStats({items:[{...firstQuote,bought:true}],budgets:{}})[0].comparisons.length,0);
 assert.equal(editPaid({...discounted,paid:"2"},"4").quotes.length,2);
 console.log("Purchase costs, retained quotes, missing receipts, net savings and undo passed");
+
+const sample={items:[row("Paid","",ex,true),row("Free","0"),row("Ring",""),row("Boots","2",div)],budgets:{}};
+const names=view=>shoppingRows(sample,view).map(i=>i.name).join(",");
+assert.equal(names("Unpriced"),"Ring");
+assert.equal(names("Pending"),"Free,Ring,Boots");
+assert.equal(names("Bought"),"Paid");
+sample.items[2].bought=true;
+assert.equal(names("Unpriced"),"");
+assert.equal(names("Bought"),"Paid,Ring");
+assert.equal(names("All"),"Paid,Free,Ring,Boots");

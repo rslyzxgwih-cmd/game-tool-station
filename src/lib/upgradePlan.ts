@@ -289,3 +289,9 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
   if(preview && impacts.length)preview.lastReview={at,impacts};
   return {invalid,changes,preview,impacts};
 }
+
+export const shoppingViews=["All","Pending","Unpriced","Bought"] as const;
+export function shoppingRows(plan:Plan,view:typeof shoppingViews[number]){
+  return plan.items.filter(item=>view==="All" || (view==="Bought" ? item.bought :
+    !item.bought && (view==="Pending" || !item.amount)));
+}

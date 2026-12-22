@@ -154,6 +154,8 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [sharedError,setSharedError]=useState("");
   const plan=personal && owner ? owner.plan??readPlan(null) : shared;
   const [draft,setDraft]=useState<Target>(blank);
+  const feedback=useRef<HTMLDivElement>(null);
+  const rows=useRef<HTMLUListElement>(null);
   const [view,setView]=useState<typeof shoppingViews[number]>("All");
   const [editing,setEditing]=useState("");
   const [removing,setRemoving]=useState("");
@@ -233,7 +235,12 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     }
   },add(name,price){
     const added=submit({...price,name,bought:false});
-    document.getElementById("upgrade-list")?.focus();
+    // 等筛选器和新行渲染完成，再定位提示和列表首项。
+    requestAnimationFrame(()=>{
+      if(added && rows.current)rows.current.scrollTop=0;
+      feedback.current?.focus({preventScroll:true});
+      feedback.current?.scrollIntoView({block:"start"});
+    });
     return !!added;
   }}));
   const visibleRows=shoppingRows(plan,view);
@@ -352,8 +359,10 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         {editing && <button className={btn} onClick={reset}>Cancel</button>}
       </div>
     </div>
-    <p role="status" className="break-words text-cyan-100">{!error && typeof message==="string"?message:""}</p>
-    {error && <p role="alert" className="text-amber-200">{error}</p>}
+    <div ref={feedback} tabIndex={-1} className="scroll-mt-48 break-words rounded-md focus-visible:ring-2 focus-visible:ring-cyan-200">
+      <p role="status" className="text-cyan-100">{!error && typeof message==="string"?message:""}</p>
+      {error && <p role="alert" className="text-amber-200">{error}</p>}
+    </div>
     {!!plan.items.length && <div role="group" aria-label="Filter shopping list" className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {shoppingViews.map(mode=><button type="button" key={mode} aria-pressed={mode===view}
@@ -363,7 +372,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       </div>
       <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."} Unpriced includes pending targets without a quote. Budgets cover the full list.</p>
     </div>}
-    <ul key={view} className="max-h-96 divide-y divide-white/10 overflow-y-auto">
+    <ul ref={rows} key={view} className="max-h-96 divide-y divide-white/10 overflow-y-auto">
       {visibleRows.map(item=><li key={item.name} className="flex flex-wrap items-center gap-2 py-2">
         <label className="flex min-h-11 min-w-0 flex-1 basis-48 items-center gap-3">
           <input type="checkbox" className="size-5 shrink-0" aria-label={"Bought "+item.name} checked={item.bought}

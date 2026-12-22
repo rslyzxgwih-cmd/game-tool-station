@@ -69,3 +69,9 @@ assert.equal(importWeeks(csv(keys,[{...one,guide_skill_arrive:4,guide_skill_use:
 const beforeRoute=keys.slice(0,keys.indexOf("lag_baseline_ready"));
 assert.equal(importWeeks(csv(beforeRoute,[one]),[]).additions[0].lag_baseline_ready,null);
 assert.equal(importWeeks(csv(keys,[{...one,lag_baseline_ready:4,lag_comparison_saved:0}]),[]).additions[0].lag_comparison_saved,0);
+const preWeapon=keys.slice(0,keys.indexOf("weapon_comparison_save"));
+assert.equal(importWeeks(csv(preWeapon,[one]),[]).additions[0].weapon_day7_users,null);
+const retained={...one,weapon_prior_users:5,weapon_day7_users:0,weapon_comparison_restore:3,weapon_restore_users:2};
+assert.equal(importWeeks(csv(keys,[retained]),[]).additions[0].weapon_day7_users,0);
+for(const patch of [{weapon_day7_users:3},{weapon_restore_users:4},{weapon_comparison_save:1,weapon_save_users:2},{weapon_prior_users:1,weapon_day7_users:2}])
+ assert.throws(()=>importWeeks(csv(keys,[{...retained,...patch}]),[]));

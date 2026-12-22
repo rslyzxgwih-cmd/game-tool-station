@@ -56,9 +56,12 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 <div id="growth" class="grid"></div></section>
 <section><h2>02　GA4 事件次数</h2>
 <p>选同一完整周，使用事件次数。只统计同意分析的访问。站外直达排查页的玩家也可能开始排查，不能将各阶段视为同一批人。</p>
-<details><summary>从 GA4 事件报表粘贴数据</summary><p>粘贴事件名称和事件次数两列。若第三列为总用户数，请带上中英文表头，系统会提取 page_view 的用户数。GA4 总用户须另填去重总数。支持制表符或逗号，CSV 千位分隔数字需加双引号。</p><textarea id="paste" rows="4" placeholder="事件名称,事件次数"></textarea><button id="extract">识别数据</button><span id="importStatus" role="status"></span></details>
+<details><summary>从 GA4 事件报表粘贴数据</summary><p>粘贴事件名称和事件次数两列。若第三列为总用户数，请带上中英文表头，系统会提取 page_view、武器保存和恢复的用户数。GA4 总用户须另填去重总数。支持制表符或逗号，CSV 千位分隔数字需加双引号。</p><textarea id="paste" rows="4" placeholder="事件名称,事件次数"></textarea><button id="extract">识别数据</button><span id="importStatus" role="status"></span></details>
 <p>新版本每轮排查的开始、完成、路由建议和对比各计一次，重置后另计。旧版完成次数可能包含改选答案，跨版本请分开复盘。</p>
 <div class="grid" id="metrics"></div>
+<h3>武器对比与第 7 天回访</h3>
+<p>本周保存和恢复人数可从三列事件表读取。另填上周保存过对比的去重人数，以及其中在上周首次保存日期后第 7 天恢复过对比的人数。按洛杉矶自然日计算，排除 release_qa。无法核实同一用户时留空。</p>
+<p id="weaponWindow"></p><div class="grid" id="weaponUsers"></div>
 <h3>升级推荐用户</h3><p>手动填入 GA4 同周去重用户数。以触发 upgrade_suggest 为使用，回访指本周使用且上周也使用。推广点击按同一会话先使用推荐、再触发 affiliate_click 的用户统计。点击不代表成交，标记已购仅代表游戏里的装备进度。</p><div class="grid" id="cohorts"></div></section>
 <section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
 <section><h2>04　AdSense</h2><p>只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
@@ -117,7 +120,28 @@ events.guide_skill_use="首次保存技能或勾选辅助宝石";
 const skillKeys=[...weaponKeys,"guide_skill_arrive","guide_skill_use"];
 events.lag_baseline_ready="填完原线路读数";
 events.lag_comparison_saved="成功保存线路对比";
-const keys=[...skillKeys,"lag_baseline_ready","lag_comparison_saved"];
+const routeKeys=[...skillKeys,"lag_baseline_ready","lag_comparison_saved"];
+events.weapon_comparison_save="保存武器对比次数";
+events.weapon_comparison_restore="恢复武器对比次数";
+const weaponUsers={weapon_save_users:"本周保存人数",weapon_restore_users:"本周恢复人数",weapon_prior_users:"上周保存人数",weapon_day7_users:"其中第 7 天恢复人数"};
+const keys=[...routeKeys,"weapon_comparison_save","weapon_comparison_restore",...Object.keys(weaponUsers)];
+const eventUsers={page_view:"pageview_users",weapon_comparison_save:"weapon_save_users",weapon_comparison_restore:"weapon_restore_users"};
+function weaponIssue(d){
+ for(const [event,users] of Object.entries(eventUsers)){
+  if(event!=="page_view" && d[event]!=null && d[users]>d[event])return "武器对比人数超过操作次数，请核对统计范围。";
+ }
+ if([d.weapon_prior_users,d.weapon_restore_users,d.weapon_comparison_restore].some(limit=>limit!=null && d.weapon_day7_users>limit))
+  return "第 7 天恢复人数超过上周保存人数或本周恢复记录，请核对同一批用户。";
+}
+function weaponWindow(week){
+ const date=new Date(week+"T00:00:00Z");
+ if(date.getUTCDay()!==1)return "选择周一后查看保存和恢复日期。";
+ const day=n=>new Date(date.getTime()+n*86400000).toISOString().slice(0,10);
+ return "保存周 "+day(-7)+" 至 "+day(-1)+"　·　恢复周 "+day(0)+" 至 "+day(6)+"。按相同星期几逐人匹配。";
+}
+function weaponRate(d){
+ return weaponIssue(d)?"—":rate(d.weapon_day7_users,d.weapon_prior_users);
+}
 const monetary=k=>["paid","commission","estimated"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
@@ -151,7 +175,7 @@ function extract(raw){
   if(users&&u!==""){
    const people=count(u);
    if(people>out[key])throw Error("事件用户数超过事件次数，请核对列顺序。");
-   if(key==="page_view")out.pageview_users=people;
+   if(Object.hasOwn(eventUsers,key))out[eventUsers[key]]=people;
   }
  }
  if(!Object.keys(out).length)throw Error("未识别到事件，请检查事件名称。");
@@ -162,6 +186,9 @@ const money=n=>n==null?"—":Number(n).toFixed(2);
 const rate=(a,b)=>a==null||!b?"—":(a/b*100).toFixed(1)+"%";
 function analysisOf(d){
  const notes=[];
+ const issue=weaponIssue(d);
+ if(issue)notes.push(issue);
+ else if(d.weapon_prior_users>0 && d.weapon_day7_users==null)notes.push("缺少第 7 天恢复人数。请按日期匹配上周保存用户，不能用恢复总次数代替。");
  if(d.page_view!=null&&d.session_start>d.page_view)notes.push("页面浏览次数低于会话开始次数。核对日期、过滤条件、同意统计后的首屏和站内跳转记录。");
  if(d.total_users!=null&&d.pageview_users>d.total_users)notes.push("浏览用户数超过总用户数，请核对用户口径。");
  if(d.guide_tool_view>0&&d.guide_tool_click===0)notes.push("有攻略工具曝光但未记录点击，按页面和工具分别检查入口文案与位置。");
@@ -200,11 +227,13 @@ function deltaText(value,prior,cash){
 const overviewGroups={
  "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 用户","total_users"],["有浏览记录的用户","pageview_users"],["浏览用户覆盖率","pageview_users","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
  "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
+ "武器回访":[["双武器对比次数","weapon_dps_compare"],["保存次数","weapon_comparison_save"],["保存人数","weapon_save_users"],["恢复次数","weapon_comparison_restore"],["恢复人数","weapon_restore_users"],["上周保存人数","weapon_prior_users"],["其中第 7 天恢复人数","weapon_day7_users"],["第 7 天恢复率","weapon_day7_users","weapon_prior_users"]],
  "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
  "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]
 };
 function trendValue(d,k,den){
  if(!d)return "—";
+ if(k==="weapon_day7_users" && den)return weaponRate(d);
  return den?rate(d[k],d[den]):monetary(k)?money(d[k]):show(d[k]);
 }
 const el=id=>document.getElementById(id);
@@ -214,6 +243,8 @@ let reports=[];
 const examples=[0,1,2,3].map((n)=>({
  week:"2026-01-"+["05","12","19","26"][n],currency:"USD",
  search_impressions:[4200,5200,4900,6300][n],search_clicks:[82,96,84,118][n],total_users:[78,92,81,114][n],
+ weapon_comparison_save:8+n,weapon_comparison_restore:4+n,weapon_save_users:5+n,weapon_restore_users:3+n,
+ weapon_prior_users:4+n,weapon_day7_users:[1,0,2,3][n],
  guide_tool_view:[59,71,68,90][n],guide_tool_click:[19,26,22,33][n],guide_skill_arrive:10+n,guide_skill_use:3+n,
  guide_weapon_arrive:8+n,guide_weapon_compare:2+n,lag_cta_view:38+5*n,lag_guide_open:9+2*n,lag_check_start:7+2*n,
  lag_check_complete:5+2*n,lag_route_ready:3+n,lag_baseline_ready:2+n,lag_comparison_done:1+n,lag_comparison_saved:n,
@@ -296,11 +327,12 @@ function read(){
  return data;
 }
 function render(){
+ el("weaponWindow").textContent=weaponWindow(el("week").value);
  el("notice").textContent="";
  el("cards").replaceChildren();el("advice").replaceChildren();
  try{
   const d=read();
-  for(const [label,val] of [["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略清单操作 / 到达",rate(d.guide_skill_use,d.guide_skill_arrive)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["原线路记录 / 路由建议",rate(d.lag_baseline_ready,d.lag_route_ready)],["完整对比 / 原线路记录",rate(d.lag_comparison_done,d.lag_baseline_ready)],["保存 / 完整对比",rate(d.lag_comparison_saved,d.lag_comparison_done)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
+  for(const [label,val] of [["武器对比第 7 天恢复率",weaponRate(d)],["搜索点击率",rate(d.search_clicks,d.search_impressions)],["有浏览记录的用户占比",rate(d.pageview_users,d.total_users)],["攻略工具点击 / 曝光",rate(d.guide_tool_click,d.guide_tool_view)],["攻略清单操作 / 到达",rate(d.guide_skill_use,d.guide_skill_arrive)],["攻略武器对比 / 到达",rate(d.guide_weapon_compare,d.guide_weapon_arrive)],["核准首订 / 合作方点击",rate(d.orders,d.clicks)],["排查完成率",rate(d.lag_check_complete,d.lag_check_start)],["原线路记录 / 路由建议",rate(d.lag_baseline_ready,d.lag_route_ready)],["完整对比 / 原线路记录",rate(d.lag_comparison_done,d.lag_baseline_ready)],["保存 / 完整对比",rate(d.lag_comparison_saved,d.lag_comparison_done)],["推广点击 / 曝光",rate(d.affiliate_click,d.affiliate_cta_view)],["核准佣金 · "+d.currency,money(d.commission)],["实际到账 · "+d.currency,money(d.paid)]]){
    const div=add(el("cards"),"div",label);add(div,"strong",val);
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
@@ -324,7 +356,7 @@ function historyTable(){
   for(const value of [d.currency,rate(d.lag_check_complete,d.lag_check_start),rate(d.affiliate_click,d.affiliate_cta_view),show(d.orders),money(d.commission),money(d.paid),money(d.estimated)])add(tr,"td",value);
  }
 }
-for(const [id,group] of [["growth",growth],["metrics",events],["cohorts",cohorts],["sales",sales],["ads",ads]])for(const [key,label] of Object.entries(group)){
+for(const [id,group] of [["growth",growth],["metrics",events],["weaponUsers",weaponUsers],["cohorts",cohorts],["sales",sales],["ads",ads]])for(const [key,label] of Object.entries(group)){
  const box=add(el(id),"label",label);
  const input=add(box,"input","");input.id=key;input.inputMode=monetary(key)?"decimal":"numeric";input.placeholder="待核实";
  if(id==="metrics")add(box,"small",key);
@@ -333,8 +365,8 @@ document.addEventListener("input",render);
 el("extract").onclick=()=>{
  try{
   const data=extract(el("paste").value);
-  const fields=[...Object.keys(events),"pageview_users"];
-  if(fields.some(k=>el(k).value)&&!confirm("替换事件次数和触发 page_view 的用户数？未提供的项目会清空。"))return;
+  const fields=[...Object.keys(events),...Object.values(eventUsers)];
+  if(fields.some(k=>el(k).value)&&!confirm("替换事件次数、浏览人数及本周武器保存和恢复人数？上周保存和第 7 天恢复人数将保留。未提供的项目会清空。"))return;
   for(const k of fields)el(k).value=data[k]??"";
   el("importStatus").textContent="已填入 "+Object.keys(data).length+" 项，请核对同周 GA4 总用户。缺失项目已留空，订单和佣金保留原值。";render();
  }catch(e){el("importStatus").textContent=e.message}
@@ -344,12 +376,14 @@ function validate(d){
  if(typeof d.week!=="string"||!/^\d{4}-\d\d-\d\d$/.test(d.week)||new Date(d.week+"T00:00:00Z").getUTCDay()!==1||new Date(d.week+"T00:00:00Z").toISOString().slice(0,10)!==d.week)throw Error("请选择周一作为周期起点。");
  if(!d.currency||![...el("currency").options].some(o=>o.value===d.currency))throw Error("请确认币种。");
  if(keys.every(k=>d[k]==null))throw Error("请至少录入一项数据。");
- return Object.fromEntries([["week",d.week],["currency",d.currency],...keys.map(k=>[k,numberValue(d[k],monetary(k))])]);
+ const clean=Object.fromEntries([["week",d.week],["currency",d.currency],...keys.map(k=>[k,numberValue(d[k],monetary(k))])]);
+ const issue=weaponIssue(clean);if(issue)throw Error(issue);
+ return clean;
 }
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

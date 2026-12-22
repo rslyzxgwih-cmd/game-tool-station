@@ -4,7 +4,7 @@ const read=file=>fs.readFileSync(file,"utf8");
 const markup=read("ops/revenue.html");
 const script=markup.split("<script>")[1].split("</script>")[0];
 new vm.Script(script);
-const report=vm.runInNewContext(script.split("const el=id=>")[0]+";({extract,numberValue,rate,analysisOf})");
+const report=vm.runInNewContext(script.split("const el=id=>")[0]+";({extract,numberValue,rate,analysisOf,weaponRate,weaponWindow})");
 const three=report.extract("事件名称,事件次数,总用户数\nsession_start,261,251\npage_view,131,38");
 assert.deepEqual({...three},{session_start:261,page_view:131,pageview_users:38});
 assert.equal(report.extract('Event name,Event count,Total users\npage_view,"1,200",100').pageview_users,100);
@@ -199,3 +199,18 @@ assert(report.analysisOf({affiliate_click:1}).some(s=>s.includes("推广曝光�
 
 assert.equal(report.extract("guide_weapon_arrive,4\nguide_weapon_compare,2").guide_weapon_compare,2);
 assert(report.analysisOf({guide_weapon_arrive:3,guide_weapon_compare:0}).some(s=>s.includes("双武器对比")));
+
+const weaponStats=report.extract("Event name,Event count,Total users\nweapon_comparison_save,16,9\nweapon_comparison_restore,12,6");
+assert.equal(weaponStats.weapon_save_users,9);
+assert.equal(weaponStats.weapon_restore_users,6);
+assert.equal(weaponStats.weapon_day7_users,undefined);
+assert.equal(report.extract("weapon_comparison_restore,12").weapon_restore_users,undefined);
+const baseWeaponWeek={...weaponStats,weapon_prior_users:8};
+for(const [count,expected] of [[null,"—"],[0,"0.0%"],[2,"25.0%"],[7,"—"]]){
+ const week={...baseWeaponWeek,weapon_day7_users:count};
+ assert.equal(report.weaponRate(week),expected);
+ assert.equal(charts.trendValue(week,"weapon_day7_users","weapon_prior_users"),expected);
+}
+assert.equal(report.weaponRate({weapon_prior_users:0,weapon_day7_users:0}),"—");
+assert.match(report.weaponWindow("2027-01-04"),/2026-12-28 至 2027-01-03.*2027-01-04 至 2027-01-10/);
+assert(report.analysisOf(baseWeaponWeek).some(s=>s.includes("第 7 天")));

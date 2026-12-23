@@ -45,7 +45,7 @@ export default function ExitLagPage() {
       </p>
       </header>
 
-      <LagCheck />
+      <LagCheck promotion={process.env.EXITLAG_PROMOTION ?? "route"} />
 
       <section className="mt-6 border border-cyan-400/15 bg-zinc-950/80 p-5">
         <h2 className="text-lg font-bold text-white">What a routing tool can change</h2>

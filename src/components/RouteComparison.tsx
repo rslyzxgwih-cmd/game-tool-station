@@ -4,7 +4,8 @@ import { baselineReady, compareRoutes, validReading } from "@/lib/routeCompariso
 
 const delta=(n:number)=>n>0?"+"+n:String(n);
 
-export function RouteComparison({onBaseline,onComplete,onSaved,history,children}:{
+export function RouteComparison({onBaseline,onComplete,onSaved,history,children,requireBaseline=false}:{
+  requireBaseline?:boolean;
   onBaseline:()=>void;onComplete:()=>void;onSaved:()=>void;
   history:ReturnType<typeof useRouteHistory>;children:React.ReactNode;
 }) {
@@ -42,7 +43,7 @@ export function RouteComparison({onBaseline,onComplete,onSaved,history,children}
         invalid?<p className="text-amber-200">Use whole numbers from 0 to 99,999. Enter 0 if there were no spikes.</p>:
         ready?"First run ready. Enter the second run above to see the difference.":"Start with your usual connection. Enter 0 if there were no spikes."}
     </div>
-    {!result && children}
+    {!result && (!requireBaseline || (ready && !invalid)) && children}
     {result && <div className="mt-3">
       <button disabled={isSaved} className="min-h-11 rounded bg-cyan-200 px-4 font-bold text-zinc-950 disabled:opacity-60"
         onClick={()=>{const time=history.update(fields); if (time){setSaved(time);onSaved();}}}>

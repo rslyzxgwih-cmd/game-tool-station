@@ -66,7 +66,7 @@ assert.match(compareRoutes(["40","40","0","0"]).verdict,/No change/);
 for(const n of ["","-1","1e2","0.5","100000"])assert.equal(compareRoutes([n,"45","5","1"]),null);
 const jsx=(type,props)=>({type,props});
 const lag=lib("lag");
-function simulate(enabled,guide){
+function simulate(enabled,guide,promotion){
   let answers=["","",""],mounted=false,idx=0;
   const refs=[],queue=[],window=enabled?{lagEntry:{placement:guide?"skills":"planner",guide,until:Date.now()+5000},gtag:(...args)=>queue.push(args)}:{};
   const react={useEffect:fn=>{if(!mounted){fn()?.();fn();mounted=true}},
@@ -77,11 +77,11 @@ function simulate(enabled,guide){
     idx=0;
     const nodes=[];
     function walk(n){if(Array.isArray(n))n.forEach(walk);else if(n?.props){nodes.push(n);walk(n.props.children);}}
-    walk(ctx.exports.LagCheck());return nodes;
+    walk(ctx.exports.LagCheck({promotion}));return nodes;
   }
   const pick=i=>render().filter(n=>n.type==="input")[i].props.onChange();
   pick(0);pick(4);pick(6);
-  assert(render().some(n=>n.props.href?.includes("/refer/")));
+  assert.equal(render().some(n=>n.props.href?.includes("/refer/")), !["off","invalid"].includes(promotion));
   const compare=render().find(n=>n.props.onComplete);
   compare.props.onBaseline();compare.props.onBaseline();
   compare.props.onComplete();compare.props.onComplete();
@@ -99,6 +99,7 @@ function simulate(enabled,guide){
   }
 }
 simulate(true);simulate(true,"/skills/ice-nova");simulate(false);
+for(const mode of ["route","baseline","off","invalid"])simulate(true,undefined,mode);
 // 按页面输入顺序录入，核对保存格式、失败重试与推广入口可见性。
 {
   const state=[],stages=[];
@@ -118,13 +119,14 @@ simulate(true);simulate(true,"/skills/ice-nova");simulate(false);
     cursor=0;
     const nodes=[];
     function walk(n){if(Array.isArray(n))n.forEach(walk);else if(n?.props){nodes.push(n);walk(n.props.children);}}
-    walk(context.exports.RouteComparison({history,children:jsx("aside",{}),
+    walk(context.exports.RouteComparison({history,requireBaseline:true,children:jsx("aside",{}),
       onBaseline:()=>stages.push("baseline"),onComplete:()=>stages.push("complete"),onSaved:()=>stages.push("saved")}));
     return nodes;
   }
   const input=(label,value)=>render().find(n=>n.props["aria-label"]===label).props.onChange({target:{value}});
   input("Without Ping (ms)","60");input("Without Spikes","-1");
   assert.equal(stages.length,0);
+  assert(!render().some(n=>n.type==="aside"));
   input("Without Spikes","4");input("With Ping (ms)","35");
   assert(render().some(n=>n.type==="aside"));
   input("With Spikes","0");
@@ -134,7 +136,7 @@ simulate(true);simulate(true,"/skills/ice-nova");simulate(false);
   canSave=true;save();
   assert.deepEqual(stages,["baseline","complete","saved"]);
   render().find(n=>n.props.children==="Clear readings").props.onClick();
-  assert(render().some(n=>n.type==="aside"));
+  assert(!render().some(n=>n.type==="aside"));
 }
 assert.equal(report.extract("lag_baseline_ready,4\nlag_comparison_saved,2").lag_comparison_saved,2);
 assert(report.analysisOf({lag_baseline_ready:3,lag_comparison_done:0}).some(s=>s.includes("第二次对比")));

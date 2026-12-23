@@ -72,11 +72,11 @@ for(const n of ["","-1","1e2","0.5","100000"])assert.equal(compareRoutes([n,"45"
 const jsx=(type,props)=>({type,props});
 const lag=lib("lag");
 function simulate(enabled,guide,promotion){
-  let answers=["","",""],mounted=false,idx=0;
+  let resumed=null,draft=null,answers=["","",""],mounted=false,idx=0;
   const refs=[],queue=[],window=enabled?{lagEntry:{placement:guide?"skills":"planner",guide,until:Date.now()+5000},gtag:(...args)=>queue.push(args)}:{};
   const react={useEffect:fn=>{if(!mounted){fn()?.();fn();mounted=true}},
-    useState:()=>[answers,a=>answers=a],useRef:v=>refs[idx++]??={current:v}};
-  const ctx={exports:{},window,require:id=>id==="./RouteHistory"?{useRouteHistory:()=>({runs:[]})}:id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/lag"?lag:{}};
+    useState:v=>v===null?[resumed,a=>resumed=a]:[answers,a=>answers=a],useRef:v=>refs[idx++]??={current:v}};
+  const ctx={exports:{},window,require:id=>id==="./useRouteBaseline"?{useRouteBaseline:()=>({draft})}:id==="./RouteHistory"?{useRouteHistory:()=>({runs:[]})}:id==="react"?react:id==="react/jsx-runtime"?{jsx,jsxs:jsx}:id==="@/lib/lag"?lag:{}};
   vm.runInNewContext(compile("src/components/LagCheck.tsx"),ctx);
   function render(){
     idx=0;
@@ -84,6 +84,14 @@ function simulate(enabled,guide,promotion){
     function walk(n){if(Array.isArray(n))n.forEach(walk);else if(n?.props){nodes.push(n);walk(n.props.children);}}
     walk(ctx.exports.LagCheck({promotion}));return nodes;
   }
+  draft={time:123456,ping:"84",spikes:"0"};
+  render().find(n=>n.props.children==="Resume comparison").props.onClick();
+  const resumedNode=render().find(n=>n.props.onComplete);
+  assert.deepEqual(Array.from(resumedNode.props.initial),["84","","0",""]);
+  assert(!render().some(n=>n.props.href));
+  assert.equal(queue.length,0);
+  render().find(n=>n.props.children==="Back to lag check").props.onClick();
+  draft=null;
   const pick=i=>render().filter(n=>n.type==="input")[i].props.onChange();
   pick(0);pick(4);pick(6);
   assert.equal(render().some(n=>n.props.href?.includes("/refer/")), !["off","invalid"].includes(promotion));
@@ -124,7 +132,7 @@ for(const mode of ["route","baseline","off","invalid"])simulate(true,undefined,m
     cursor=0;
     const nodes=[];
     function walk(n){if(Array.isArray(n))n.forEach(walk);else if(n?.props){nodes.push(n);walk(n.props.children);}}
-    walk(context.exports.RouteComparison({history,requireBaseline:true,children:jsx("aside",{}),
+    walk(context.exports.RouteComparison({history,baseline:{},requireBaseline:true,children:jsx("aside",{}),
       onBaseline:()=>stages.push("baseline"),onComplete:()=>stages.push("complete"),onSaved:()=>stages.push("saved")}));
     return nodes;
   }

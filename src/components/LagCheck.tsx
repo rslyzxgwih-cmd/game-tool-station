@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouteBaseline } from "./useRouteBaseline";
 import { RouteHistory, useRouteHistory } from "./RouteHistory";
 import { RouteComparison } from "./RouteComparison";
 import { useState, useRef, useEffect } from "react";
@@ -17,6 +18,8 @@ const advice = {
 
 export function LagCheck({promotion="route"}:{promotion?:string}={}) {
   const history=useRouteHistory();
+  const baseline=useRouteBaseline();
+  const [resumed,setResumed]=useState<string[]|null>(null);
   const [answers, setAnswers] = useState<Observation[]>(["","",""]);
   const reported=useRef(new Set<string>());
   const source=useRef<{placement:string;guide?:string}|null>(null);
@@ -37,6 +40,23 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
   const retest = ping === "yes" && frame === "no";
   const result = checkLag(ping,frame,persists);
   return <><section className="mt-6 border border-cyan-400/20 bg-zinc-950 p-5">
+    {resumed ? <>
+      <h2 className="text-xl font-bold">Finish your route comparison</h2>
+      <RouteComparison key="resumed" baseline={baseline} initial={resumed} history={history}
+        onBaseline={()=>report("lag_baseline_ready")} onComplete={()=>report("lag_comparison_done")}
+        onSaved={()=>report("lag_comparison_saved")}>{null}</RouteComparison>
+      <button type="button" className="mt-3 min-h-11 underline" onClick={()=>{reported.current.clear();setResumed(null);}}>Back to lag check</button>
+    </> : <>
+    {!answers.some(Boolean) && (baseline.draft || baseline.error) && <aside className="mb-6 rounded-lg border border-cyan-200/30 bg-cyan-950/30 p-4 text-sm">
+      {baseline.draft && <>
+        <h2 className="font-bold text-cyan-100">Saved first run · {baseline.draft.ping} ms · {baseline.draft.spikes} spikes</h2>
+        <p className="my-2 text-zinc-300">{new Date(baseline.draft.time).toLocaleString()} · Use the same gateway and test duration.</p>
+        <button type="button" className="mr-4 min-h-11 rounded bg-cyan-200 px-4 font-bold text-zinc-950"
+          onClick={()=>{const d=baseline.draft;if(d)setResumed([d.ping,"",d.spikes,""]);}}>Resume comparison</button>
+      </>}
+      {baseline.error && <p role="alert">{baseline.error}</p>}
+      <button type="button" className="min-h-11 underline" onClick={baseline.remove}>Delete saved first run</button>
+    </aside>}
     <h2 className="text-xl font-bold">Check a recent fight</h2>
     <p className="mt-2 text-sm text-zinc-300">Use the in-game performance graphs. This check uses your observations and does not measure your connection.</p>
     {["Did ping spike during the delay?", "Did frame time spike or FPS drop at the same moment?",
@@ -62,12 +82,12 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
     <div>{result && <div className="mt-6 border-l-2 border-cyan-200 bg-cyan-950/30 p-4">
       <h3 aria-live="polite" className="font-bold text-cyan-200">{advice[result][0]}</h3>
       <p className="mt-2 text-sm leading-6">{advice[result][1]}</p>
-      {result === "route" && <RouteComparison history={history} requireBaseline={promotion==="baseline"}
+      {result === "route" && <RouteComparison baseline={baseline} history={history} requireBaseline={promotion==="baseline"}
         onBaseline={()=>report("lag_baseline_ready")} onComplete={()=>report("lag_comparison_done")}
         onSaved={()=>report("lag_comparison_saved")}>
         {(promotion==="route" || promotion==="baseline") && <aside className="mt-4 rounded-lg border border-amber-200/30 bg-amber-100/5 p-3">
           <h5 className="font-bold text-amber-100">Optional routing test</h5>
-          <p className="my-2 leading-5 text-zinc-200">You can compare any routing service you already use. If you want to check ExitLag plans, keep this tab open and return with your second reading.</p>
+          <p className="my-2 leading-5 text-zinc-200">You can compare any routing service you already use. If you want to check ExitLag plans, save your first run before leaving, then come back with your second reading.</p>
           <p className="mb-3 text-xs leading-5 text-amber-100">Affiliate link · We may earn a commission if you subscribe. Check pricing and renewal terms before signing up.</p>
           <a href="https://www.exitlag.com/refer/10318560" target="_blank" rel="noopener noreferrer sponsored" data-placement="lag_result"
             className="inline-flex min-h-11 items-center rounded bg-amber-200 px-4 font-bold text-zinc-950">View ExitLag plans ↗</a>
@@ -75,5 +95,5 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
       </RouteComparison>}
     </div>}</div>
     <button className="mt-4 min-h-11 text-sm text-zinc-300 underline" onClick={() => {reported.current.clear();setAnswers(["","",""]);}}>Reset check</button>
-  </section><RouteHistory {...history}/></>;
+  </>}</section><RouteHistory {...history}/></>;
 }

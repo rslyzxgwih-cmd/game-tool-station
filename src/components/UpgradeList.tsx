@@ -6,7 +6,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
 import { currencies, emptyPrice, nameId, priceNumber, type Price } from "@/lib/weaponShelf";
 import { useQuoteClock } from "./useQuoteClock";
-import { weaponTarget, shoppingRows, shoppingViews, itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
+import { freshDrops, weaponTarget, shoppingRows, shoppingViews, itemCost, purchaseStats, buyStatus, dueQuotes, quoteStatus, recordQuote, listKey, nextUpgrade, upgradeQueue, priorities, readPlan, savePlan, totals, type Target, reviewedCount, type LastReview, type Plan } from "@/lib/upgradePlan";
 
 const field="mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-2 text-base";
 const btn="min-h-11 rounded-md border border-white/20 px-3 font-semibold hover:border-amber-200";
@@ -159,6 +159,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
   const [sharedError,setSharedError]=useState("");
   const plan=personal && owner ? owner.plan??readPlan(null) : shared;
   const [draft,setDraft]=useState<Target>(blank);
+  const filters=useRef<HTMLDivElement>(null);
   const feedback=useRef<HTMLDivElement>(null);
   const rows=useRef<HTMLUListElement>(null);
   const [view,setView]=useState<typeof shoppingViews[number]>("All");
@@ -248,6 +249,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     });
     return !!added;
   }}));
+  const drops=freshDrops(plan,now);
   const visibleRows=shoppingRows(plan,view,now);
   const needsTargetCheck=view==="Target met"?plan.items.filter(item=>buyStatus(item,now)?.gap===null).length:0;
   const done=plan.items.filter(i=>i.bought).length;
@@ -287,6 +289,18 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     <div className="grid gap-3 lg:grid-cols-3">
       {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
+    {drops.length>0 && <aside className="rounded-lg border border-emerald-200/25 bg-emerald-950/25 p-3">
+      <h3 className="font-semibold text-emerald-100">{drops.length} recent price {drops.length===1?"drop":"drops"}</h3>
+      <p className="text-xs text-zinc-300">Your latest quotes under 7 days old compared with the previous entry. No live market tracking.</p>
+      <ul className="my-2 space-y-1">
+        {drops.slice(0,3).map(item=><li key={item.name} className="break-words tabular-nums">
+          <strong>{item.name}</strong> · {item.quotes![1].amount} → {item.amount} {item.unit}
+        </li>)}
+      </ul>
+      <button type="button" className="min-h-11 text-emerald-100 underline" onClick={()=>{
+        setRemoving("");setView("Price drops");filters.current?.focus();
+      }}>View all price drops, including older quotes →</button>
+    </aside>}
     <GearExchange plan={plan} now={now} />
     <PurchaseProgress key={"progress-"+personal} plan={plan} done={done}/>
     {!!picks.length && <div>
@@ -370,7 +384,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
       <p role="status" className="text-cyan-100">{!error && typeof message==="string"?message:""}</p>
       {error && <p role="alert" className="text-amber-200">{error}</p>}
     </div>
-    {!!plan.items.length && <div role="group" aria-label="Filter shopping list" className="space-y-2">
+    {!!plan.items.length && <div ref={filters} tabIndex={-1} role="group" aria-label="Filter shopping list" className="scroll-mt-40 space-y-2">
       <div className="flex flex-wrap gap-2">
         {shoppingViews.map(mode=><button type="button" key={mode} aria-pressed={mode===view}
           className={mode===view?primary:btn} onClick={()=>{setRemoving("");setView(mode);}}>

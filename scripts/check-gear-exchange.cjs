@@ -41,6 +41,7 @@ console.log("Gear exchange: 3 currencies, exact totals, missing rates, zero, lim
 // 模拟输入、切换通货与清空操作，确保界面和清单使用同一组汇率。
 const state=[];
 let cursor=0;
+modules.RateHistory={RateHistory:"rate-history"};
 const jsx=(type,props)=>({type,props});
 const context={exports:{},require:id=>{
  if(id==="react/jsx-runtime")return {jsx,jsxs:jsx};
@@ -60,6 +61,10 @@ function render(){
 const enter=(index,value)=>render().filter(n=>n.type==="input")[index].props.onChange({target:{value}});
 const click=label=>render().find(n=>n.type==="button"&&n.props.children===label).props.onClick();
 const output=()=>render().find(n=>n.type==="output").props.children;
+const historyProps=()=>render().find(n=>n.type==="rate-history").props;
+historyProps().restore({[div]:"123"});
+assert.equal(historyProps().rates[div],"123");
+click("Clear rates and amount");
 enter(2,"1.5");
 assert.match(output(),/Set rate/);
 enter(0,"100");enter(1,"2.5");

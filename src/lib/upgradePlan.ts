@@ -306,6 +306,11 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
   return {invalid,changes,preview,impacts};
 }
 
+// 只比较同一件待购装备的原币报价，不把换算汇率变化当降价。
+export function freshDrops(plan:Plan,now:number){
+  return shoppingRows(plan,"Price drops",now).filter(item=>!quoteStatus(item,now).due);
+}
+
 export const shoppingViews=["All","Pending","Price drops","Target met","Affordable","Unpriced","Bought"] as const;
 export function shoppingRows(plan:Plan,view:typeof shoppingViews[number],now=Date.now()){
   return plan.items.filter(item=>{

@@ -1,5 +1,6 @@
 "use client";
 
+import { RateHistory } from "./RateHistory";
 import { useState } from "react";
 import { currencies, type Price } from "@/lib/weaponShelf";
 import type { Plan } from "@/lib/upgradePlan";
@@ -18,7 +19,7 @@ export function GearExchange({plan,now}:{plan:Plan;now:number}){
   const quote=convert({unit:from,amount});
   return <details className="min-w-0 rounded-lg border border-cyan-200/25 bg-cyan-950/20 px-3">
     <summary className="cursor-pointer py-3 font-semibold text-cyan-100">Currency converter · Compare gear prices</summary>
-    <p className="text-zinc-300">Enter rates from your league. No live prices. Rates reset when you leave this tool. Budgets, original quotes and buying order stay unchanged.</p>
+    <p className="text-zinc-300">Enter rates from your league. No live prices. Save rates to restore them later. Budgets, original quotes and buying order stay unchanged.</p>
     <div className="my-3 grid gap-3 sm:grid-cols-2">
       {currencies.slice(1).map(unit=>{
         const value=rates[unit]??"";
@@ -30,6 +31,7 @@ export function GearExchange({plan,now}:{plan:Plan;now:number}){
         </label>;
       })}
     </div>
+    <RateHistory rates={rates} restore={setRates} now={now}/>
     <div className="grid gap-3 sm:grid-cols-3">
       <label className="min-w-0">Amount<input className={field} inputMode="decimal" maxLength={14} value={amount}
         aria-invalid={!!amount.trim() && readValue(amount)===null} onChange={e=>setAmount(e.target.value)}/></label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { GearExchange } from "./GearExchange";
 import { QuoteHistory } from "./QuoteHistory";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { QuoteReview, ReviewTotals } from "./QuoteReview";
@@ -286,6 +287,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
     <div className="grid gap-3 lg:grid-cols-3">
       {currencies.map(unit=><Budget key={String(personal)+unit+plan.budgets[unit]} unit={unit} plan={plan} save={save}/>)}
     </div>
+    <GearExchange plan={plan} now={now} />
     <PurchaseProgress key={"progress-"+personal} plan={plan} done={done}/>
     {!!picks.length && <div>
       <button className={btn+" w-full text-cyan-100 disabled:opacity-60"} disabled={!!editing || (!personal && !!sharedError)}

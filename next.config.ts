@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // 仅在 Vercel 生产构建中默认使用本站公开编号，显式空值可关闭验证。
+  env: {
+    ADSENSE_PUBLISHER_ID: process.env.ADSENSE_PUBLISHER_ID ??
+      (process.env.VERCEL_ENV === "production" ? "pub-8564017651276201" : ""),
+  },
   async redirects() {
     return [
       {

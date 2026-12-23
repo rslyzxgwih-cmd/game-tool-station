@@ -160,7 +160,9 @@ function followWeapon(options={},path="/skills/rapid-shot"){
   for(const fn of listeners)fn({target,...options});
   ctx.location=new URL("https://example.org/tools/weapon-dps");
 }
-const lagPages=["skills/ice-nova","skills/perfect-strike","skills/toxic-growth","skills/stormcaller-arrow",
+const lagPages=["skills/spark","skills/ice-strike","skills/lightning-arrow",
+  "builds/poe2-sorceress-spark-starter-build","builds/poe2-monk-ice-strike-build","builds/poe2-ranger-lightning-arrow-starter-build",
+  "skills/ice-nova","skills/perfect-strike","skills/toxic-growth","skills/stormcaller-arrow",
   "builds/poe2-sorceress-ice-nova-build","builds/poe2-warrior-perfect-strike-build",
   "builds/poe2-ranger-toxic-growth-build","builds/poe2-ranger-stormcaller-arrow-build"];
 for(const path of lagPages){

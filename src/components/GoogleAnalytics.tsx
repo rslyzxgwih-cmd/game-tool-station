@@ -64,7 +64,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       const placement=link.dataset.placement ?? (internal ? "recommendation" : "guide");
       // 只传递固定来源类型和白名单攻略路径，不传查询或锚点。
       if (internal && !view) {
-        const guide=/^\/(?:skills\/(?:ice-nova|perfect-strike|toxic-growth|stormcaller-arrow|bonestorm|rapid-shot|rain-of-arrows)|builds\/poe2-(?:sorceress-ice-nova|warrior-perfect-strike|ranger-toxic-growth|ranger-stormcaller-arrow|witch-bonestorm|mercenary-rapid-shot|ranger-rain-of-arrows)-build)$/.test(location.pathname)?location.pathname:undefined;
+        const guide=/^\/(?:skills\/(?:spark|ice-strike|lightning-arrow|ice-nova|perfect-strike|toxic-growth|stormcaller-arrow|bonestorm|rapid-shot|rain-of-arrows)|builds\/poe2-(?:sorceress-spark-starter|monk-ice-strike|ranger-lightning-arrow-starter|sorceress-ice-nova|warrior-perfect-strike|ranger-toxic-growth|ranger-stormcaller-arrow|witch-bonestorm|mercenary-rapid-shot|ranger-rain-of-arrows)-build)$/.test(location.pathname)?location.pathname:undefined;
         window.lagEntry={guide,placement:["skills","builds","planner","class_picker"].includes(placement)?placement:"recommendation",until:Date.now()+15000};
       }
       const name = internal

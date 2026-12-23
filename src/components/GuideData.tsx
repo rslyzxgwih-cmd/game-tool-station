@@ -9,6 +9,9 @@ export function WebsiteData() {
 }
 
 const timingChecks: Record<string,string> = {
+  "spark": "If Spark makes crowded fights feel choppy, compare frame time in an empty room and in a pack. Check whether ping rises at the same time.",
+  "ice-strike": "If Ice Strike feels slow, try moving between attacks. Check ping and frame time if movement also stalls.",
+  "lightning-arrow": "If Lightning Arrow stutters in large packs, compare a single shot with a full volley. Watch for frame-time spikes as well as ping changes.",
   "ice-nova": "If the nova lands away from you, check the nearby Frostbolt first. If dodges also feel late, compare ping and frame time.",
   "perfect-strike": "Practice releasing at the timing cue. If movement also lags between strikes, check ping and frame time.",
   "toxic-growth": "The pustules have their own timer. If movement also stutters before they burst, compare ping and frame time.",
@@ -21,6 +24,9 @@ export function hasTimingCheck(slug:string){
 
 const latencyChecks: Record<string, string> = {
   ...timingChecks,
+  "poe2-sorceress-spark-starter-build": "When a room fills with projectiles, check whether frame time or ping changes before trying a different gateway.",
+  "poe2-monk-ice-strike-build": "If movement stalls between Ice Strike combos, compare ping and frame time during a quiet stretch and a busy fight.",
+  "poe2-ranger-lightning-arrow-starter-build": "If dodges feel late after a volley, compare your ping and frame time against a single target and a pack.",
   "poe2-sorceress-ice-nova-build": "If the screen stutters as you cast into a pack, compare a quiet cast and a crowded fight. Check ping and frame time before changing gear.",
   "poe2-warrior-perfect-strike-build": "If the release cue feels inconsistent, try a few swings in a quiet area. Check ping and frame time if dodges also feel late.",
   "poe2-ranger-toxic-growth-build": "Watch your movement between bursts. If you snap back while moving, compare ping and frame time during the same fight.",

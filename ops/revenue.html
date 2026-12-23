@@ -64,7 +64,7 @@ summary{cursor:pointer;color:#096253}#notice{color:#91420f}table{border-collapse
 <p id="weaponWindow"></p><div class="grid" id="weaponUsers"></div>
 <h3>升级推荐用户</h3><p>手动填入 GA4 同周去重用户数。以触发 upgrade_suggest 为使用，回访指本周使用且上周也使用。推广点击按同一会话先使用推荐、再触发 affiliate_click 的用户统计。点击不代表成交，标记已购仅代表游戏里的装备进度。</p><div class="grid" id="cohorts"></div></section>
 <section><h2>03　ExitLag 合作后台</h2><p>用后台同周期的汇总数据。订单、核准佣金和实际到账分别记录。到账可能对应往期订单，余额不等于当周收入。</p><div id="sales" class="grid"></div></section>
-<section><h2>04　AdSense</h2><p>只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
+<section><h2>04　广告与攻略联盟结算</h2><p>攻略曝光为链接至少一半可见，不能当作核准曝光。按平台或合作方对账单分别填写，不含 ExitLag。只录入与所选币种一致的同周期数据。使用 AdSense 的网页浏览量，预估收入单独列示，不计入联盟佣金或已到账金额。</p><div class="grid" id="ads"></div></section>
 <section><h2>05　本周复盘</h2><p>以下为当前输入的预览，保存后才会更新顶部看板。</p><div class="grid" id="cards"></div><div id="advice"></div>
 <p>外链曝光和点击按事件计数，修改答案、重新展示或重复点击可能造成差异。每次合作方点击对应的核准佣金仅供同周期比较。</p>
 <button id="save">保存本周</button><button class="alt" id="fresh">清空输入</button><span id="notice" role="status"></span></section>
@@ -124,7 +124,12 @@ const routeKeys=[...skillKeys,"lag_baseline_ready","lag_comparison_saved"];
 events.weapon_comparison_save="保存武器对比次数";
 events.weapon_comparison_restore="恢复武器对比次数";
 const weaponUsers={weapon_save_users:"本周保存人数",weapon_restore_users:"本周恢复人数",weapon_prior_users:"上周保存人数",weapon_day7_users:"其中第 7 天恢复人数"};
-const keys=[...routeKeys,"weapon_comparison_save","weapon_comparison_restore",...Object.keys(weaponUsers)];
+const savedWeaponKeys=[...routeKeys,"weapon_comparison_save","weapon_comparison_restore",...Object.keys(weaponUsers)];
+const directEvents={sponsor_view:"攻略广告链接可见",sponsor_click:"攻略广告点击",partner_view:"攻略联盟链接可见",partner_click:"攻略联盟点击"};
+const settlements={ad_impressions:"AdSense 广告展示",ad_clicks:"AdSense 广告点击",ad_paid:"AdSense 实收",direct_impressions:"直投 CPM 核准曝光",direct_clicks:"直投 CPC 核准点击",direct_paid:"直投实收",partner_orders:"攻略联盟核准转化",partner_paid:"攻略联盟实收"};
+Object.assign(events,directEvents);
+Object.assign(ads,settlements);
+const keys=[...savedWeaponKeys,...Object.keys(directEvents),...Object.keys(settlements)];
 const eventUsers={page_view:"pageview_users",weapon_comparison_save:"weapon_save_users",weapon_comparison_restore:"weapon_restore_users"};
 function weaponIssue(d){
  for(const [event,users] of Object.entries(eventUsers)){
@@ -142,7 +147,7 @@ function weaponWindow(week){
 function weaponRate(d){
  return weaponIssue(d)?"—":rate(d.weapon_day7_users,d.weapon_prior_users);
 }
-const monetary=k=>["paid","commission","estimated"].includes(k);
+const monetary=k=>["paid","commission","estimated","ad_paid","direct_paid","partner_paid"].includes(k);
 function numberValue(s,money=false){
  if(s==null||String(s).trim()==="")return null;
  const str=String(s).trim();
@@ -229,6 +234,7 @@ const overviewGroups={
  "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
  "武器回访":[["双武器对比次数","weapon_dps_compare"],["保存次数","weapon_comparison_save"],["保存人数","weapon_save_users"],["恢复次数","weapon_comparison_restore"],["恢复人数","weapon_restore_users"],["上周保存人数","weapon_prior_users"],["其中第 7 天恢复人数","weapon_day7_users"],["第 7 天恢复率","weapon_day7_users","weapon_prior_users"]],
  "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
+ "广告与攻略合作":[["AdSense 展示","ad_impressions"],["AdSense 点击","ad_clicks"],["AdSense 实收","ad_paid"],["直投曝光","sponsor_view"],["直投点击","sponsor_click"],["核准曝光","direct_impressions"],["核准点击","direct_clicks"],["直投实收","direct_paid"],["联盟曝光","partner_view"],["联盟点击","partner_click"],["核准转化","partner_orders"],["攻略联盟实收","partner_paid"]],
  "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]
 };
 function trendValue(d,k,den){
@@ -337,6 +343,7 @@ function render(){
   }
   add(el("advice"),"p","入口点击 / 曝光 "+rate(d.lag_guide_open,d.lag_cta_view)+"　·　路由建议 / 完成 "+rate(d.lag_route_ready,d.lag_check_complete)+"　·　每次合作方点击核准佣金 "+(d.clicks&&d.commission!=null?d.currency+" "+(d.commission/d.clicks).toFixed(3):"—"));
   add(el("advice"),"p","推荐用户次周回访率 "+rate(d.repeat_users,d.previous_users)+"　·　使用推荐后推广点击用户占比 "+rate(d.partner_users,d.pick_users));
+  add(el("advice"),"p","AdSense 点击率 "+rate(d.ad_clicks,d.ad_impressions)+" · 直投链接点击率 "+rate(d.sponsor_click,d.sponsor_view)+" · 攻略联盟点击率 "+rate(d.partner_click,d.partner_view));
   add(el("advice"),"p","AdSense 每千次网页浏览预估收入 "+(d.adviews&&d.estimated!=null?d.currency+" "+(1000*d.estimated/d.adviews).toFixed(2):"—"));
   add(el("advice"),"p","全站武器对比 "+show(d.weapon_dps_compare)+" 次。入口按链接计次，工具使用包含直接访问，订单可能跨周核准。各项比值不能当作同一批用户的转化率。");
   for(const s of analysisOf(d))add(el("advice"),"p",s);
@@ -383,7 +390,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,savedWeaponKeys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

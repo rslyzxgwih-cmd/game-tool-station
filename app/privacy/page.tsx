@@ -24,6 +24,8 @@ export default function Page() {
     <h2>Change your mind</h2>
     <p>Choose No analytics to browse without loading our analytics tag. Your browser stores your preference locally under poe2-analytics-v1 until you change it or clear site data. If storage is blocked, the choice may only last until the page reloads.</p>
     <p>Reopen Cookie settings below to withdraw permission. This stops future measurement on this site after reloading. It does not erase past events. You can also clear cookies and site data in your browser.</p>
+    <h2>Sponsored guide links</h2>
+    <p>With analytics enabled, we may count views and clicks on labeled guide placements by campaign, page and placement type. These events do not confirm a sale. Partners may pay for clicks, impressions or approved referrals. Their privacy policies apply when you visit them.</p>
     <h2>External sites</h2>
     <p>ExitLag may associate a visit with our referral code and reward us for eligible signups. Third-party sites apply their own privacy policies when you follow a link. For general questions, <Link href="/contact">contact the project</Link>.</p>
   </InfoPage>;

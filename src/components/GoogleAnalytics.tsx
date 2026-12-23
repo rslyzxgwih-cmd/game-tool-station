@@ -35,8 +35,19 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       configured = measurementId;
     }
 
-    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool]';
+    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool],a[data-partner-mode]';
     function track(link: HTMLAnchorElement, view: boolean) {
+      const mode=link.dataset.partnerMode;
+      if(mode!==undefined){
+        const {partnerId,placement}=link.dataset;
+        if(!["cpc","cpm","affiliate"].includes(mode) || !partnerId ||
+          !/^[a-z][a-z0-9_-]{1,39}$/.test(partnerId) || !["skill","build"].includes(placement??"") ||
+          link.protocol!=="https:" || link.origin===location.origin)return;
+        const name=mode==="affiliate" ? (view?"partner_view":"partner_click") : (view?"sponsor_view":"sponsor_click");
+        window.gtag?.("event",name,{send_to:measurementId,partner:partnerId,placement,
+          pricing_model:mode,source_path:location.pathname});
+        return;
+      }
       const tool = link.dataset.guideTool;
       if (link.origin === location.origin && (
         (tool === "planner" && link.pathname === "/tools/support-gems") ||

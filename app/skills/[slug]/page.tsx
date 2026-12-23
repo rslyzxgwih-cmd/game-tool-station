@@ -1,3 +1,4 @@
+import { GuidePartner } from "@/components/GuidePartner";
 import { GemGuide } from "@/components/GemGuide";
 import { skillNotes } from "@/lib/skillNotes";
 import type { Metadata } from "next";
@@ -934,6 +935,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
     .filter((item): item is Skill => Boolean(item));
 
   return (
+    <>
     <SkillDetailV2
       skill={{
         slug: skill.slug,
@@ -945,5 +947,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
       relatedBuilds={relatedBuilds.map(({ slug, title, playstyle }) => ({ slug, title, playstyle }))}
       relatedSkills={relatedSkills.map(({ slug, name, description }) => ({ slug, name, description }))}
     />
+    <GuidePartner placement="skill" />
+    </>
   );
 }

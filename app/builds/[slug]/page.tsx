@@ -1,3 +1,4 @@
+import { GuidePartner } from "@/components/GuidePartner";
 import { FieldGuide } from "@/components/FieldGuide";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -1035,6 +1036,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
   const v2Content = v2ContentBySlug[build.slug] ?? makeGenericBuildV2Content(build);
 
   return (
+    <>
     <BuildDetailV2
       build={{
         title: build.title,
@@ -1045,5 +1047,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
       relatedBuilds={relatedBuilds.map(({ slug, title, playstyle }) => ({ slug, title, playstyle }))}
       content={v2Content}
     />
+    <GuidePartner placement="build" />
+    </>
   );
 }

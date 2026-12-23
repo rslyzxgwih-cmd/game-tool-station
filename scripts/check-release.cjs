@@ -137,6 +137,18 @@ for (const [tool,path] of [["weapon","weapon-dps"],["planner","support-gems"]]) 
   assert(sent.every(e=>e[2].tool===tool && e[2].source_path==="/skills/rapid-shot"));
   assert(!JSON.stringify(sent).includes("private"));
 }
+// 只在模拟 DOM 内验证合作入口，不访问外站或发送真实事件。
+for(const mode of ["cpc","cpm","affiliate"]){
+  const link=makeLink("https://example.net/?test=private","skill");
+  Object.assign(link.dataset,{partnerMode:mode,partnerId:"test_campaign"});
+  const before=ctx.window.dataLayer.length;
+  show(link,0.49);show(link,0.5);show(link,1);
+  for(const fn of listeners)fn({target:Object.assign(new ctx.Element(),{link})});
+  const sent=Array.from(ctx.window.dataLayer).slice(before);
+  assert.deepEqual(sent.map(e=>e[1]),mode==="affiliate"?["partner_view","partner_click"]:["sponsor_view","sponsor_click"]);
+  assert(sent.every(e=>e[2].pricing_model===mode));
+  assert(!JSON.stringify(sent).includes("private"));
+}
 // 用模拟时钟检查同标签页归因，事件不连接线上统计。
 let clock=1000;
 ctx.Date={now:()=>clock};

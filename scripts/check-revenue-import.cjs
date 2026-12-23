@@ -75,3 +75,11 @@ const retained={...one,weapon_prior_users:5,weapon_day7_users:0,weapon_compariso
 assert.equal(importWeeks(csv(keys,[retained]),[]).additions[0].weapon_day7_users,0);
 for(const patch of [{weapon_day7_users:3},{weapon_restore_users:4},{weapon_comparison_save:1,weapon_save_users:2},{weapon_prior_users:1,weapon_day7_users:2}])
  assert.throws(()=>importWeeks(csv(keys,[{...retained,...patch}]),[]));
+
+const direct=importWeeks(csv(keys,[{...one,direct_paid:3.25,partner_paid:4.1,ad_paid:2.25,ad_clicks:3}]),[]).additions[0];
+assert.equal(direct.direct_paid,3.25);
+assert.equal(direct.partner_paid,4.1);
+assert.equal(direct.ad_paid,2.25);
+assert.equal(direct.ad_clicks,3);
+assert.equal(direct.sponsor_click,null);
+assert.equal(direct.paid,0);

@@ -42,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <nav aria-label="Site information" className="mx-auto flex max-w-6xl flex-wrap items-center gap-5 px-5 py-8">
             <span className="mr-auto">POE2 Starter Tools · Independent fan guides</span>
             <Link href="/about">About</Link>
+            <Link href="/contact#partnerships" prefetch={false}>Advertise</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/privacy">Privacy</Link>
             <StatisticsChoice measurementId={siteConfig.googleAnalyticsId} />

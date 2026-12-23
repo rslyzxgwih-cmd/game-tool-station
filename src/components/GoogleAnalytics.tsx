@@ -115,7 +115,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         }
         const skill=link.hash.slice(1);
         if(link.dataset.guideTool==="planner" && link.pathname==="/tools/support-gems" &&
-          ["bonestorm","ice-nova","perfect-strike"].includes(skill) && path==="/skills/"+skill){
+          ["bonestorm","ice-nova","perfect-strike","rain-of-arrows","rapid-shot","skeletal-warrior","rolling-magma"].includes(skill) && path==="/skills/"+skill){
           pending={path,until,skill};
         }
       }

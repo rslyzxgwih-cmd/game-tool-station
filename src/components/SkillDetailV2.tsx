@@ -44,7 +44,8 @@ type SkillDetailV2Props = {
 };
 
 export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: SkillDetailV2Props) {
-  const supports=skill.slug==="bonestorm" || skill.slug==="ice-nova" || skill.slug==="perfect-strike"
+  const supports=skill.slug==="bonestorm" || skill.slug==="ice-nova" || skill.slug==="perfect-strike" ||
+    skill.slug==="rain-of-arrows" || skill.slug==="rapid-shot" || skill.slug==="skeletal-warrior" || skill.slug==="rolling-magma"
     ?options[skill.slug].supports:null;
   return (
     <main className="bg-[#030304] text-zinc-100">

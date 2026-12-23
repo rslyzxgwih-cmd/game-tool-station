@@ -225,7 +225,8 @@ followSkill("ice-nova","ice-nova",{ctrlKey:true});
 assert.equal(ctx.window.claimSkillGuide("ice-nova"),undefined);
 followSkill("perfect-strike");
 assert.equal(ctx.window.claimSkillGuide("bonestorm"),undefined);
-for(const slug of ["bonestorm","ice-nova","perfect-strike"]){
+const checklistSlugs=["bonestorm","ice-nova","perfect-strike","rain-of-arrows","rapid-shot","skeletal-warrior","rolling-magma"];
+for(const slug of checklistSlugs){
   const page=read(root+"skills/"+slug+".html");
   assert.equal(page.split('data-guide-tool="planner"').length,2);
   assert(page.includes('href="/tools/support-gems#'+slug+'"'));
@@ -235,7 +236,7 @@ for(const slug of ["bonestorm","ice-nova","perfect-strike"]){
   use();use();
   assert.equal(skillEvents().at(-1)[2].source_path,"/skills/"+slug);
 }
-assert.deepEqual(skillEvents().map(e=>e[1]),Array(3).fill(["guide_skill_arrive","guide_skill_use"]).flat());
+assert.deepEqual(skillEvents().map(e=>e[1]),Array(checklistSlugs.length).fill(["guide_skill_arrive","guide_skill_use"]).flat());
 assert(!JSON.stringify(skillEvents()).includes("private"));
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();

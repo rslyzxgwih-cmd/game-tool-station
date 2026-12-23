@@ -356,3 +356,14 @@ assert.equal(names("All"),"Paid,Free,Ring,Boots");
   assert.equal(shoppingRows(saved,"Price drops",t0+week+1).length,1);
   assert.equal(shoppingRows(saved,"Target met",t0+week+1).length,0);
 }
+
+{
+  const fits=(budget,items=[],now=t0)=>shoppingRows({items:[watchItem,...items],budgets:{[ex]:budget}},"Affordable",now).length;
+  assert.equal(fits("3.1",[{...paid,paid:"0.1"}]),1);
+  assert.equal(fits("3.0999",[{...paid,paid:"0.1"}]),0);
+  assert.equal(fits("3",[row("X","",div,true)]),1);
+  assert.equal(fits("3",[row("X","",ex,true)]),0);
+  assert.equal(fits(undefined),0);
+  assert.equal(fits("3",[],t0+week),0);
+  assert.equal(fits("3",[{...watchItem,name:"Y"}]),2);
+}

@@ -306,12 +306,19 @@ export function reviewPrices(plan:Plan, drafts:ReadonlyMap<string,string>,confir
   return {invalid,changes,preview,impacts};
 }
 
-export const shoppingViews=["All","Pending","Price drops","Target met","Unpriced","Bought"] as const;
+export const shoppingViews=["All","Pending","Price drops","Target met","Affordable","Unpriced","Bought"] as const;
 export function shoppingRows(plan:Plan,view:typeof shoppingViews[number],now=Date.now()){
   return plan.items.filter(item=>{
     if(view==="All")return true;
     if(view==="Bought")return item.bought;
     if(item.bought)return false;
+    if(view==="Affordable"){
+      const budget=priceNumber(plan.budgets[item.unit]??"");
+      const cost=priceNumber(item.amount);
+      if(budget===null || cost===null || quoteStatus(item,now).due)return false;
+      if(plan.items.some(i=>i.unit===item.unit && i.bought && priceNumber(itemCost(i))===null))return false;
+      return ticks(cost)<=ticks(budget)-ticks(totals(plan,item.unit).spent);
+    }
     if(view==="Target met")return buyStatus(item,now)?.met===true;
     if(view==="Price drops")return (lastQuoteChange(item)??0)<0;
     return view==="Pending" || !item.amount;

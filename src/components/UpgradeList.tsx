@@ -376,7 +376,9 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         </button>)}
       </div>
       <p role="status" className="text-zinc-300">{visibleRows.length ? "Showing "+visibleRows.length+" of "+plan.items.length : "No matching targets. Select All to see the full list."}
-        {" "}{view==="Target met"
+        {" "}{view==="Affordable"
+          ?"Each item fits separately after purchases in the same currency. Set a budget, fill missing purchase costs and use quotes under 7 days old. Buy targets are ignored."
+          :view==="Target met"
           ?"Pending items at or below your buy price, using quotes less than 7 days old. Check your remaining budget separately."
           :view==="Price drops"
           ?"Pending targets where your latest quote is lower than the previous one. Recheck older prices before buying."

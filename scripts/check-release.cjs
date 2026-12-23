@@ -111,15 +111,27 @@ changed();
 assert(!observed.has(internal));
 show(internal,1);
 ctx.location = new URL("https://example.org/tools/exitlag");
-const external = makeLink("https://www.exitlag.com/refer/test","guide");
+// 后台核验过的公开推荐链接。只读构建文件，禁止为测试发出真实联盟点击。
+const affiliateUrl="https://www.exitlag.com/refer/10318560";
+const lagHtml=read(root+"tools/exitlag.html");
+const chunks=[...lagHtml.matchAll(/<script[^>]* src="\/_next\/(static\/chunks\/[^"?]+\.js)/g)].map(m=>read(".next/"+m[1]));
+assert(chunks.some(c=>c.includes(affiliateUrl) && c.includes("lag_result")),"构建中缺少已核验的 ExitLag 推荐链接或来源标记");
+assert(chunks.some(c=>c.includes("affiliate_click")&&c.includes("affiliate_cta_view")),"缺少联盟点击或曝光统计");
+const external = makeLink(affiliateUrl,"lag_result");
+external.target="_blank";
 links = [external];
 changed();
 assert(observed.has(external));
+show(external,0.49);
+assert.equal(ctx.window.dataLayer.length,5);
+show(external,0.5);
 show(external,1);
+for(const fn of listeners) fn({target:Object.assign(new ctx.Element(),{link:external})});
 const events = Array.from(ctx.window.dataLayer).slice(4);
 assert.deepEqual(events.map(e=>[e[1],e[2].source_path,e[2].placement]),[
   ["lag_cta_view","/skills/rapid-shot","skills"],
-  ["affiliate_cta_view","/tools/exitlag","guide"]
+  ["affiliate_cta_view","/tools/exitlag","lag_result"],
+  ["affiliate_click","/tools/exitlag","lag_result"]
 ]);
 ctx.location = new URL("https://example.org/skills/rapid-shot?ignore=test#private");
 for (const [tool,path] of [["weapon","weapon-dps"],["planner","support-gems"]]) {

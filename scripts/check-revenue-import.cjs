@@ -6,6 +6,10 @@ const {importWeeks,keys,legacyKeys}=vm.runInNewContext(script.split("const el=id
  ';({importWeeks,keys,legacyKeys})');
 const csv=(fields,rows)=>"\uFEFFweek,currency,"+fields.join(",")+"\r\n"+rows.map(row=>[row.week,row.currency,...fields.map(k=>row[k]??"")].join(",")).join("\r\n");
 const one={week:"2026-12-14",currency:"SGD",paid:0,commission:1.2,estimated:2.57,adviews:1300};
+const prior=importWeeks(csv(keys.slice(0,-1),[{...one,ad_impressions:12}]),[]).additions[0];
+assert.equal(prior.active_users,null);
+assert.equal(prior.ad_impressions,12);
+assert.equal(importWeeks(csv(keys,[{...one,active_users:124}]),[]).additions[0].active_users,124);
 const two={...one,currency:"USD",paid:3};
 const restored=importWeeks(csv(legacyKeys,[one]),[]).additions[0];
 assert.equal(restored.estimated,null);

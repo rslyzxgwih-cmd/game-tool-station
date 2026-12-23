@@ -129,7 +129,9 @@ const directEvents={sponsor_view:"攻略广告链接可见",sponsor_click:"攻�
 const settlements={ad_impressions:"AdSense 广告展示",ad_clicks:"AdSense 广告点击",ad_paid:"AdSense 实收",direct_impressions:"直投 CPM 核准曝光",direct_clicks:"直投 CPC 核准点击",direct_paid:"直投实收",partner_orders:"攻略联盟核准转化",partner_paid:"攻略联盟实收"};
 Object.assign(events,directEvents);
 Object.assign(ads,settlements);
-const keys=[...savedWeaponKeys,...Object.keys(directEvents),...Object.keys(settlements)];
+const settlementKeys=[...savedWeaponKeys,...Object.keys(directEvents),...Object.keys(settlements)];
+growth.active_users="GA4 活跃用户（同一周）";
+const keys=[...settlementKeys,"active_users"];
 const eventUsers={page_view:"pageview_users",weapon_comparison_save:"weapon_save_users",weapon_comparison_restore:"weapon_restore_users"};
 function weaponIssue(d){
  for(const [event,users] of Object.entries(eventUsers)){
@@ -194,6 +196,10 @@ function analysisOf(d){
  const issue=weaponIssue(d);
  if(issue)notes.push(issue);
  else if(d.weapon_prior_users>0 && d.weapon_day7_users==null)notes.push("缺少第 7 天恢复人数。请按日期匹配上周保存用户，不能用恢复总次数代替。");
+ if(d.active_users!=null&&d.total_users!=null&&d.active_users>d.total_users)notes.push("活跃用户超过总用户。请核对 GA4 资源、日期和筛选条件。");
+ if(d.page_view!=null&&d.active_users>d.page_view)notes.push("浏览次数少于活跃用户。核对 page_view、统计同意和测试流量，勿把活跃用户当作浏览次数。");
+ if(d.search_clicks>0&&d.page_view===0)notes.push("搜索有点击但 GA4 浏览为零。核对报告时区、数据延迟、统计同意与首屏事件。");
+ if(d.ad_clicks>0&&d.ad_impressions===0)notes.push("广告有点击但展示为零，请检查是否来自同一份 AdSense 报表。");
  if(d.page_view!=null&&d.session_start>d.page_view)notes.push("页面浏览次数低于会话开始次数。核对日期、过滤条件、同意统计后的首屏和站内跳转记录。");
  if(d.total_users!=null&&d.pageview_users>d.total_users)notes.push("浏览用户数超过总用户数，请核对用户口径。");
  if(d.guide_tool_view>0&&d.guide_tool_click===0)notes.push("有攻略工具曝光但未记录点击，按页面和工具分别检查入口文案与位置。");
@@ -230,11 +236,11 @@ function deltaText(value,prior,cash){
  return "较上周 "+(delta>0?"+":"")+(cash?money(delta):String(delta));
 }
 const overviewGroups={
- "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 用户","total_users"],["有浏览记录的用户","pageview_users"],["浏览用户覆盖率","pageview_users","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
+ "搜索与访问":[["搜索展示","search_impressions"],["搜索点击","search_clicks"],["搜索点击率","search_clicks","search_impressions"],["GA4 总用户","total_users"],["GA4 活跃用户","active_users"],["有浏览记录的用户","pageview_users"],["浏览用户覆盖率","pageview_users","total_users"],["会话开始","session_start"],["页面浏览","page_view"]],
  "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
  "武器回访":[["双武器对比次数","weapon_dps_compare"],["保存次数","weapon_comparison_save"],["保存人数","weapon_save_users"],["恢复次数","weapon_comparison_restore"],["恢复人数","weapon_restore_users"],["上周保存人数","weapon_prior_users"],["其中第 7 天恢复人数","weapon_day7_users"],["第 7 天恢复率","weapon_day7_users","weapon_prior_users"]],
  "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
- "广告与攻略合作":[["AdSense 展示","ad_impressions"],["AdSense 点击","ad_clicks"],["AdSense 实收","ad_paid"],["直投曝光","sponsor_view"],["直投点击","sponsor_click"],["核准曝光","direct_impressions"],["核准点击","direct_clicks"],["直投实收","direct_paid"],["联盟曝光","partner_view"],["联盟点击","partner_click"],["核准转化","partner_orders"],["攻略联盟实收","partner_paid"]],
+ "广告与攻略合作":[["AdSense 展示","ad_impressions"],["AdSense 点击","ad_clicks"],["广告点击率","ad_clicks","ad_impressions"],["直投链接点击率","sponsor_click","sponsor_view"],["联盟链接点击率","partner_click","partner_view"],["AdSense 实收","ad_paid"],["直投曝光","sponsor_view"],["直投点击","sponsor_click"],["核准曝光","direct_impressions"],["核准点击","direct_clicks"],["直投实收","direct_paid"],["联盟曝光","partner_view"],["联盟点击","partner_click"],["核准转化","partner_orders"],["攻略联盟实收","partner_paid"]],
  "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]
 };
 function trendValue(d,k,den){
@@ -390,7 +396,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,savedWeaponKeys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,settlementKeys,savedWeaponKeys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

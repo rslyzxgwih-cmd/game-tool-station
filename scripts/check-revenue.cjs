@@ -15,6 +15,11 @@ assert.throws(()=>report.extract("事件名称,事件次数,活跃用户数\npag
 assert.throws(()=>report.extract("事件名称,事件次数,总用户数\npage_view,1,3"));
 assert.throws(()=>report.extract("page_view,2\naffiliate_click,1,100"));
 const charts=vm.runInNewContext(script.split("const el=id=>")[0]+";({fourWeeks,deltaText,trendValue,overviewGroups,keys})");
+assert(report.analysisOf({active_users:124,page_view:72}).some(s=>s.includes("少于活跃用户")));
+assert(!report.analysisOf({active_users:124}).some(s=>s.includes("少于活跃用户")));
+assert(report.analysisOf({search_clicks:20,page_view:0}).some(s=>s.includes("搜索有点击")));
+assert(report.analysisOf({ad_clicks:1,ad_impressions:0}).some(s=>s.includes("展示为零")));
+assert.equal(charts.trendValue({ad_clicks:2,ad_impressions:100},"ad_clicks","ad_impressions"),"2.0%");
 const anchor={week:"2027-01-04",currency:"USD",paid:0,search_clicks:5,search_impressions:100};
 const prior={...anchor,week:"2026-12-21",paid:2};
 const series=charts.fourWeeks([anchor,prior,{...prior,currency:"EUR",week:"2026-12-28"}],anchor);

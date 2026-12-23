@@ -1,5 +1,6 @@
 "use client";
 
+import { GearBasket } from "./GearBasket";
 import { GearExchange } from "./GearExchange";
 import { QuoteHistory } from "./QuoteHistory";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
@@ -301,6 +302,7 @@ export function UpgradeList({ref,owner}:{ref?:Ref<ListActions>;owner?:ListOwner}
         setRemoving("");setView("Price drops");filters.current?.focus();
       }}>View all price drops, including older quotes →</button>
     </aside>}
+    <GearBasket key={personal?"personal:"+owner?.name:"shared"} plan={plan} now={now}/>
     <GearExchange plan={plan} now={now} />
     <PurchaseProgress key={"progress-"+personal} plan={plan} done={done}/>
     {!!picks.length && <div>

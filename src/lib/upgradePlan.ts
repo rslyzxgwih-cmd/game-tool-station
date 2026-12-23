@@ -329,3 +329,38 @@ export function shoppingRows(plan:Plan,view:typeof shoppingViews[number],now=Dat
     return view==="Pending" || !item.amount;
   });
 }
+
+// 组合试算只扣除已购实付和本次入选项，不沿用采购顺序中尚未成交的开销。
+export function purchaseBasket(plan:Plan,unit:Price["unit"],now:number,reserve="",mode:"priority"|"quantity"="priority"){
+  const rows=plan.items.filter(item=>item.unit===unit);
+  const pending=rows.filter(item=>!item.bought);
+  const receipt=rows.find(item=>item.bought && priceNumber(itemCost(item))===null);
+  const budget=priceNumber(plan.budgets[unit]??"");
+  if(receipt)return {blocked:"receipt" as const,name:receipt.name};
+  if(budget===null)return {blocked:"budget" as const};
+  let held:number;
+  try{held=ticks(priceNumber(reserve)??0);}catch{return {blocked:"invalid" as const};}
+  const spent=ticks(totals(plan,unit).spent);
+  const available=ticks(budget)-spent-held;
+  if(available<0)return {blocked:"short" as const,short:-available/10000};
+  const excluded:{item:Target;reason:"price"|"old"|"target"|"funds"}[]=[];
+  const candidates:{item:Target;cost:number;tier:number}[]=[];
+  for(const item of pending){
+    const cost=priceNumber(item.amount);
+    if(cost===null)excluded.push({item,reason:"price"});
+    else if(quoteStatus(item,now).due)excluded.push({item,reason:"old"});
+    else if(buyStatus(item,now)?.met===false)excluded.push({item,reason:"target"});
+    else candidates.push({item,cost:ticks(cost),tier:priorities.indexOf(item.priority??"Standard")});
+  }
+  // 同级先选最便宜的 k 件能以最小成本达到该级的最大件数，为下一级留出最多预算。
+  candidates.sort((a,b)=>(mode==="priority"?a.tier-b.tier || a.cost-b.cost:a.cost-b.cost || a.tier-b.tier)
+    || a.item.name.localeCompare(b.item.name,"en"));
+  let left=available;
+  const selected:Target[]=[];
+  for(const row of candidates){
+    if(row.cost<=left){selected.push(row.item);left-=row.cost;}
+    else excluded.push({item:row.item,reason:"funds"});
+  }
+  return {blocked:null,selected,excluded,spent:spent/10000,available:available/10000,
+    cost:(available-left)/10000,left:left/10000,held:held/10000};
+}

@@ -22,6 +22,10 @@ for(const build of builds){
   const plans = all.filter(p=>build.coreSkills.includes(index.get(p.slug).name));
   for(const level of [1,14,40,75,100]){
     const {now,unknown,future}=roadmap(index,plans,level);
+    const filtered=roadmap(index,plans,level,true);
+    const eligible=plans.filter(p=>now.some(e=>e.slug===p.slug));
+    assert.equal(filtered.list,roadmap(index,eligible,level).list);
+    assert.deepEqual(filtered.future,future);
     assert(now.every(s=>s.level<=level));
     assert(unknown.every(s=>!s.level));
     let previous=level;
@@ -46,4 +50,7 @@ assert(!roadmap(index,setChecked(one,armour,gem,true),1).list.includes(gem+" —
 assert.equal(roadmap(index,pair,13).future[0].target,14);
 assert.equal(roadmap(index,pair,14).future.length,0);
 assert.equal(roadmap(index,entries.map(e=>({slug:e.slug,found:e.supports})),1).list,"");
+assert.equal(roadmap(index,pair,14,true).list,roadmap(index,pair,14).list);
+assert.equal(roadmap(index,one,13,true).list,roadmap(index,one.filter(p=>index.get(p.slug).level<=13),13).list);
+assert.equal(roadmap(index,pair,0,true).list,"");
 console.log("95 builds × 5 levels, 89 support groups, shared checks and restore passed");

@@ -1,7 +1,7 @@
 import type { Entry, Plan } from "./planner";
 
 // 按技能保留勾选状态，同名辅助只合并展示，不推断持有数量。
-export function roadmap(index: Map<string,Entry>, plans: Plan[], level: number) {
+export function roadmap(index: Map<string,Entry>, plans: Plan[], level: number, metOnly = false) {
   const supports = new Map<string,{name:string; skills:{entry:Entry; checked:boolean}[]}>();
   const stages = new Map<number,Entry[]>();
   const now: Entry[] = [], unknown: Entry[] = [];
@@ -15,6 +15,7 @@ export function roadmap(index: Map<string,Entry>, plans: Plan[], level: number) 
       stage.push(entry);
       stages.set(entry.level,stage);
     }
+    if (metOnly && (!entry.level || entry.level > level)) continue;
     for (const name of entry.supports) {
       const group = supports.get(name) ?? {name,skills:[]};
       group.skills.push({entry,checked:plan.found.includes(name)});

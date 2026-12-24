@@ -10,10 +10,11 @@ export function CharacterRoute({index,plans,level,commit,open}: {
   commit:(plans:Plan[])=>void; open:(slug:string)=>void;
 }) {
   const [view,setView] = useState<View|null>(null);
+  const [metOnly,setMetOnly] = useState(false);
   const [pendingOnly,setPendingOnly] = useState(false);
   const [copy,setCopy] = useState<{text:string;success:boolean}|null>(null);
-  const {groups,missing,list,future,now,unknown} = roadmap(index,plans,level);
-  const uncovered = plans.filter(p=>!index.get(p.slug)?.supports.length).length;
+  const {groups,missing,list,future,now,unknown} = roadmap(index,plans,level,metOnly);
+  const uncovered = (metOnly ? now : plans).filter(p=>!index.get(p.slug)?.supports.length).length;
 
   function toggle(key:View) {
     setCopy(null);
@@ -40,10 +41,16 @@ export function CharacterRoute({index,plans,level,commit,open}: {
     <div className="flex flex-wrap gap-2">
       {(["gems","route"] as const).map(key=><button key={key} aria-expanded={view===key}
         className={button+(view===key?"border-cyan-200 bg-cyan-950 text-cyan-100":"border-white/20 text-zinc-200")}
-        onClick={()=>toggle(key)}>{key==="gems" ? "Missing supports · "+missing.length :
+        onClick={()=>toggle(key)}>{key==="gems" ? (metOnly ? "Missing at Lv "+level+" · " : "Missing supports · ")+missing.length :
           "Level route"+(future.length?" · Next at "+future[0].target:"")}</button>)}
     </div>
     {view==="gems" && <div className="mt-4">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2">
+        <input type="checkbox" checked={metOnly} onChange={e=>{setMetOnly(e.target.checked);setCopy(null);}}/>
+        Only skills with a verified starting level of {level} or lower ({now.length}/{plans.length})
+      </label>
+      {metOnly && <p className="text-cyan-200">The copied list uses this filter. Check support requirements in game.</p>}
+      {metOnly && !now.length && <p>No saved skills match. Clear the filter to see all skills.</p>}
       <h3 className="font-bold">{groups.length-missing.length} of {groups.length} support names fully checked</h3>
       <p className="mt-1 text-zinc-300">Suggestions are alternatives. Each check applies to one skill. The count groups identical names and does not estimate how many copies you need.</p>
       {!!uncovered && <p className="mt-2 text-amber-200">Saved skills without a shortlist · {uncovered}</p>}

@@ -30,7 +30,13 @@ export function roadmap(index: Map<string,Entry>, plans: Plan[], level: number, 
   })).sort((a,b)=>b.skills.length-a.skills.length || a.name.localeCompare(b.name));
   const missing = groups.filter(g=>g.pending.length);
   const list = missing.map(g=>g.name+" — "+g.pending.map(s=>s.entry.name).sort().join(", ")).join("\n");
-  return {groups, missing, list, future, now:now.sort(byName), unknown:unknown.sort(byName)};
+  // 优先接续已经开始的清单，其次按技能起始等级和名称排序。
+  const checks = new Map(plans.map(p=>[p.slug,p.found]));
+  const tasks = now.map(entry=>({
+    entry, done:entry.supports.filter(s=>checks.get(entry.slug)?.includes(s)).length
+  })).filter(t=>t.done<t.entry.supports.length).sort((a,b)=>
+    Number(b.done>0)-Number(a.done>0) || (a.entry.level ?? 0)-(b.entry.level ?? 0) || byName(a.entry,b.entry));
+  return {groups, missing, list, future, tasks, now:now.sort(byName), unknown:unknown.sort(byName)};
 }
 
 export function setChecked(plans:Plan[],entry:Entry,support:string,checked:boolean) {

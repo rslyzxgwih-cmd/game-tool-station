@@ -53,4 +53,15 @@ assert.equal(roadmap(index,entries.map(e=>({slug:e.slug,found:e.supports})),1).l
 assert.equal(roadmap(index,pair,14,true).list,roadmap(index,pair,14).list);
 assert.equal(roadmap(index,one,13,true).list,roadmap(index,one.filter(p=>index.get(p.slug).level<=13),13).list);
 assert.equal(roadmap(index,pair,0,true).list,"");
+const sample=new Map([["a",2],["b",5],["c",9],["d",undefined],["e",1]].map(([slug,level])=>[slug,{slug,name:slug,level,supports:slug==="e"?[]:["x","y"]}]));
+const queue=[...sample.keys()].reverse().map(slug=>({slug,found:slug==="b"?["x"]:[]}));
+const order=(q,l)=>roadmap(sample,q,l).tasks.map(t=>t.entry.slug);
+assert.deepEqual(order(queue,4),["a"]);
+assert.deepEqual(order(queue,5),["b","a"]);
+assert.deepEqual(order(restore(JSON.stringify(queue),[...sample.values()]),9),["b","a","c"]);
+const finished=setChecked(queue,sample.get("b"),"y",true);
+assert.deepEqual(order(finished,5),["a"]);
+assert.deepEqual(order([],9),[]);
+assert.deepEqual(order(queue,1),[]);
+assert.equal(roadmap(sample,queue,5,true).tasks[0].done,1);
 console.log("95 builds × 5 levels, 89 support groups, shared checks and restore passed");

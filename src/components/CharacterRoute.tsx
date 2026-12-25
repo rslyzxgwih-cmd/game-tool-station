@@ -13,7 +13,7 @@ export function CharacterRoute({index,plans,level,commit,open}: {
   const [metOnly,setMetOnly] = useState(false);
   const [pendingOnly,setPendingOnly] = useState(false);
   const [copy,setCopy] = useState<{text:string;success:boolean}|null>(null);
-  const {groups,missing,list,future,now,unknown} = roadmap(index,plans,level,metOnly);
+  const {groups,missing,list,future,tasks,now,unknown} = roadmap(index,plans,level,metOnly);
   const uncovered = (metOnly ? now : plans).filter(p=>!index.get(p.slug)?.supports.length).length;
 
   function toggle(key:View) {
@@ -82,6 +82,13 @@ export function CharacterRoute({index,plans,level,commit,open}: {
     {view==="route" && <div className="mt-4">
       <h3 className="font-bold">Your saved skills · Level {level}</h3>
       <p className="my-2 text-zinc-300">Starting levels only. Check your actual gem, attributes and gear before equipping. Select a skill to review its supports.</p>
+      {tasks.length>0 && <div className="my-3 rounded-lg border border-cyan-200/30 bg-cyan-950/30 p-3">
+        <p className="text-zinc-200">Skills at your level with unchecked supports · {tasks.length}</p>
+        <button type="button" className="min-h-11 text-left font-semibold text-cyan-200 underline underline-offset-4"
+          onClick={()=>open(tasks[0].entry.slug)}>
+          {tasks[0].done ? "Continue" : "Start"} {tasks[0].entry.name} · {tasks[0].done}/{tasks[0].entry.supports.length} checked →
+        </button>
+      </div>}
       <ol className="mt-4 space-y-4">
         {!!now.length && stage("Level met",now)}
         {future.map(({target,skills},i)=>stage((i===0?"Next · ":"")+"Level "+target+" · +"+(target-level)+" to go",skills,i===0))}

@@ -22,6 +22,15 @@ const library = loadLibrary(null,JSON.stringify(legacy),entries,templates);
 assert.deepEqual(library.characters[0].plans,legacy);
 assert.equal(library.characters[0].name,"Original checklist");
 const roundTrip = c => importCharacter(exportCharacter(c),entries,templates);
+const skillPair=entries.slice(0,2).map(e=>e.slug);
+const pinned=updateCharacter(library,{skillPair});
+assert.deepEqual(roundTrip(pinned.characters[0]).skillPair,skillPair);
+assert.deepEqual(loadLibrary(JSON.stringify({version:2,...pinned}),null,entries,templates).characters[0].skillPair,skillPair);
+assert.equal(appendCharacter(pinned,library.characters[0]).characters[1].skillPair,undefined);
+assert.deepEqual(roundTrip(updateCharacter(pinned,{skillPair:undefined}).characters[0]),library.characters[0]);
+for(const invalid of [[skillPair[0],skillPair[0]],["unknown-slug",skillPair[1]],[],null,123]){
+  assert.deepEqual(roundTrip({...library.characters[0],skillPair:invalid}),library.characters[0]);
+}
 for (const t of templates) {
   assert(read(root+"builds/"+t.slug+".html").includes('href="/tools/support-gems#build='+t.slug+'"'),t.slug);
   const plans = addCore(legacy,t);

@@ -194,7 +194,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
       save={baseline=>save(updateCharacter(library,{baseline}))}
       profile={character.resistances} temporary={!!storageError}
       saveResistance={resistances=>save(updateCharacter(library,{resistances}))} />}
-    {ready && <SkillCompare key={library.active} entries={entries} active={active}
+    {ready && <SkillCompare key={library.active} saved={character.skillPair} temporary={!!storageError}
+      remember={skillPair=>save(updateCharacter(library,{skillPair}))} entries={entries} active={active}
       plans={plans} level={library.characters[library.active].level}
       check={(item,support,checked) => {
         commit(setChecked(plans,item,support,checked));

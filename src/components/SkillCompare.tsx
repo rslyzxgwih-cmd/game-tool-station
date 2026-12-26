@@ -2,13 +2,17 @@ import { useState } from "react";
 import Link from "next/link";
 import type { Entry, Plan } from "@/lib/planner";
 
-export function SkillCompare({entries, active, level, plans, add, check}: {
+export function SkillCompare({entries, active, level, plans, add, check, saved, remember, temporary}: {
+  saved?: [string,string]; remember:(value?:[string,string])=>void; temporary:boolean;
   check: (item:Entry, support:string, checked:boolean)=>void;
   entries: Entry[]; active: Entry; level: number; plans: Plan[]; add: (slug:string)=>void;
 }) {
   const [pair, setPair] = useState<Entry[]>([]);
   const next = entries.filter(e => e.level && e.level > level && plans.some(p => p.slug === e.slug))
     .sort((a,b) => a.level! - b.level!)[0];
+
+  const pinned = saved?.map(slug=>entries.find(e=>e.slug===slug)).filter((e):e is Entry=>!!e);
+  const current = pair.length===2 && pair.every((e,i)=>e.slug===saved?.[i]);
 
   function start() {
     const other = entries.find(e => e !== active && plans.some(p => p.slug === e.slug))
@@ -28,6 +32,18 @@ export function SkillCompare({entries, active, level, plans, add, check}: {
         className="min-h-11 rounded bg-amber-200 px-4 font-bold text-zinc-950">
         {pair.length ? "Close comparison" : "Compare skills"}</button>
     </div>
+    {(!!pair.length || pinned?.length===2) && <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+      {pinned?.length===2 && <>
+        <button type="button" disabled={current} className="min-h-11 text-left text-cyan-200 underline disabled:no-underline"
+          onClick={()=>{setPair(pinned);window.gtag?.("event","gem_compare_restore",{tool:"support_gems"});}}>
+          {current ? "Pinned" : "Resume"} · {pinned[0].name} vs {pinned[1].name}
+        </button>
+        <button type="button" className="min-h-11 underline" onClick={()=>remember(undefined)}>Unpin</button>
+      </>}
+      {pair.length===2 && !current && <button type="button" className="min-h-11 rounded border border-cyan-200 px-3 text-cyan-200"
+        onClick={()=>remember([pair[0].slug,pair[1].slug])}>{saved ? "Replace pinned pair" : "Pin pair for this character"}</button>}
+      {temporary && <span>Session only</span>}
+    </div>}
     {!!pair.length && <>
       <p className="my-4 text-sm text-zinc-400">Starting values only. Check your actual gem and equipment in game. Save a skill to track its supports here. Check shared supports separately for each skill.</p>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm [overflow-wrap:anywhere] sm:gap-x-6">

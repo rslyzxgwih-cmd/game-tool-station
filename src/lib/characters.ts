@@ -21,6 +21,7 @@ export type Character = {
   baseline?: Totals;
   loadouts?: Loadout[];
   comparison?: Pair;
+  skillPair?: [string,string];
   name: string;
   hero: string;
   build: string;
@@ -85,7 +86,11 @@ function decode(value: unknown, entries: Entry[], templates: Template[], strict:
   const baseline = c.baseline;
   const loadouts=c.loadouts===undefined ? undefined : readLoadouts(c.loadouts);
   const comparison=readPair(loadouts??[],c.comparison);
-  return { ...(c.watches===undefined ? {} : {watches:readWatches(c.watches)}),
+  // 失效的可选对比不影响角色清单和装备恢复。
+  const pair=c.skillPair;
+  const validPair=Array.isArray(pair) && pair.length===2 && pair[0]!==pair[1]
+    && pair.every(slug=>entries.some(entry=>entry.slug===slug));
+  return { ...(validPair ? {skillPair:pair} : {}), ...(c.watches===undefined ? {} : {watches:readWatches(c.watches)}),
     ...(c.rankings===undefined ? {} : {rankings:readRankings(c.rankings)}),
     ...(c.shopping===undefined ? {} : {shopping:readPlan(JSON.stringify(c.shopping))}),
     ...(c.resistances===undefined ? {} : {resistances:readProfile(c.resistances)}),

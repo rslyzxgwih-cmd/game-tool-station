@@ -1,3 +1,5 @@
+import { buildTrials } from "@/lib/buildTrials";
+import options from "@/lib/supportOptions.json";
 import { GuidePartner } from "@/components/GuidePartner";
 import { FieldGuide } from "@/components/FieldGuide";
 import type { Metadata } from "next";
@@ -818,140 +820,44 @@ function heroImageForBuild(build: Build) {
   };
 }
 
-function safeAvoidItems(build: Build) {
-  const blockedPhrases = ["passive tree planner", "patch-sensitive", "exact patch", "exact dps", "dps math"];
-  const filtered = build.notFor.filter((item) => {
-    const normalized = item.toLowerCase();
-
-    return !blockedPhrases.some((phrase) => normalized.includes(phrase));
+function buildTrial(build: Build) {
+  const trial = buildTrials[build.slug];
+  if (!trial) throw new Error("Missing build trial for " + build.slug);
+  const [intro, sequence, check] = trial;
+  const coreSkills = build.coreSkills.map((name) => {
+    const slug = skillNameToSlug(name);
+    const skill = getSkillBySlug(slug);
+    const gem = options[slug as keyof typeof options];
+    return {
+      name,
+      href: skill ? "/skills/" + slug : undefined,
+      role: gem?.weapon ?? "Check in game",
+      source: gem?.source,
+      copy: gem
+        ? "Minimum level " + gem.level + " · " + gem.attributes
+        : "Check the current tooltip for requirements before spending a gem.",
+    };
   });
-
-  if (filtered.length > 0) {
-    return filtered.slice(0, 3);
-  }
-
-  return [
-    `You do not enjoy ${build.playstyle.toLowerCase()} pacing.`,
-    `You want a different ${build.class} identity before committing to this route.`,
-  ];
-}
-
-function roleForSkill(skillName: string, index: number) {
-  if (index === 0) {
-    return "Main build identity";
-  }
-
-  if (/escape|disengage|shield|time of need|chains|enfeeble/i.test(skillName)) {
-    return "Safety or control tool";
-  }
-
-  if (/bell|snipe|high velocity|boneshatter|perfect strike/i.test(skillName)) {
-    return "Tough-enemy payoff";
-  }
-
-  return "Supporting skill role";
-}
-
-function makeGenericBuildV2Content(build: Build): BuildDetailV2Content {
-  const mainSkill = build.coreSkills[0] ?? "the main skill";
-  const supportSkills = build.coreSkills.slice(1, 4);
-  const safeAvoid = safeAvoidItems(build);
-
+  const plan = coreSkills.find(skill => skill.source) ?? coreSkills[0];
   return {
-    eyebrow: `${build.class.toUpperCase()} BUILD GUIDE`,
-    intro:
-      `${build.title} is a ${build.playstyle.toLowerCase()} route for players deciding whether this ${build.class} setup matches their next character. Keep the starter setup focused around ${mainSkill}, then add supporting skills only when they solve a clear progression problem.`,
-    badges: [build.class, build.playstyle, build.difficulty, "V2 Guide"],
+    eyebrow: build.class.toUpperCase() + " BUILD GUIDE",
+    intro,
+    badges: [build.class, build.playstyle, build.difficulty],
     heroImage: heroImageForBuild(build),
-    credibilityLine: guideCredibilityLine,
+    credibilityLine: "POE2 Starter Tools · Practice plan for your own character. Check requirements against your current patch.",
     snapshotCaption: build.playstyle,
-    snapshot: [
-      { label: "Class", value: build.class },
-      { label: "Playstyle", value: build.playstyle },
-      { label: "Difficulty", value: build.difficulty },
-      { label: "Main Skill", value: mainSkill },
-      { label: "Best For", value: build.goodFor[0] ?? build.promise },
-      { label: "Main Strength", value: "A clear skill identity with practical progression priorities." },
-    ],
-    chooseThisBuild: build.goodFor.slice(0, 4),
-    avoidThisBuild: safeAvoid,
-    whyTitle: "Why This Route Works",
-    whyParagraphs: [
-      `${mainSkill} gives this build a clear first job. A good POE2 starter route should be easy to diagnose: one main action, a small number of support tools, and upgrades that reinforce the same character direction.`,
-      supportSkills.length > 0
-        ? `${supportSkills.join(", ")} support the route when a specific problem appears. Add them for coverage, safety, or tougher enemies instead of filling the skill bar with overlapping jobs.`
-        : "The route is strongest when the first combat loop stays readable before extra mechanics are added.",
-      "The best decision is not whether the build is perfect on paper. The useful question is whether it matches how you want to play, how much complexity you want to manage, and what problem your current character needs to solve next.",
-    ],
-    coreSkills: build.coreSkills.slice(0, 4).map((skillName, index) => {
-      const skill = getSkillBySlug(skillNameToSlug(skillName));
-
-      return {
-        name: skillName,
-        href: skill ? `/skills/${skill.slug}` : undefined,
-        role: roleForSkill(skillName, index),
-        copy:
-          index === 0
-            ? `Use ${skillName} as the main identity of this route before adding extra mechanics.`
-            : `Use ${skillName} when it solves a specific support job for the ${mainSkill} route.`,
-      };
-    }),
-    levelingTitle: "Safe Progression Route",
-    levelingRoute: [
-      {
-        title: "Establish the Main Skill",
-        copy: build.levelingPlan[0] ?? `Start by making ${mainSkill} feel reliable before adding extra tools.`,
-      },
-      {
-        title: "Add Support Only for a Reason",
-        copy:
-          build.levelingPlan[1] ??
-          "Add the next skill when clear, control, safety, or tougher enemies expose a real gap in the route.",
-      },
-      {
-        title: "Stabilize Defenses",
-        copy:
-          build.levelingPlan[2] ??
-          "Upgrade defenses whenever deaths cost more time than another small damage increase saves.",
-      },
-      {
-        title: "Transition Carefully",
-        copy:
-          "After the core loop works, compare related builds before changing the class identity, damage type, or combat rhythm.",
-      },
-    ],
-    levelingNote:
-      "Use this V2 page as a build-choice guide: it explains skill roles and progression priorities without making patch-specific power claims.",
-    upgradePriorities: [
-      `Keep ${mainSkill} functional before scaling side mechanics.`,
-      "Upgrade defenses when deaths interrupt progression.",
-      "Add coverage or control only when the current route clearly needs it.",
-      "Compare related builds before changing the whole character direction.",
-    ],
-    strengths: [
-      `Clear ${build.class} identity`,
-      `${build.playstyle} decision path`,
-      "Readable skill roles",
-      "Beginner-friendly progression checkpoints",
-    ],
-    tradeoffs: [
-      `This route is less suitable if you do not enjoy ${build.playstyle.toLowerCase()} gameplay.`,
-      "The build should stay focused early; adding too many unrelated skills can make progression harder to read.",
-    ],
+    snapshot: coreSkills.map(({ name, role }) => ({ label: name, value: role })),
+    whyTitle: "Combat sequence",
+    whyParagraphs: [sequence],
+    check,
+    coreSkills,
     relatedBuildsTitle: "Related Builds",
-    relatedReasonFor: (_slug, playstyle) =>
-      `Compare this ${playstyle.toLowerCase()} route if you want another way to solve the same class or progression decision.`,
-    ctaEyebrow: "Build Diagnosis",
-    ctaTitle: "Need a Different Route?",
-    ctaCopy: "Return to the Build Finder to compare other POE2 builds before committing to your next character.",
-    primaryCta: {
-      label: "Compare POE2 Builds",
-      href: "/builds#featured-builds",
-    },
-    secondaryCta: {
-      label: "Use the Build Finder",
-      href: "/builds",
-    },
+    relatedReasonFor: (_slug: string, playstyle: string) => playstyle,
+    ctaEyebrow: "Character planning",
+    ctaTitle: "Plan your " + plan.name + " setup",
+    ctaCopy: "Compare support options and save a checklist for your character.",
+    primaryCta: { label: "Open Gem Finder", href: "/tools/support-gems#" + skillNameToSlug(plan.name) },
+    secondaryCta: { label: "Compare builds", href: "/builds" },
   };
 }
 
@@ -970,7 +876,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     title: build.slug === "poe2-ranger-lightning-arrow-starter-build" ? "POE2 Ranger Lightning Arrow Build" : build.title,
-    description: searchDescriptions[slug] ?? `${build.title}: ${build.promise}`,
+    description: searchDescriptions[slug] ?? buildTrials[slug]?.[0] ?? `${build.title}: ${build.promise}`,
     alternates: {
       canonical: `/builds/${build.slug}`,
     },
@@ -1033,7 +939,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
     );
   }
 
-  const v2Content = v2ContentBySlug[build.slug] ?? makeGenericBuildV2Content(build);
+  const v2Content = v2ContentBySlug[build.slug] ?? buildTrial(build);
 
   return (
     <>

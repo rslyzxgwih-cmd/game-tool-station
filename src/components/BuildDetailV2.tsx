@@ -17,6 +17,7 @@ type RelatedBuild = {
 type BuildDetailV2Skill = {
   name: string;
   href?: string;
+  source?: string;
   role: string;
   copy: string;
 };
@@ -58,10 +59,15 @@ export type BuildDetailV2Content = {
   };
 };
 
+type TrialContent = Omit<BuildDetailV2Content,
+  "chooseThisBuild" | "avoidThisBuild" | "levelingTitle" | "levelingRoute" |
+  "levelingNote" | "upgradePriorities" | "strengths" | "tradeoffs"
+> & { check: string };
+
 type BuildDetailV2Props = {
   build: BuildDetailV2Build;
   relatedBuilds: RelatedBuild[];
-  content?: BuildDetailV2Content;
+  content?: BuildDetailV2Content | TrialContent;
 };
 
 const classHubByClass: Record<string, { href: string; label: string }> = {
@@ -298,7 +304,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
           ))}
         </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-2">
+        {!("check" in content) && <section className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="border border-emerald-300/20 bg-emerald-950/20 p-5">
             <h2 className="text-xl font-black text-white">Choose This Build If</h2>
             <ul className="mt-4 grid gap-3 text-sm leading-6 text-zinc-300">
@@ -319,7 +325,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
               ))}
             </ul>
           </div>
-        </section>
+        </section>}
 
         <section className="mt-6 border border-blue-400/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">{content.whyTitle}</h2>
@@ -331,13 +337,14 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
         </section>
 
         <section className="mt-6 border border-cyan-400/15 bg-zinc-950/80 p-5">
-          <h2 className="text-2xl font-black text-white">Core Skills and Roles</h2>
+          <h2 className="text-2xl font-black text-white">{"check" in content ? "Skill requirements" : "Core Skills and Roles"}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {content.coreSkills.map((skill) => (
               <article key={skill.name} className="flex flex-col border border-cyan-300/15 bg-black/25 p-4">
                 <p className="text-xs font-black uppercase tracking-[0.16em] text-cyan-200">{skill.role}</p>
                 <h3 className="mt-2 text-lg font-black text-white">{skill.name}</h3>
                 <p className="mt-2 flex-1 text-sm leading-6 text-zinc-300">{skill.copy}</p>
+                {skill.source && <a className="mt-3 text-sm text-cyan-200 underline" href={skill.source}>Gem data on PoE2DB</a>}
                 {skill.href ? (
                   <Link
                     href={skill.href}
@@ -351,6 +358,12 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
           </div>
         </section>
 
+        {"check" in content ? (
+          <section className="mt-6 rounded-lg border border-emerald-300/25 bg-zinc-950 p-5">
+            <h2 className="text-xl font-black text-white">What to check after the fight</h2>
+            <p className="mt-3 text-sm leading-7 text-zinc-200">{content.check}</p>
+          </section>
+        ) : <>
         <section className="mt-6 grid items-start gap-4 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="border border-blue-400/15 bg-zinc-950/80 p-5">
             <h2 className="text-2xl font-black text-white">{content.levelingTitle}</h2>
@@ -403,6 +416,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
           </div>
         </section>
 
+        </>}
         <section className="mt-6 border border-amber-300/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">{content.relatedBuildsTitle}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">

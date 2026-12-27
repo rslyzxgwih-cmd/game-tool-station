@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { compareRoutes } from "@/lib/routeComparison";
+import { compareRoutes, routeMedians } from "@/lib/routeComparison";
 
 const key = "poe2-route-runs-v1";
 type Run = {time:number; fields:string[]};
@@ -47,6 +47,10 @@ export function useRouteHistory() {
 }
 
 export function RouteHistory({runs,error,update}:ReturnType<typeof useRouteHistory>) {
+  const [selected,setSelected]=useState<number[]>([]);
+  const sample=runs.filter(r=>selected.includes(r.time));
+  const medians=routeMedians(sample.map(r=>r.fields));
+  const signed=(n:number)=>n>0 ? "+"+n : String(n);
   if (!runs.length) return error ? <p role="alert">{error}</p> : null;
   const better=runs.filter(({fields})=>{
     const {ping,spikes}=compareRoutes(fields)!;
@@ -56,9 +60,21 @@ export function RouteHistory({runs,error,update}:ReturnType<typeof useRouteHisto
     <h2 className="text-xl font-bold">Saved route comparisons</h2>
     <p className="my-2 text-cyan-200">{better} of {runs.length} improved at least one metric without worsening the other.</p>
     <p className="text-zinc-300">Without → with routing. Compare similar fights on the same gateway. Saved in this browser only.</p>
+    {runs.length>1 && <div className="mt-4 rounded-lg border border-cyan-400/20 p-3">
+      <h3 className="font-bold">Compare repeated tests</h3>
+      <p className="mt-1 text-zinc-300">Select at least two runs with the same gateway, fight and duration. Negative changes mean lower values with routing.</p>
+      <p className="mt-2 font-semibold tabular-nums text-cyan-200" role="status">
+        {sample.length} selected{medians && (" · Median change per run: ping "+signed(medians.ping)+" ms · spikes "+signed(medians.spikes))}
+      </p>
+      {!!sample.length && <button type="button" className="min-h-11 underline" onClick={()=>setSelected([])}>Clear selection</button>}
+    </div>}
     {runs.map(({time,fields})=><div key={time} className="mt-3 border-t border-white/15 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <time className="text-zinc-400">{new Date(time).toLocaleString()}</time>
+        <label className="flex min-h-11 items-center gap-2 text-zinc-300">
+          {runs.length>1 && <input type="checkbox" checked={selected.includes(time)}
+            onChange={e=>{const checked=e.target.checked;setSelected(old=>checked?[...old,time]:old.filter(t=>t!==time));}}/>}
+          <time>{new Date(time).toLocaleString()}</time>
+        </label>
         <button className="min-h-11 underline" aria-label={"Delete comparison "+new Date(time).toLocaleString()}
           onClick={()=>update(time)}>Delete</button>
       </div>

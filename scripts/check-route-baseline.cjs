@@ -51,3 +51,16 @@ for(const bad of ["broken","null",'{"ping":"30","spikes":0,"time":100}','{"ping"
 }
 a.close();b.close();
 console.log("Route baseline validation, local save, reload, replacement, deletion and cross-tab sync passed");
+
+const med=lib.exports.routeMedians;
+const samples=[["10","9","1","2"],["70","60","4","1"],["25","90","2","2"]];
+const original=JSON.stringify(samples);
+assert.equal(med([]),null);
+assert.equal(med(samples.slice(0,1)),null);
+assert.equal(med([...samples,["1","","0","0"]]),null);
+assert.equal(med(samples).ping,-1);
+assert.equal(med(samples).spikes,0);
+assert.equal(med(samples.slice(0,2)).ping,-5.5);
+assert.equal(med(samples.slice(0,2)).spikes,-1);
+assert.equal(JSON.stringify(samples),original);
+console.log("Paired median deltas and invalid samples passed");

@@ -98,7 +98,7 @@ export const topicClusterPages = {
       { href: "/skills/flame-wall", label: "Flame Wall", note: "Parent skill decision page." },
       { href: "/skills/spark", label: "Spark", note: "Common starter spell searched alongside Flame Wall." },
       { href: "/skills/fireball", label: "Fireball", note: "Direct fire caster partner." },
-      { href: "/skills/rolling-magma", label: "Rolling Magma", note: "Fire projectile option for caster builds." },
+      { href: "/skills/rolling-magma", label: "Rolling Magma", note: "Compare a Talisman attack in Wyvern form with fire spells." },
     ],
     faqs: [
       {

@@ -1,3 +1,4 @@
+import { fieldTests } from "@/lib/skillFieldTests";
 import { GuidePartner } from "@/components/GuidePartner";
 import { GemGuide } from "@/components/GemGuide";
 import { skillNotes } from "@/lib/skillNotes";
@@ -726,55 +727,16 @@ function relatedSkillsFor(skill: Skill) {
     .slice(0, 6);
 }
 
-function makeGenericSkillV2Content(skill: Skill): SkillDetailV2Content {
-  const primaryTag = skill.tags[0] ?? "core";
-  const supportTags = skill.tags.slice(1, 3);
 
+function skillFieldCheck(skill: Skill) {
+  const test = fieldTests[skill.slug];
+  if (!test) throw new Error("Missing skill field test for " + skill.slug);
   return {
-    eyebrow: `${primaryTag.toUpperCase()} SKILL GUIDE`,
-    directAnswer: `Use ${skill.name} when your current build specifically needs ${skill.bestFor.toLowerCase().replace(/\.$/, "")}. Skip it for now if another skill already solves that job more cleanly or if your main build direction is still unclear.`,
-    whatItDoes: [
-      `${skill.name} is a POE2 ${skill.tags.join(", ")} skill. Its practical value comes from the role it fills inside a build, not from being added to every character that can equip it.`,
-      `${skill.description} The important decision is whether your class, weapon, damage type, and support tools already point toward the same role.`,
-    ],
-    usefulWhen: [
-      `Your build needs ${skill.bestFor.toLowerCase().replace(/\.$/, "")}.`,
-      `Your current route already supports ${primaryTag}${supportTags.length ? ` and ${supportTags.join(", ")}` : ""}.`,
-      "The skill has one clear job beside your main damage or defense plan.",
-      "Adding it makes the character easier to play or easier to diagnose.",
-    ],
-    mayNotFitWhen: [
-      "The main build direction is still changing every few levels.",
-      "Another skill already handles the same job with less setup.",
-      "You would need to split upgrades across unrelated damage or utility plans.",
-    ],
-    practicalPrinciples: [
-      {
-        title: "Assign One Job",
-        copy: `Decide whether ${skill.name} is meant to handle clear, tougher enemies, mobility, control, recovery, or support before adding more skills around it.`,
-      },
-      {
-        title: "Respect the Tags",
-        copy: `The page tags this as ${skill.tags.join(", ")}. The surrounding build should reinforce those tags instead of pulling the character in a different direction.`,
-      },
-      {
-        title: "Add It When Needed",
-        copy: "During leveling, add the skill because it solves a visible problem. Do not add it only because a slot is open.",
-      },
-      {
-        title: "Compare Nearby Options",
-        copy: "If the role overlaps with another skill, choose the option that makes the build easier to understand and upgrade.",
-      },
-    ],
-    commonMistakes: [
-      `Adding ${skill.name} before the main combat loop is stable.`,
-      "Using multiple skills for the same job without a clear reason.",
-      "Ignoring defenses or positioning because a new skill feels stronger.",
-      "Keeping the skill after the build no longer needs the role it provides.",
-    ],
+    eyebrow: skill.tags[0].toUpperCase() + " SKILL GUIDE",
+    question: "How can I test " + skill.name + " in combat?",
+    directAnswer: test[0],
+    observation: test[1],
     relatedSkillSlugs: relatedSkillsFor(skill).slice(0, 3).map((item) => item.slug),
-    relatedBuildReason: (playstyle) =>
-      `Compare this ${playstyle.toLowerCase()} route to see whether ${skill.name} belongs in a complete build decision.`,
   };
 }
 
@@ -928,7 +890,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
 
   if (skill.gem) return <GemGuide skill={skill} />;
 
-  const skillDetailV2Content = skillNotes(skill) ?? skillDetailV2ContentBySlug[skill.slug] ?? makeGenericSkillV2Content(skill);
+  const skillDetailV2Content = skillNotes(skill) ?? skillDetailV2ContentBySlug[skill.slug] ?? skillFieldCheck(skill);
   const relatedBuilds = buildsForSkill(skill);
   const relatedSkills = skillDetailV2Content.relatedSkillSlugs
     .map((relatedSlug) => getSkillBySlug(relatedSlug))
@@ -940,7 +902,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
       skill={{
         slug: skill.slug,
         name: skill.name,
-        description: skillDetailV2Content.intro ?? skill.description,
+        description: ("intro" in skillDetailV2Content ? skillDetailV2Content.intro : undefined) ?? skill.description,
         tags: skill.tags,
       }}
       content={skillDetailV2Content}

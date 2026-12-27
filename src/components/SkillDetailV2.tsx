@@ -38,15 +38,15 @@ export type SkillDetailV2Content = {
 
 type SkillDetailV2Props = {
   skill: SkillDetailV2Skill;
-  content: SkillDetailV2Content;
+  content: SkillDetailV2Content | (Pick<SkillDetailV2Content, "eyebrow" | "question" | "directAnswer" | "relatedSkillSlugs"> & { observation: string });
   relatedBuilds: RelatedBuild[];
   relatedSkills: RelatedSkill[];
 };
 
 export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: SkillDetailV2Props) {
-  const supports=skill.slug==="bonestorm" || skill.slug==="ice-nova" || skill.slug==="perfect-strike" ||
-    skill.slug==="rain-of-arrows" || skill.slug==="rapid-shot" || skill.slug==="skeletal-warrior" || skill.slug==="rolling-magma"
-    ?options[skill.slug].supports:null;
+  const gem = Object.hasOwn(options, skill.slug) ? options[skill.slug as keyof typeof options] : undefined;
+  const supports = gem?.supports;
+  const compact = "observation" in content;
   return (
     <main className="bg-[#030304] text-zinc-100">
       <article className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
@@ -71,7 +71,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               </span>
             ))}
           </div>
-          {content.reference && relatedBuilds[0] && (
+          {!compact && content.reference && relatedBuilds[0] && (
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold">
               <Link className="text-amber-200 underline underline-offset-4" href={`/builds/${relatedBuilds[0].slug}`}>
                 {relatedBuilds[0].title} →
@@ -81,12 +81,16 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
           )}
           {supports?.length?<aside className="mt-5 rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-3 text-sm">
             <p className="font-bold text-white">Support gems to try individually</p>
+            {compact && gem && <p className="mt-2 text-zinc-300">
+              Level {gem.level} · {gem.attributes} · {gem.weapon} ·{" "}
+              <a href={gem.source} className="text-cyan-200 underline">Skill data on PoE2DB</a>
+            </p>}
             <p className="mt-1 leading-6 text-zinc-300">{supports.join(" · ")}</p>
             <Link data-guide-tool="planner" href={"/tools/support-gems#"+skill.slug}
               className="mt-2 inline-flex min-h-11 items-center rounded-md bg-cyan-200 px-3 font-bold text-zinc-950 hover:bg-cyan-100">
               Open {skill.name} checklist →
             </Link>
-          </aside>:<Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>Open in Gem Finder →</Link>}
+          </aside>:<Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>No verified supports yet · Explore Gem Finder →</Link>}
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">
@@ -98,6 +102,12 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
         </section>
         {hasEarlyTools("skills", skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
+        {compact ? (
+          <section className="mt-6 rounded-lg border border-cyan-400/25 bg-zinc-950 p-5">
+            <h2 className="text-xl font-black text-white">What to watch for</h2>
+            <p className="mt-3 text-sm leading-7 text-zinc-200">{content.observation}</p>
+          </section>
+        ) : <>
         <section className="mt-6 border border-blue-400/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">What the Skill Does</h2>
           <div className="mt-3 grid gap-3 text-sm leading-7 text-zinc-300">
@@ -153,6 +163,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
           </ul>
         </section>
 
+        </>}
         {hasTimingCheck(skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
         <section className="mt-6 border border-amber-300/15 bg-zinc-950/80 p-5">
@@ -162,7 +173,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <article key={build.slug} className="flex flex-col border border-amber-300/15 bg-black/25 p-4">
                 <h3 className="text-lg font-black text-white">{build.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-6 text-zinc-300">
-                  {content.relatedBuildReason(build.playstyle)}
+                  {compact ? build.playstyle : content.relatedBuildReason(build.playstyle)}
                 </p>
                 <Link
                   href={`/builds/${build.slug}`}

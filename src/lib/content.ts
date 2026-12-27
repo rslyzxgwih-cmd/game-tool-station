@@ -151,7 +151,7 @@ function slugifySkillName(name: string) {
 }
 
 function createExpandedSkill(seed: SkillSeed, id: number): Skill {
-  const tagLabel = seed.tags.join(", ");
+  const purpose = seed.role[0].toUpperCase() + seed.role.slice(1);
 
   return {
     id,
@@ -159,10 +159,10 @@ function createExpandedSkill(seed: SkillSeed, id: number): Skill {
     slug: slugifySkillName(seed.name),
     aliases: seed.aliases,
     tags: seed.tags,
-    description: `${seed.name} is a POE2 ${tagLabel} skill option for ${seed.role}.`,
+    description: `Use ${seed.name} for ${seed.role}.`,
     level_requirement: seed.levelRequirement ?? 1,
-    bestFor: `Players who need ${seed.role}.`,
-    decisionRule: `Choose it when your build needs ${seed.role}; skip it if a simpler core skill already solves that job.`,
+    bestFor: `${purpose}.`,
+    decisionRule: `Try ${seed.name} if you need help with ${seed.role}.`,
   };
 }
 
@@ -200,8 +200,8 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Unearth", tags: ["spell", "minion", "corpse"], role: "creating corpse or minion support for Witch routes" },
   { name: "Armour Piercing Rounds", tags: ["ranged", "crossbow", "physical"], role: "breaking through armored targets on Mercenary" },
   { name: "Frozen Locus", tags: ["melee", "cold", "control"], role: "adding cold control to close-range Monk play" },
-  { name: "Furious Slam", tags: ["melee", "warrior", "slam"], role: "giving Warrior a direct slam option for early pressure" },
-  { name: "Glacial Cascade", tags: ["spell", "cold", "area"], role: "using cold waves to control lanes and packs" },
+  { name: "Furious Slam", tags: ["melee", "bear", "slam"], role: "creating shockwaves with a slam in Bear form" },
+  { name: "Glacial Cascade", tags: ["melee", "cold", "area"], role: "sending a series of icy bursts along the ground with a quarterstaff" },
   { name: "Lunar Assault", tags: ["melee", "werewolf", "mobility"], role: "supporting fast shapeshift melee engagement" },
   { name: "Permafrost Bolts", tags: ["ranged", "crossbow", "cold"], role: "adding cold control to crossbow gameplay" },
   { name: "Volcano", tags: ["spell", "fire", "area"], role: "creating fire area pressure for slower fights" },
@@ -220,7 +220,7 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Living Bomb", tags: ["spell", "fire", "area"], role: "using delayed explosions for pack damage" },
   { name: "Flash Grenade", tags: ["ranged", "grenade", "control"], role: "buying time when enemies close distance" },
   { name: "Incendiary Shot", tags: ["ranged", "crossbow", "fire"], role: "adding fire damage to crossbow shots" },
-  { name: "Rolling Magma", tags: ["spell", "fire", "projectile"], role: "covering uneven packs with bouncing fire damage" },
+  { name: "Rolling Magma", tags: ["attack", "wyvern", "fire", "projectile", "area"], levelRequirement: 6, role: "hitting a line of enemies with bouncing fire projectiles in Wyvern form" },
   { name: "Wind Blast", tags: ["melee", "monk", "control"], role: "creating breathing room around a melee character" },
   { name: "Wing Blast", tags: ["melee", "shapeshift", "area"], role: "adding area pressure to shapeshift combat" },
   { name: "Armour Breaker", tags: ["melee", "warrior", "physical"], role: "setting up physical damage against tougher enemies" },
@@ -242,7 +242,7 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Ice Shards", tags: ["ranged", "crossbow", "cold"], role: "using crossbow cold damage for control and clear" },
   { name: "Tempest Flurry", tags: ["melee", "monk", "lightning"], role: "scaling fast lightning melee hits" },
   { name: "Thunderstorm", tags: ["spell", "lightning", "area"], role: "adding persistent lightning pressure to fights" },
-  { name: "Vaulting Impact", tags: ["melee", "spear", "mobility"], role: "entering or escaping fights with spear impact" },
+  { name: "Vaulting Impact", tags: ["melee", "quarterstaff", "mobility"], levelRequirement: 14, role: "leaping into a group with a quarterstaff slam" },
   { name: "Molten Blast", tags: ["melee", "warrior", "fire"], role: "adding fire projectiles to heavy melee gameplay" },
   { name: "Perfect Strike", levelRequirement: 14, tags: ["melee", "fire", "single-target"], role: "rewarding timing with stronger single-target melee hits" },
   { name: "Resonating Shield", tags: ["melee", "shield", "physical"], role: "turning shield commitment into sustained damage" },
@@ -255,7 +255,7 @@ const expandedSkillSeeds: SkillSeed[] = [
   { name: "Temporal Chains", tags: ["spell", "curse", "control"], role: "slowing enemies so safer builds can stabilize" },
   { name: "Vulnerability", tags: ["spell", "curse", "physical"], role: "supporting physical hit or bleed damage" },
   { name: "Artillery Ballista", tags: ["totem", "crossbow", "projectile"], role: "placing ranged support damage for Mercenary setups" },
-  { name: "Cross Slash", tags: ["melee", "spear", "physical"], role: "adding direct physical spear damage" },
+  { name: "Cross Slash", tags: ["melee", "werewolf", "area"], levelRequirement: 22, role: "striking with both claws while leaping backwards in Werewolf form" },
   { name: "Explosive Shot", tags: ["ranged", "crossbow", "fire"], role: "adding explosive fire impact to crossbow play" },
   { name: "Glacial Bolt", tags: ["ranged", "crossbow", "cold"], role: "creating cold crossbow control from range" },
   { name: "Siphoning Strike", tags: ["melee", "lightning", "monk"], role: "supporting lightning melee sustain and pressure" },
@@ -583,7 +583,7 @@ const expandedBuildSeeds: BuildSeed[] = [
     playstyle: "Fire support caster",
     difficulty: "Medium",
     mainSkill: "Flame Wall",
-    supportSkills: ["Spark", "Rolling Magma"],
+    supportSkills: ["Spark", "Fireball"],
     searchIntent: "poe2 flame wall build",
     goal: "layered fire damage around another main skill",
     avoid: "Players who want one standalone damage button",
@@ -605,7 +605,7 @@ const expandedBuildSeeds: BuildSeed[] = [
     playstyle: "Lightning spear",
     difficulty: "Medium",
     mainSkill: "Lightning Spear",
-    supportSkills: ["Spearfield", "Vaulting Impact"],
+    supportSkills: ["Spearfield", "Disengage"],
     searchIntent: "poe2 huntress lightning spear build",
     goal: "ranged spear damage with mobility",
     avoid: "Players who want a pure bow class",
@@ -616,7 +616,7 @@ const expandedBuildSeeds: BuildSeed[] = [
     playstyle: "Bleed spear",
     difficulty: "Medium",
     mainSkill: "Rake",
-    supportSkills: ["Blood Hunt", "Cross Slash"],
+    supportSkills: ["Blood Hunt", "Disengage"],
     searchIntent: "poe2 huntress bleed build",
     goal: "bleed pressure through spear attacks",
     avoid: "Players who want instant elemental damage",
@@ -704,7 +704,7 @@ const expandedBuildSeeds: BuildSeed[] = [
     playstyle: "Elemental hybrid",
     difficulty: "Hard",
     mainSkill: "Primal Strikes",
-    supportSkills: ["Volcano", "Glacial Cascade"],
+    supportSkills: ["Volcano", "Fangs of Frost"],
     searchIntent: "poe2 druid elemental build",
     goal: "flexible elemental decisions across melee and spells",
     avoid: "Players who dislike hybrid gearing",

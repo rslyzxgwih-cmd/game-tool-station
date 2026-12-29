@@ -12,6 +12,8 @@ export default function Page() {
     <p>Updated 29 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Site delivery</h2>
     <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
+    <h2>Unique price watchlist</h2>
+    <p>The market tool requests a league and item group through our server, which retrieves public prices from POE2 Scout. Searches, pasted tooltips and offers stay in the tab. Watch stores item IDs locally under poe2-market-v1 by league, group and currency. Unwatch items or clear site data to remove them.</p>
     <h2>Saved route comparisons</h2>
     <p>Save first run stores one ping reading, spike count and timestamp under poe2-route-baseline-v1 until you replace or delete it. Clearing the form does not delete this saved run. When you select Save comparison, this browser stores the latest 10 sets of ping and spike readings with their save times under poe2-route-runs-v1. Delete individual entries on the lag check page or clear site data. We do not send these readings to analytics or ExitLag.</p>
     <h2>Characters and saved skills</h2>

@@ -36,6 +36,7 @@ export default function SupportGemsPage() {
       <h1 className="mt-2 text-3xl font-black sm:text-5xl">Support Gem Finder</h1>
       <p className="mt-3 max-w-3xl text-zinc-300">Compare skills side by side or work backwards from a support gem. Paste item text to compare attributes and resistances, check skill requirements and save gear loadouts. Review swap risks, plan your level route and copy missing supports.</p>
       <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-cyan-200 underline" href="/tools/weapon-dps">Compare weapon DPS →</Link>
+      <Link className="ml-3 text-cyan-200 underline" href="/tools/market">Check unique prices →</Link>
       <GemPlanner entries={entries} templates={templates} />
         <AdPlacement path="/tools/support-gems" />
     </div>

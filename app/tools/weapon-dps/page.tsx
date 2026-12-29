@@ -22,6 +22,7 @@ export default function WeaponPage() {
       <h1 className="mt-3 text-3xl font-black sm:text-5xl">POE2 Weapon DPS Calculator</h1>
       <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Hover over a weapon in game, press Ctrl+C and paste its tooltip below. Check the imported values against your item. You can also type the final weapon stats directly.</p>
       <p className="mt-2 text-sm leading-6 text-zinc-400">Use ranges like 80-120. Separate elemental ranges with commas. Leave missing types blank. Raw tooltip text stays in this tab. Save a favorite to rank upgrades against Weapon A by damage or cost per extra DPS.</p>
+      <Link className="inline-block py-3 text-cyan-200 underline" href="/tools/market">Check unique weapon prices →</Link>
       <WeaponDps/>
         <AdPlacement path="/tools/weapon-dps" />
       <div className="mt-8 grid gap-6 border-t border-white/15 pt-6 text-sm leading-6 text-zinc-300 md:grid-cols-2">

@@ -16,15 +16,16 @@ function test(live,site,pathname,expected){
   assert.equal(render().props.hidden,true);
   preference="deny";handlers.get("choice")();assert.equal(render().props.hidden,true);
   preference="allow";handlers.get("choice")();
-  const ad=render().props.children[1];
+  const ad=render().props.children.props.children[1];
   assert.equal(ad.type==="iframe",expected);
   if(expected){
+    const frame={dataset:{}};ad.props.onLoad({currentTarget:frame});assert.equal(frame.dataset.frameLoaded,"yes");
     assert.equal(ad.props.sandbox,"allow-scripts allow-popups");
     assert.equal(ad.props.width,"300");assert.equal(ad.props.height,"250");
     assert.match(ad.props.srcDoc,/https:\/\/bauval\.org\/22\/dbbd9b359de6b95a9912d2458a5908d9"/);
   }else assert(!JSON.stringify(ad).includes("bauval.org"));
   preference="deny";handlers.get("storage")();assert.equal(render().props.hidden,true);cleanup();assert.equal(handlers.size,0);
-  mounted=false;preference="allow";render();assert.equal(render().type,"aside");cleanup();
+  mounted=false;preference="allow";render();assert.equal(render().props.children.type,"aside");cleanup();
 }
 test(true,origin,path,true);
 test(true,origin,"/skills",false);

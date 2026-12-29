@@ -263,6 +263,20 @@ for(const slug of checklistSlugs){
 }
 assert.deepEqual(skillEvents().map(e=>e[1]),Array(checklistSlugs.length).fill(["guide_skill_arrive","guide_skill_use"]).flat());
 assert(!JSON.stringify(skillEvents()).includes("private"));
+const oldLocation=ctx.location;
+ctx.location=new URL("https://poe2startertools.com/builds/poe2-mercenary-rapid-shot-build?private=1");
+const marker={getAttribute:()=>"adsterra-300x250"};
+const frame={dataset:{pilotFrame:"rapid-shot"},isConnected:true};
+const start=ctx.window.dataLayer.length;
+links=[marker];changed();changed();
+links.push(frame);changed();show(frame,.49);
+assert.equal(ctx.window.dataLayer.length,start+1);
+frame.dataset.frameLoaded="yes";changed();changed();
+show(frame,.51);show(frame,1);changed();
+const sample=Array.from(ctx.window.dataLayer).slice(start);
+assert.deepEqual(sample.map(e=>e[1]),["guide_banner_page","guide_frame_loaded","guide_banner_visible"]);
+assert(!JSON.stringify(sample).includes("private"));
+ctx.location=oldLocation;
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();
 ctx.cleanup();

@@ -140,7 +140,10 @@ Object.assign(events,directEvents);
 Object.assign(ads,settlements);
 const settlementKeys=[...savedWeaponKeys,...Object.keys(directEvents),...Object.keys(settlements)];
 growth.active_users="GA4 活跃用户（同一周）";
-const keys=[...settlementKeys,"active_users"];
+const previousTrafficKeys=[...settlementKeys,"active_users"];
+const bannerEvents={guide_banner_page:"试点页访问记录",guide_frame_loaded:"广告外框加载",guide_banner_visible:"广告框至少半幅可见"};
+Object.assign(events,bannerEvents);
+const keys=[...previousTrafficKeys,...Object.keys(bannerEvents)];
 const eventUsers={page_view:"pageview_users",weapon_comparison_save:"weapon_save_users",weapon_comparison_restore:"weapon_restore_users"};
 function weaponIssue(d){
  for(const [event,users] of Object.entries(eventUsers)){
@@ -208,6 +211,11 @@ function analysisOf(d){
  if(d.active_users!=null&&d.total_users!=null&&d.active_users>d.total_users)notes.push("活跃用户超过总用户。请核对 GA4 资源、日期和筛选条件。");
  if(d.page_view!=null&&d.active_users>d.page_view)notes.push("浏览次数少于活跃用户。核对 page_view、统计同意和测试流量，勿把活跃用户当作浏览次数。");
  if(d.search_clicks>0&&d.page_view===0)notes.push("搜索有点击但 GA4 浏览为零。核对报告时区、数据延迟、统计同意与首屏事件。");
+ if(d.guide_banner_page>0){
+   notes.push("试点仅统计授权访问。外框加载与半幅可见可独立发生，均不代表广告填充或收入。请用 Adsterra 报表对账。");
+   if(d.guide_banner_visible===0)notes.push("试点页有访问但没有可见记录，核对广告授权、滚动深度与展示位置。");
+   if(d.guide_banner_visible>0&&d.guide_frame_loaded===0)notes.push("广告框可见但未记录加载，请检查浏览器拦截和延迟加载。");
+ }
  if(d.ad_clicks>0&&d.ad_impressions===0)notes.push("广告有点击但展示为零，请检查是否来自同一份 AdSense 报表。");
  else if(d.page_view>0&&d.ad_impressions==null)notes.push("有站内浏览，AdSense 展示未知。请查网站审核状态及同周广告展示，未取得报表时留空。");
  else if(d.page_view>0&&d.ad_impressions===0)notes.push("有站内浏览，AdSense 展示为零。先确认网站获批，再检查广告启用状态、请求和覆盖率。");
@@ -259,6 +267,7 @@ const overviewGroups={
  "工具使用":[["入口曝光","guide_tool_view"],["入口点击","guide_tool_click"],["点击 / 曝光","guide_tool_click","guide_tool_view"],["技能清单到达","guide_skill_arrive"],["保存或勾选","guide_skill_use"],["操作 / 到达","guide_skill_use","guide_skill_arrive"],["武器工具到达","guide_weapon_arrive"],["首次双武器对比","guide_weapon_compare"],["对比 / 到达","guide_weapon_compare","guide_weapon_arrive"],["推荐使用人数","pick_users"],["上周使用人数","previous_users"],["两周均使用","repeat_users"],["推荐次周回访率","repeat_users","previous_users"]],
  "武器回访":[["双武器对比次数","weapon_dps_compare"],["保存次数","weapon_comparison_save"],["保存人数","weapon_save_users"],["恢复次数","weapon_comparison_restore"],["恢复人数","weapon_restore_users"],["上周保存人数","weapon_prior_users"],["其中第 7 天恢复人数","weapon_day7_users"],["第 7 天恢复率","weapon_day7_users","weapon_prior_users"]],
  "延迟排查":[["入口曝光","lag_cta_view"],["进入排查","lag_guide_open"],["开始排查","lag_check_start"],["完成排查","lag_check_complete"],["路由建议","lag_route_ready"],["原线路记录","lag_baseline_ready"],["完整对比","lag_comparison_done"],["保存对比","lag_comparison_saved"],["保存 / 完成对比","lag_comparison_saved","lag_comparison_done"]],
+ "试点横幅（仅同意统计的访问）":[["试点页访问记录","guide_banner_page"],["外框加载","guide_frame_loaded"],["至少半幅可见","guide_banner_visible"]],
  "广告与攻略合作":[["AdSense 展示","ad_impressions"],["AdSense 点击","ad_clicks"],["广告点击率","ad_clicks","ad_impressions"],["直投链接点击率","sponsor_click","sponsor_view"],["联盟链接点击率","partner_click","partner_view"],["AdSense 实收","ad_paid"],["直投曝光","sponsor_view"],["直投点击","sponsor_click"],["核准曝光","direct_impressions"],["核准点击","direct_clicks"],["直投实收","direct_paid"],["联盟曝光","partner_view"],["联盟点击","partner_click"],["核准转化","partner_orders"],["攻略联盟实收","partner_paid"]],
  "推广与收入":[["推广曝光","affiliate_cta_view"],["站内推广点击","affiliate_click"],["点击 / 曝光","affiliate_click","affiliate_cta_view"],["合作方点击","clicks"],["核准首订","orders"],["首订 / 合作方点击","orders","clicks"],["核准佣金","commission"],["实际到账","paid"],["广告页浏览","adviews"],["广告预估收入","estimated"]]
 };
@@ -436,7 +445,7 @@ function validate(d){
 function importWeeks(text,existing){
  const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
  const cols=lines.shift().split(",");
- if(![keys,settlementKeys,savedWeaponKeys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
+ if(![keys,previousTrafficKeys,settlementKeys,savedWeaponKeys,routeKeys,skillKeys,weaponKeys,reviewKeys,quoteKeys,trafficKeys,homeKeys,dashboardKeys,targetKeys,priceKeys,planKeys,rankKeys,valueKeys,pickKeys,previousKeys,legacyKeys].some(list=>["week","currency",...list].join(",")===cols.join(",")))throw Error("表头不匹配，请使用周报原始 CSV。");
  if(!lines.length)throw Error("没有数据行。");
  const id=d=>d.week+"|"+d.currency;
  const known=new Set(existing.map(id)),seen=new Set(),additions=[];

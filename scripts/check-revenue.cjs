@@ -255,3 +255,7 @@ for(const [count,expected] of [[null,"—"],[0,"0.0%"],[2,"25.0%"],[7,"—"]]){
 assert.equal(report.weaponRate({weapon_prior_users:0,weapon_day7_users:0}),"—");
 assert.match(report.weaponWindow("2027-01-04"),/2026-12-28 至 2027-01-03.*2027-01-04 至 2027-01-10/);
 assert(report.analysisOf(baseWeaponWeek).some(s=>s.includes("第 7 天")));
+
+assert.equal(report.extract("guide_banner_page,5\nguide_banner_visible,2").guide_banner_visible,2);
+assert(report.analysisOf({guide_banner_page:4,guide_banner_visible:2,guide_frame_loaded:0}).some(x=>x.includes("可见但未记录加载")));
+assert(!report.analysisOf({guide_banner_page:4}).some(x=>x.includes("没有可见记录")));

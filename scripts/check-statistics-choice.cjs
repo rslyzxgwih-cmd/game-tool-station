@@ -50,3 +50,6 @@ const all=visit(null);all.click("Allow all");assert(all.active());assert.equal(a
 all.click("Cookie settings");all.click("Analytics only");assert(all.active());assert.equal(all.ads(),"deny");
 all.storage({key:"poe2-adsterra-v1"});assert.equal(all.reloads(),1);
 const session=visit(null,true);session.click("Ads only");assert.equal(session.ads(),"allow");assert(!session.active());
+
+const dismissed=visit(null);dismissed.click("Close");assert(!dismissed.open());assert(!dismissed.active());assert.equal(dismissed.saved(),null);assert.equal(dismissed.ads(),null);
+dismissed.click("Cookie settings");assert(dismissed.open());

@@ -132,6 +132,12 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 
     // 仅在前台统计至少一半进入视口的链接，同一元素滚动进出只记一次。
     const seen = new WeakSet<Element>();
+    const frames = new WeakSet<Element>();
+    const pilotPath="/builds/poe2-mercenary-rapid-shot-build";
+    function bannerEvent(name:string){
+      if(!active || location.origin!=="https://poe2startertools.com" || location.pathname!==pilotPath || document.hidden)return;
+      window.gtag?.("event",name,{send_to:measurementId,source_path:pilotPath,placement:"rapid_shot_footer"});
+    }
     const observer = typeof IntersectionObserver === "undefined" ? null :
       new IntersectionObserver(entries => {
         for (const entry of entries) {
@@ -141,20 +147,31 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
               !entry.boundingClientRect.width || !entry.boundingClientRect.height) continue;
           seen.add(link);
           observer?.unobserve(link);
-          track(link, true);
+          if(link.dataset.pilotFrame==="rapid-shot")bannerEvent("guide_banner_visible");
+          else track(link, true);
         }
       }, { threshold: 0.5 });
 
     function scan() {
       observer?.disconnect();
       if (!observer || document.hidden) return;
-      document.querySelectorAll(selector).forEach(link => {
+      document.querySelectorAll(selector+', [data-ad-slot="adsterra-300x250"], iframe[data-pilot-frame="rapid-shot"]').forEach(link => {
+        if(link.getAttribute?.("data-ad-slot")==="adsterra-300x250"){
+          if(!seen.has(link)){seen.add(link);bannerEvent("guide_banner_page");}
+          return;
+        }
+        // iframe 的 load 仅反映外框状态，不代表广告素材填充或平台计费。
+        if((link as HTMLElement).dataset.pilotFrame==="rapid-shot" &&
+           (link as HTMLElement).dataset.frameLoaded==="yes" && !frames.has(link)){
+          frames.add(link);
+          bannerEvent("guide_frame_loaded");
+        }
         if (!seen.has(link)) observer.observe(link);
       });
     }
     // Next.js 导航和首页选项会动态插入或替换链接。
     const changes = observer && new MutationObserver(scan);
-    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href","data-frame-loaded"] });
     if (observer) document.addEventListener("visibilitychange", scan);
     scan();
     return () => {

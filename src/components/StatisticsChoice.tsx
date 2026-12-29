@@ -53,10 +53,10 @@ export function StatisticsChoice({ measurementId }: { measurementId?: string }) 
   return <>
     {choice === "allow" && <GoogleAnalytics measurementId={measurementId} />}
     <button type="button" className="underline" onClick={() => setOpen(true)}>Cookie settings</button>
-    {open && <section aria-label="Cookie preferences" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[85dvh] max-w-3xl overflow-auto rounded-lg border border-zinc-600 bg-zinc-950 p-4 text-left text-sm text-zinc-200 shadow-xl">
-      <p>Google Analytics measures visits and link interactions. Adsterra and its partners may receive your IP address and browser details and use cookies to deliver and measure ads. Both are optional. Change your choices in Cookie settings. <Link className="underline" href="/privacy">Privacy details</Link></p>
-      <p className="mt-2">Analytics: {choice==="allow"?"on":"off"} · Ads: {ads==="allow"?"on":"off"}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {open && <section aria-label="Cookie preferences" className="fixed inset-x-3 bottom-0 sm:bottom-3 z-50 mx-auto max-h-[85dvh] max-w-3xl overflow-auto rounded-lg border border-zinc-600 bg-zinc-950 px-3 py-2 text-left text-xs leading-4 sm:text-sm text-zinc-200 shadow-xl">
+      <p>Optional cookies: Google Analytics measures visits. Adsterra and partners may use IP and device data for ads. <Link className="underline" href="/privacy">Details</Link>{" "}<button type="button" className="min-h-6 underline" onClick={()=>setOpen(false)}>Close</button></p>
+      {choice && <p className="mt-1">Analytics: {choice==="allow"?"on":"off"} · Ads: {ads==="allow"?"on":"off"}</p>}
+      <div className="mt-2 grid grid-cols-2 gap-1 min-[380px]:grid-cols-4">
         <button type="button" className="min-h-11 rounded border" onClick={() => save("deny","deny")}>Reject all</button>
         <button type="button" className="min-h-11 rounded border" onClick={() => save("allow","allow")}>Allow all</button>
         <button type="button" className="min-h-11 rounded border" onClick={() => save("allow","deny")}>Analytics only</button>

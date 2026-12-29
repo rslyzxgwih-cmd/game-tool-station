@@ -1,3 +1,4 @@
+import { AdPlacement } from "@/components/AdPlacement";
 import Link from "next/link";
 import { WeaponDps } from "@/components/WeaponDps";
 import { JsonLd } from "@/components/JsonLd";
@@ -22,6 +23,7 @@ export default function WeaponPage() {
       <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Hover over a weapon in game, press Ctrl+C and paste its tooltip below. Check the imported values against your item. You can also type the final weapon stats directly.</p>
       <p className="mt-2 text-sm leading-6 text-zinc-400">Use ranges like 80-120. Separate elemental ranges with commas. Leave missing types blank. Raw tooltip text stays in this tab. Save a favorite to rank upgrades against Weapon A by damage or cost per extra DPS.</p>
       <WeaponDps/>
+        <AdPlacement path="/tools/weapon-dps" />
       <div className="mt-8 grid gap-6 border-t border-white/15 pt-6 text-sm leading-6 text-zinc-300 md:grid-cols-2">
         <section><h2 className="mb-2 text-lg font-bold text-white">How weapon DPS works</h2>
           <p>Add the minimum and maximum damage on each line, divide by two, then multiply by attacks per second. Sum the results across damage types.</p>

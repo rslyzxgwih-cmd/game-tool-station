@@ -1,3 +1,4 @@
+import { AdPlacement } from "@/components/AdPlacement";
 import { HomeResume } from "@/components/HomeResume";
 import { WebsiteData } from "@/components/GuideData";
 import type { Metadata } from "next";
@@ -187,6 +188,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+        <AdPlacement path="/" />
 
       <div className="mx-auto max-w-7xl px-4 pb-10">
         <section className="mt-10">

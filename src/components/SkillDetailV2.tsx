@@ -1,3 +1,4 @@
+import { AdPlacement } from "@/components/AdPlacement";
 import { SkillChecklistLink } from "./SkillChecklistLink";
 import { CombatCheck } from "./CombatCheck";
 import { GuideDecisions } from "./GuideDecisions";
@@ -102,6 +103,7 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
         </section>
         {hasEarlyTools("skills", skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
+        <AdPlacement path={"/skills/"+skill.slug} />
         {compact ? (
           <section className="mt-6 rounded-lg border border-cyan-400/25 bg-zinc-950 p-5">
             <h2 className="text-xl font-black text-white">What to watch for</h2>

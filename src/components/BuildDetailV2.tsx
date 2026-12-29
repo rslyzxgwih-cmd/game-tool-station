@@ -1,3 +1,4 @@
+import { AdPlacement } from "@/components/AdPlacement";
 import { CombatCheck } from "./CombatCheck";
 import Image from "next/image";
 import Link from "next/link";
@@ -360,6 +361,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
           </div>
         </section>
 
+        <AdPlacement path={"/builds/"+build.slug} />
         {"check" in content ? (
           <section className="mt-6 rounded-lg border border-emerald-300/25 bg-zinc-950 p-5">
             <h2 className="text-xl font-black text-white">What to check after the fight</h2>
@@ -453,6 +455,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
             </Link>
           </div>
         </section>
+        <AdPlacement path={"/builds/"+build.slug} footer />
       </article>
     </main>
   );

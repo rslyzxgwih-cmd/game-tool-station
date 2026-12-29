@@ -1,0 +1,39 @@
+import { GuideBanner } from "./GuideBanner";
+
+// 12 月 21–27 日按展示排序，旧技能重定向合并到现有 URL。每页只使用一次网络广告代码。
+const pages = new Set([
+  "/",
+  "/skills",
+  "/skills/skeletal-warrior",
+  "/skills/rain-of-arrows",
+  "/skills/bonestorm",
+  "/skills/ice-nova",
+  "/skills/rapid-shot",
+  "/skills/rolling-magma",
+  "/skills/perfect-strike",
+  "/builds/poe2-mercenary-rapid-shot-build",
+  "/skills/toxic-growth",
+  "/skills/raise-zombie",
+  "/builds/poe2-monk-lightning-staff-build",
+  "/skills/stormcaller-arrow",
+  "/skills/spearfield",
+  "/skills/flame-wall",
+  "/builds/monk-crossbow-build",
+  "/skills/spark",
+  "/skills/galvanic-rounds",
+  "/skills/armour-piercing-rounds",
+  "/skills/resonating-shield",
+  "/tools/weapon-dps",
+  "/tools/support-gems",
+]);
+
+export function AdPlacement({ path, footer = false }: { path: string; footer?: boolean }) {
+  const mode = process.env.ADSTERRA_BANNER_MODE;
+  const live = mode === "live" && process.env.VERCEL_ENV === "production";
+  if (!pages.has(path) || (!live && mode !== "preview")) return null;
+  if (footer) return <aside data-house-ad="build-footer" className="my-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-zinc-950 p-5">
+    <p className="text-sm text-zinc-300">Advertising space · Reach POE2 players planning their next build.</p>
+    <a href="/contact#partnerships" className="inline-flex min-h-11 items-center font-semibold text-cyan-200 underline">Advertise here →</a>
+  </aside>;
+  return <GuideBanner key={path} path={path} live={live} affiliate={(process.env.EXITLAG_PROMOTION ?? "route") === "route"} />;
+}

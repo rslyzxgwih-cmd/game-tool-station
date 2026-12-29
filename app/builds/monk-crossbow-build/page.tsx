@@ -136,6 +136,7 @@ export default function MonkCrossbowBuildPage() {
   return (
     <BuildDetailV2
       build={{
+        slug: "monk-crossbow-build",
         title: "Monk Crossbow Build",
         class: "Monk",
         playstyle: "Hybrid ranged and payoff-window combat",

@@ -1,3 +1,4 @@
+import { AdPlacement } from "@/components/AdPlacement";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { skills } from "@/lib/content";
@@ -98,6 +99,7 @@ export default function SkillsPage() {
             </Link>
           ))}
         </section>
+        <AdPlacement path="/skills" />
 
         <section className="mt-6 grid gap-4 lg:grid-cols-3">
           {skillGroups.map((group) => (

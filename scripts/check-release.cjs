@@ -196,7 +196,7 @@ for(const path of lagPages){
   const page=read(root+path+".html");
   assert.equal(page.split('href="/tools/exitlag"').length,2,path);
   assert(page.includes('data-placement="'+path.split("/")[0]+'"'));
-  assert(!page.includes("www.exitlag.com/refer/"));
+  assertStaticOffer(page,path);
   if(path.startsWith("skills/")){
     const position=page.indexOf('href="/tools/exitlag"');
     assert(page.indexOf("Common Mistakes and Misunderstandings")<position && position<page.indexOf(">Related Builds<"),path);
@@ -267,8 +267,8 @@ assert.deepEqual(skillEvents().map(e=>e[1]),Array(checklistSlugs.length).fill(["
 assert(!JSON.stringify(skillEvents()).includes("private"));
 const oldLocation=ctx.location;
 ctx.location=new URL("https://poe2startertools.com/builds/poe2-mercenary-rapid-shot-build?private=1");
-const marker={getAttribute:()=>"adsterra-300x250"};
-const frame={dataset:{pilotFrame:"rapid-shot"},isConnected:true};
+const marker={dataset:{placement:"build_middle"},getAttribute:()=>"adsterra-300x250"};
+const frame={dataset:{pilotFrame:"banner",placement:"build_middle"},isConnected:true};
 const start=ctx.window.dataLayer.length;
 links=[marker];changed();changed();
 links.push(frame);changed();show(frame,.49);
@@ -278,6 +278,16 @@ show(frame,.51);show(frame,1);changed();
 const sample=Array.from(ctx.window.dataLayer).slice(start);
 assert.deepEqual(sample.map(e=>e[1]),["guide_banner_page","guide_frame_loaded","guide_banner_visible"]);
 assert(!JSON.stringify(sample).includes("private"));
+for(const [route,placement] of [["/","home"],["/skills/ice-nova","skill_middle"],["/tools/weapon-dps","tool_result"]]){
+  ctx.location=new URL("https://poe2startertools.com"+route+"?test=private");
+  const slot={dataset:{placement},getAttribute:()=> "adsterra-300x250"};
+  const ad={dataset:{placement,pilotFrame:"banner",frameLoaded:"yes"},isConnected:true};
+  const before=ctx.window.dataLayer.length;
+  links=[slot,ad];changed();show(ad,1);changed();
+  const sent=Array.from(ctx.window.dataLayer).slice(before);
+  assert.equal(sent.length,3);
+  assert(sent.every(e=>e[2].placement===placement&&e[2].source_path===route));
+}
 ctx.location=oldLocation;
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();
@@ -301,7 +311,18 @@ for (const entry of entries) {
       assert(page.replaceAll("<!-- -->","").includes(entry.endsWith("rapid-shot")?"100 bolts":"Compare bows"));
     }
   }
-  assert(!page.includes("www.exitlag.com/refer/"),entry);
+  assertStaticOffer(page,entry);
   assert(!page.includes("Best POE2 skill guide for"),entry);
 }
 console.log("GA4 初始化、点击、可见事件和十四个延迟排查入口检查通过");
+
+function assertStaticOffer(page,path){
+  const html=page.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
+  const refs=html.match(/<a [^>]*href="https:\/\/www\.exitlag\.com\/refer\/[^"]+"[^>]*>/g)??[];
+  const eligible=html.includes('data-ad-slot="adsterra-300x250"') && (process.env.EXITLAG_PROMOTION??"route")==="route";
+  assert.equal(refs.length,Number(eligible),path);
+  for(const ref of refs){
+    assert(ref.includes('/refer/10318560"') && ref.includes('rel="noopener noreferrer sponsored"'),path);
+    assert(html.includes("Affiliate link"),path);
+  }
+}

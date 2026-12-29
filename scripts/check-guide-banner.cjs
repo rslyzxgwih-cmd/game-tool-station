@@ -8,13 +8,15 @@ function test(live,site,pathname,expected){
   let allowed=false,preference=null,mounted=false,cleanup;
   const handlers=new Map();
   const jsx=(type,props)=>({type,props});
-  const window={location:{origin:site,pathname},addEventListener:(k,fn)=>handlers.set(k,fn),removeEventListener:k=>handlers.delete(k)};
+  const window={innerWidth:390,location:{origin:site,pathname},addEventListener:(k,fn)=>handlers.set(k,fn),removeEventListener:k=>handlers.delete(k)};
   const hooks={useState:()=>[allowed,v=>allowed=v],useEffect:fn=>{if(!mounted){cleanup=fn();mounted=true}}};
   const context={exports:{},window,require:id=>id==="react"?hooks:id==="./adPreference"?{adEvent:"choice",readAdPreference:()=>preference}:{jsx,jsxs:jsx}};
   vm.runInNewContext(code,context);
-  const render=()=>context.exports.GuideBanner({live});
-  assert.equal(render().props.hidden,true);
-  preference="deny";handlers.get("choice")();assert.equal(render().props.hidden,true);
+  const render=()=>context.exports.GuideBanner({live,path,affiliate:true});
+  const initial=JSON.stringify(render());
+  assert.equal(initial.includes("exitlag.com/refer/10318560"),live);
+  assert(!initial.includes("bauval.org"));
+  preference="deny";handlers.get("choice")();assert(!JSON.stringify(render()).includes("bauval.org"));
   preference="allow";handlers.get("choice")();
   const ad=render().props.children.props.children[1];
   assert.equal(ad.type==="iframe",expected);
@@ -24,7 +26,9 @@ function test(live,site,pathname,expected){
     assert.equal(ad.props.width,"300");assert.equal(ad.props.height,"250");
     assert.match(ad.props.srcDoc,/https:\/\/bauval\.org\/22\/dbbd9b359de6b95a9912d2458a5908d9"/);
   }else assert(!JSON.stringify(ad).includes("bauval.org"));
-  preference="deny";handlers.get("storage")();assert.equal(render().props.hidden,true);cleanup();assert.equal(handlers.size,0);
+  window.innerWidth=320;handlers.get("resize")();assert(!JSON.stringify(render()).includes("bauval.org"));
+  window.innerWidth=390;handlers.get("resize")();assert.equal(JSON.stringify(render()).includes("bauval.org"),expected);
+  preference="deny";handlers.get("storage")();assert(!JSON.stringify(render()).includes("bauval.org"));cleanup();assert.equal(handlers.size,0);
   mounted=false;preference="allow";render();assert.equal(render().props.children.type,"aside");cleanup();
 }
 test(true,origin,path,true);
@@ -32,17 +36,30 @@ test(true,origin,"/skills",false);
 test(true,"http://localhost:3000",path,false);
 test(true,"https://preview.vercel.app",path,false);
 test(false,origin,path,false);
+const expected=new Set(["/","/skills","/skills/skeletal-warrior","/skills/rain-of-arrows","/skills/bonestorm","/skills/ice-nova","/skills/rapid-shot","/skills/rolling-magma","/skills/perfect-strike","/builds/poe2-mercenary-rapid-shot-build","/skills/toxic-growth","/skills/raise-zombie","/builds/poe2-monk-lightning-staff-build","/skills/stormcaller-arrow","/skills/spearfield","/skills/flame-wall","/builds/monk-crossbow-build","/skills/spark","/skills/galvanic-rounds","/skills/armour-piercing-rounds","/skills/resonating-shield","/tools/weapon-dps","/tools/support-gems"]);
 const root=".next/server/app";
 const pages=fs.readFileSync(root+"/sitemap.xml.body","utf8").matchAll(/<loc>https:\/\/poe2startertools\.com(\/.*?)<\/loc>/g);
+const mode=process.env.ADSTERRA_BANNER_MODE??(process.env.VERCEL_ENV==="production"?"live":"off");
+const live=mode==="live"&&process.env.VERCEL_ENV==="production";
+const active=mode==="preview"||live;
 let total=0,slots=0;
 for(const [,route] of pages){
   const html=fs.readFileSync(root+(route==="/"?"/index":route)+".html","utf8");
   assert(!html.includes("bauval.org"),route);
   assert(!html.includes("Allow this ad"));
-  if(html.includes("data-ad-slot=")){assert.equal(route,path);slots++;}
+  const body=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"");
+  const enabled=active&&expected.has(route);
+  assert.equal(body.split("data-ad-slot=").length-1,Number(enabled),route);
+  assert.equal(body.includes('id="advertisement"'),enabled,route);
+  assert.equal(body.includes('data-house-ad="build-footer"'),enabled&&route.startsWith("/builds/"),route);
+  if(route!=="/tools/exitlag"){
+    const offer=enabled&&live&&(process.env.EXITLAG_PROMOTION??"route")==="route";
+    assert.equal(body.split('href="https://www.exitlag.com/refer/10318560"').length-1,Number(offer),route);
+    if(offer)assert(body.includes("Affiliate link")&&body.includes('rel="noopener noreferrer sponsored"'),route);
+  }
+  if(enabled)slots++;
   total++;
 }
 assert(total>0);
-const mode=process.env.ADSTERRA_BANNER_MODE??(process.env.VERCEL_ENV==="production"?"live":"off");
-assert.equal(slots,Number(mode==="preview"||(mode==="live"&&process.env.VERCEL_ENV==="production")));
+assert.equal(slots,active?23:0);
 console.log({total,slots});

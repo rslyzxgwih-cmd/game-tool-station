@@ -19,6 +19,16 @@ assert(report.analysisOf({active_users:124,page_view:72}).some(s=>s.includes("�
 assert(!report.analysisOf({active_users:124}).some(s=>s.includes("少于活跃用户")));
 assert(report.analysisOf({search_clicks:20,page_view:0}).some(s=>s.includes("搜索有点击")));
 assert(report.analysisOf({ad_clicks:1,ad_impressions:0}).some(s=>s.includes("展示为零")));
+for(const [data,expected] of [
+  [{page_view:10},"展示未知"],[{page_view:10,ad_impressions:0},"展示为零"],
+  [{ad_impressions:10,estimated:0},"预估收入为零"],[{estimated:1,ad_paid:0},"广告预估收入"],
+  [{affiliate_click:1},"平台点击未知"],[{clicks:1,orders:0},"核准首订为零"],
+  [{orders:1,commission:0},"佣金为零"],[{commission:5,paid:0},"本周未到账"],
+  [{commission:5},"实际到账未知"],[{partner_click:1},"核准转化未知"],
+  [{partner_orders:1,partner_paid:0},"攻略联盟已有核准转化"]
+])assert(report.analysisOf(data).some(s=>s.includes(expected)),expected);
+assert(!report.analysisOf({page_view:10,affiliate_click:1,commission:1}).some(s=>s.includes("为零")||s.includes("未到账")));
+assert(!report.analysisOf({commission:5,paid:5,orders:1}).some(s=>s.includes("到账")));
 assert.equal(charts.trendValue({ad_clicks:2,ad_impressions:100},"ad_clicks","ad_impressions"),"2.0%");
 const anchor={week:"2027-01-04",currency:"USD",paid:0,search_clicks:5,search_impressions:100};
 const prior={...anchor,week:"2026-12-21",paid:2};

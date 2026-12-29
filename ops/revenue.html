@@ -200,6 +200,10 @@ function analysisOf(d){
  if(d.page_view!=null&&d.active_users>d.page_view)notes.push("浏览次数少于活跃用户。核对 page_view、统计同意和测试流量，勿把活跃用户当作浏览次数。");
  if(d.search_clicks>0&&d.page_view===0)notes.push("搜索有点击但 GA4 浏览为零。核对报告时区、数据延迟、统计同意与首屏事件。");
  if(d.ad_clicks>0&&d.ad_impressions===0)notes.push("广告有点击但展示为零，请检查是否来自同一份 AdSense 报表。");
+ else if(d.page_view>0&&d.ad_impressions==null)notes.push("有站内浏览，AdSense 展示未知。请查网站审核状态及同周广告展示，未取得报表时留空。");
+ else if(d.page_view>0&&d.ad_impressions===0)notes.push("有站内浏览，AdSense 展示为零。先确认网站获批，再检查广告启用状态、请求和覆盖率。");
+ if(d.ad_impressions>0&&d.estimated===0)notes.push("有广告展示，预估收入为零。核对报告周期、金额精度和每千次展示收入。");
+ if(d.estimated>0&&d.ad_paid===0)notes.push("已有广告预估收入，本周未到账。请单独核对最终结算和付款周期。");
  if(d.page_view!=null&&d.session_start>d.page_view)notes.push("页面浏览次数低于会话开始次数。核对日期、过滤条件、同意统计后的首屏和站内跳转记录。");
  if(d.total_users!=null&&d.pageview_users>d.total_users)notes.push("浏览用户数超过总用户数，请核对用户口径。");
  if(d.guide_tool_view>0&&d.guide_tool_click===0)notes.push("有攻略工具曝光但未记录点击，按页面和工具分别检查入口文案与位置。");
@@ -217,8 +221,14 @@ function analysisOf(d){
  if(d.lag_route_ready>0&&d.affiliate_cta_view===0)notes.push("已出现路由建议但没有曝光记录，请检查按钮位置和曝光统计。");
  if(d.affiliate_cta_view>0&&d.affiliate_click===0)notes.push("已有推广曝光但没有点击。检查适用场景和价格说明是否清楚。");
  if(d.affiliate_click>0&&d.clicks===0)notes.push("站内有外链点击，合作方尚未记录。核对时区、归因延迟和推荐链接。");
+ if(d.affiliate_click>0&&d.clicks==null)notes.push("ExitLag 站内点击已记录，平台点击未知。请核对后台同周点击，缺失时留空。");
+ if(d.clicks>0&&d.orders===0)notes.push("ExitLag 平台有点击，本周核准首订为零。请区分注册、试用、付费和待核准订单。");
  if(d.orders==null||d.commission==null)notes.push("核准订单或佣金待核实，请查看合作后台。");
- if(d.orders>0&&d.commission>0)notes.push("该周期有核准订单和佣金，请另核实际到账。");
+ if(d.orders>0&&d.commission===0)notes.push("ExitLag 有核准首订但佣金为零。请核对订单明细、佣金资格和入账日期。");
+ if(d.commission>0&&d.paid===0)notes.push("ExitLag 已有核准佣金，本周未到账。核对可提现余额及结算周期。");
+ if(d.commission>0&&d.paid==null)notes.push("ExitLag 已有核准佣金，实际到账未知。请查收款记录。");
+ if(d.partner_click>0&&d.partner_orders==null)notes.push("攻略联盟有站内点击，核准转化未知。请单独核对该联盟后台，勿合并到 ExitLag。");
+ if(d.partner_orders>0&&d.partner_paid===0)notes.push("攻略联盟已有核准转化，本周未到账。请核对结算周期。");
  return notes.length?notes:["暂无明确异常，继续积累可比的完整周数据。"];
 }
 // 每列严格对应一个自然周。保留缺周，避免把不同币种或更早的记录当成上周。

@@ -18,7 +18,7 @@ const paths = [...read("sitemap.xml.body").matchAll(/<loc>https:\/\/poe2startert
 const incoming = new Map(paths.map(path => [path, new Set()]));
 const checks = loadData("combatChecks");
 const decisions = loadData("guideDecisions");
-assert.ok(new Set(decisions.map(d => d.to)).size >= 49);
+assert.ok(new Set(decisions.map(d => d.to)).size >= 96);
 assert.equal(new Set(Object.values(checks).map(pair => pair[1])).size, Object.keys(checks).length);
 for (const path of Object.keys(checks)) assert.ok(incoming.has(path), path);
 for (const path of paths) {
@@ -33,11 +33,12 @@ for (const path of paths) {
     if (from.some(slug => path === "/skills/" + slug)) assert.ok(html.includes(reason), path + " missing " + reason);
   }
 }
-for (const [path, sources] of incoming) assert.ok(sources.size >= 2, path + " lacks incoming links");
+for (const [path, sources] of incoming) assert.ok(sources.size >= 3, path + " lacks incoming links");
 for (const { from, to } of decisions) {
   assert.ok(incoming.get(to)?.size >= 3, to);
   assert.equal(new Set(from).size, 2);
   for (const slug of from) assert.ok(incoming.get(to).has("/skills/" + slug), slug + " -> " + to);
 }
+assert.ok(incoming.get("/builds/poe2-druid-elemental-hybrid-build")?.has("/skills/primal-strikes"));
 assert.ok(incoming.get("/builds/poe2-monk-tempest-bell-build")?.has("/builds/monk"));
 console.log("Guide depth OK", paths.length, decisions.length, Object.keys(checks).length);

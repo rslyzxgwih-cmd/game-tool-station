@@ -170,6 +170,8 @@ const updated: Record<string, string> = {
 // 12 月 29 日的对比入口及逐页实测建议，目标仅被链接时不刷新日期。
 const revisedDec29 = new Set([
   "/builds/monk", ...Object.keys(combatChecks),
+  "/skills/vulnerability", "/skills/fury-of-the-mountain", "/skills/thunderstorm", "/skills/siphoning-strike",
+  "/skills/ember-fusillade", "/skills/primal-strikes", "/skills/blood-hunt",
   ...guideDecisions.flatMap(item => item.from.map(slug => "/skills/" + slug)),
   ...["frost-darts", "incendiary-shot", "elemental-weakness", "detonate-dead", "molten-blast", "bone-cage", "storm-lance", "armour-breaker"].map(slug=>"/skills/"+slug),
   "/builds/easy", "/builds/falling-thunder", "/builds/mercenary", "/builds/warrior/leveling", "/builds/witch/minion",

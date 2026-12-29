@@ -690,6 +690,48 @@ function fallbackBuildSlugsForSkill(skill: Skill) {
 }
 
 const fieldPlans: Record<string, { intro:string; question:string; skills:string[]; builds:string[] }> = {
+  "ember-fusillade": {
+    intro: "Compare a prepared fire volley with a direct Fireball cast during the same short opening.",
+    question: "How many projectiles actually reach a moving target?",
+    skills: ["fireball","rolling-magma","flameblast"],
+    builds: ["poe2-sorceress-fireball-build"],
+  },
+  "fury-of-the-mountain": {
+    intro: "Try one bear slam against a tight pack, then repeat against a lone rare with the same gear.",
+    question: "Can I finish the slam before the target moves?",
+    skills: ["rampage","walking-calamity","seismic-cry"],
+    builds: ["poe2-druid-bear-slam-build"],
+  },
+  "thunderstorm": {
+    intro: "Place the storm where a rare stops to attack and watch how long it stays inside. Compare with a direct lightning spell.",
+    question: "When should I move the storm?",
+    skills: ["orb-of-storms","arc","lightning-conduit"],
+    builds: ["poe2-sorceress-arc-build","poe2-sorceress-spark-starter-build"],
+  },
+  "blood-hunt": {
+    intro: "Compare a spear opener that applies bleed with using Blood Hunt immediately. Keep the weapon and target type fixed.",
+    question: "Should I apply bleed before Blood Hunt?",
+    skills: ["rake","cross-slash","rapid-assault"],
+    builds: ["poe2-huntress-bleed-spear-build","poe2-huntress-spear-leveling-build"],
+  },
+  "primal-strikes": {
+    intro: "Use a spear to compare sustained elemental strikes with a ranged spear attack. Count interruptions during the same boss opening.",
+    question: "How long can I stay in melee range?",
+    skills: ["lightning-spear","fangs-of-frost","glacial-lance"],
+    builds: ["poe2-druid-elemental-hybrid-build","poe2-huntress-lightning-spear-build","poe2-huntress-cold-spear-build"],
+  },
+  "vulnerability": {
+    intro: "Repeat the same physical hits with and without the curse. Include casting time when comparing short encounters.",
+    question: "When is a curse worth the extra cast?",
+    skills: ["enfeeble","temporal-chains","armour-breaker"],
+    builds: ["poe2-witch-curse-support-build"],
+  },
+  "siphoning-strike": {
+    intro: "Watch for Shock before closing in with a quarterstaff. Compare Power Charges before and after the strike.",
+    question: "Why did my strike fail to generate a charge?",
+    skills: ["storm-wave","charged-staff","falling-thunder"],
+    builds: ["poe2-monk-siphoning-strike-build","poe2-monk-leveling-build"],
+  },
   "frost-darts": {
     intro: "Frost Darts can drop extra ice on chilled or frozen targets. Compare a moving enemy with one that pauses to attack.",
     question: "Why do some Frost Darts volleys deal more damage?",

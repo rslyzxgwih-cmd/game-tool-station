@@ -5,17 +5,17 @@ const code=ts.transpileModule(fs.readFileSync("src/components/GuideBanner.tsx","
 }}).outputText;
 const path="/builds/poe2-mercenary-rapid-shot-build", origin="https://poe2startertools.com";
 function test(live,site,pathname,expected){
-  let choice;
+  let allowed=false,preference=null,mounted=false,cleanup;
+  const handlers=new Map();
   const jsx=(type,props)=>({type,props});
-  const context={exports:{},require:id=>id==="react"?{useState:init=>[choice??init,v=>choice=v]}:{jsx,jsxs:jsx}};
+  const window={location:{origin:site,pathname},addEventListener:(k,fn)=>handlers.set(k,fn),removeEventListener:k=>handlers.delete(k)};
+  const hooks={useState:()=>[allowed,v=>allowed=v],useEffect:fn=>{if(!mounted){cleanup=fn();mounted=true}}};
+  const context={exports:{},window,require:id=>id==="react"?hooks:id==="./adPreference"?{adEvent:"choice",readAdPreference:()=>preference}:{jsx,jsxs:jsx}};
   vm.runInNewContext(code,context);
   const render=()=>context.exports.GuideBanner({live});
-  const button=name=>render().props.children[2].props.children.find(n=>n?.props?.children===name).props.onClick();
-  assert(!JSON.stringify(render()).includes("bauval.org"));
-  button("No thanks");assert.equal(render(),null);
-  choice=undefined;
-  context.window={location:{origin:site,pathname}};
-  button("Allow this ad");
+  assert.equal(render().props.hidden,true);
+  preference="deny";handlers.get("choice")();assert.equal(render().props.hidden,true);
+  preference="allow";handlers.get("choice")();
   const ad=render().props.children[1];
   assert.equal(ad.type==="iframe",expected);
   if(expected){
@@ -23,7 +23,8 @@ function test(live,site,pathname,expected){
     assert.equal(ad.props.width,"300");assert.equal(ad.props.height,"250");
     assert.match(ad.props.srcDoc,/https:\/\/bauval\.org\/22\/dbbd9b359de6b95a9912d2458a5908d9"/);
   }else assert(!JSON.stringify(ad).includes("bauval.org"));
-  button("Remove ad");assert.equal(render(),null);
+  preference="deny";handlers.get("storage")();assert.equal(render().props.hidden,true);cleanup();assert.equal(handlers.size,0);
+  mounted=false;preference="allow";render();assert.equal(render().type,"aside");cleanup();
 }
 test(true,origin,path,true);
 test(true,origin,"/skills",false);
@@ -36,7 +37,8 @@ let total=0,slots=0;
 for(const [,route] of pages){
   const html=fs.readFileSync(root+(route==="/"?"/index":route)+".html","utf8");
   assert(!html.includes("bauval.org"),route);
-  if(html.includes("Optional advertisement")){assert.equal(route,path);slots++;}
+  assert(!html.includes("Allow this ad"));
+  if(html.includes("data-ad-slot=")){assert.equal(route,path);slots++;}
   total++;
 }
 assert(total>0);

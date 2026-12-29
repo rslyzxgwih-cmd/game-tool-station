@@ -38,7 +38,7 @@ const ctx = {
     useState(initial) { const n = cursor++; if (!(n in state)) state[n]=initial;
       return [state[n],value=>{state[n]=value}]; },
     useEffect(fn) { if (!mounted) { mounted=true; fn(); } }
-  } : id==="react/jsx-runtime" ? {jsx:element,jsxs:element} : {GoogleAnalytics:"GA"}
+  } : id==="react/jsx-runtime" ? {jsx:element,jsxs:element} : id==="./adPreference"?{readAdPreference:()=>null,saveAdPreference:()=>{}}:{GoogleAnalytics:"GA"}
 };
 vm.runInNewContext(compiled.outputText,ctx);
 function render(){
@@ -48,9 +48,9 @@ function render(){
 }
 function click(text){nodes.find(n=>n.props.children===text).props.onClick()}
 assert(!render());assert(!render());
-click("No analytics");assert(!render());assert.equal(saved,"deny");
-click("Cookie settings");render();click("Allow analytics");assert(render());
-click("Cookie settings");render();click("No analytics");assert.equal(saved,"deny");assert.equal(reloads,1);
+click("Reject all");assert(!render());assert.equal(saved,"deny");
+click("Cookie settings");render();click("Analytics only");assert(render());
+click("Cookie settings");render();click("Reject all");assert.equal(saved,"deny");assert.equal(reloads,1);
 function revisit(value){
   state.length=0;mounted=false;saved=value;
   assert(!render());return render();
@@ -60,5 +60,5 @@ onStorage({key:"other"});assert.equal(reloads,1);
 onStorage({key:"poe2-analytics-v1"});assert.equal(reloads,2);
 onStorage({key:null});assert.equal(reloads,3);
 ctx.localStorage.getItem=ctx.localStorage.setItem=()=>{throw Error("blocked")};
-assert(!revisit("allow"));click("Allow analytics");assert(render());assert(!revisit(null));
+assert(!revisit("allow"));click("Analytics only");assert(render());assert(!revisit(null));
 console.log("站内链接、专题双向链接、统计默认关闭、拒绝、同意和撤回模拟通过");

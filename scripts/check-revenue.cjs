@@ -93,7 +93,15 @@ function simulate(enabled,guide,promotion){
   render().find(n=>n.props.children==="Back to lag check").props.onClick();
   draft=null;
   const pick=i=>render().filter(n=>n.type==="input")[i].props.onChange();
-  pick(0);pick(4);pick(6);
+  const shortcut=()=>render().find(n=>n.props.children==="Yes, all of that matches. Compare routes");
+  assert(!render().some(n=>n.props.href));
+  if(promotion){
+    shortcut().props.onClick();
+    assert.deepEqual(Array.from(answers),["yes","no","yes"]);
+  }else{
+    pick(0);assert(!shortcut());pick(4);pick(6);
+  }
+  assert(!shortcut());
   assert.equal(render().some(n=>n.props.href?.includes("/refer/")), !["off","invalid"].includes(promotion));
   const compare=render().find(n=>n.props.onComplete);
   compare.props.onBaseline();compare.props.onBaseline();

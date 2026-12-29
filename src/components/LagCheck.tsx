@@ -36,6 +36,13 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
     reported.current.add(name);
     window.gtag("event",name,{tool:"lag_check",partner:"exitlag",...(window.lagGuide && {entry_guide:window.lagGuide}),entry_placement:window.lagPlacement??"unattributed"});
   }
+  function updateAnswers(next:Observation[]) {
+    setAnswers(next);
+    const outcome=checkLag(next[0],next[1],next[2]);
+    report("lag_check_start");
+    if (outcome) report("lag_check_complete");
+    if (outcome==="route") report("lag_route_ready");
+  }
   const [ping,frame,persists] = answers;
   const retest = ping === "yes" && frame === "no";
   const result = checkLag(ping,frame,persists);
@@ -59,6 +66,12 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
     </aside>}
     <h2 className="text-xl font-bold">Check a recent fight</h2>
     <p className="mt-2 text-sm text-zinc-300">Use the in-game performance graphs. This check uses your observations and does not measure your connection.</p>
+    {!answers.some(Boolean) && !baseline.draft && <details className="mt-3 text-sm">
+      <summary className="cursor-pointer text-cyan-200">Already tested your connection?</summary>
+      <p className="mt-2">Ping still spikes during delays after pausing downloads, trying Ethernet and testing a nearby gateway. FPS and frame time stay stable.</p>
+      <button type="button" className="min-h-11 text-cyan-200 underline"
+        onClick={()=>updateAnswers(["yes","no","yes"])}>Yes, all of that matches. Compare routes</button>
+    </details>}
     {["Did ping spike during the delay?", "Did frame time spike or FPS drop at the same moment?",
       "Do ping spikes persist after pausing downloads, testing a wired connection and trying a nearby gateway?"]
       .slice(0,retest ? 3 : 2).map((question,i) =>
@@ -71,11 +84,7 @@ export function LagCheck({promotion="route"}:{promotion?:string}={}) {
               const next = [...answers];
               next[i] = v;
               if (i !== 2) next[2] = "";
-              setAnswers(next);
-              const outcome=checkLag(next[0],next[1],next[2]);
-              report("lag_check_start");
-              if (outcome) report("lag_check_complete");
-              if (outcome==="route") report("lag_route_ready");
+              updateAnswers(next);
             }}/>{["Yes","No",i === 2 ? "Not tested" : "Unsure"][j]}
           </label>)}</div>
       </fieldset>)}

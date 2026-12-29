@@ -36,7 +36,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     }
 
     const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool],a[data-partner-mode]';
-    function track(link: HTMLAnchorElement, view: boolean) {
+    function track(link: HTMLAnchorElement, view: boolean, sameTab = false) {
       const mode=link.dataset.partnerMode;
       if(mode!==undefined){
         const {partnerId,placement}=link.dataset;
@@ -63,7 +63,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       if (!internal && !external) return;
       const placement=link.dataset.placement ?? (internal ? "recommendation" : "guide");
       // 只传递固定来源类型和白名单攻略路径，不传查询或锚点。
-      if (internal && !view) {
+      if (internal && sameTab) {
         const guide=/^\/(?:skills\/(?:spark|ice-strike|lightning-arrow|ice-nova|perfect-strike|toxic-growth|stormcaller-arrow|bonestorm|rapid-shot|rain-of-arrows)|builds\/poe2-(?:sorceress-spark-starter|monk-ice-strike|ranger-lightning-arrow-starter|sorceress-ice-nova|warrior-perfect-strike|ranger-toxic-growth|ranger-stormcaller-arrow|witch-bonestorm|mercenary-rapid-shot|ranger-rain-of-arrows)-build)$/.test(location.pathname)?location.pathname:undefined;
         window.lagEntry={guide,placement:["skills","builds","planner","class_picker"].includes(placement)?placement:"recommendation",until:Date.now()+15000};
       }
@@ -101,13 +101,19 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     window.claimSkillGuide=slug=>claim(slug);
     function click(event: MouseEvent) {
       if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>(selector);
+      // 中键只记打开意图，保留当前标签页尚未完成的跳转来源。
+      if (event.type === "auxclick") {
+        if (event.button === 1 && !event.defaultPrevented && link) track(link, false);
+        return;
+      }
+      if (event.button) return;
       pending=undefined;
       delete window.lagEntry;
-      const link = event.target.closest<HTMLAnchorElement>(selector);
       if (!link) return;
-      if(link.origin===location.origin &&
-        !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !event.button &&
-        (!link.target || link.target==="_self")){
+      const sameTab = !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+        (!link.target || link.target==="_self");
+      if(link.origin===location.origin && sameTab){
         const path=location.pathname,until=Date.now()+15000;
         if(link.dataset.guideTool==="weapon" && link.pathname==="/tools/weapon-dps" &&
           ["/skills/rapid-shot","/skills/rain-of-arrows","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-ranger-rain-of-arrows-build"].includes(path)){
@@ -119,10 +125,10 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
           pending={path,until,skill};
         }
       }
-      track(link, false);
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button || event.defaultPrevented || (link.target && link.target!=="_self")) delete window.lagEntry;
+      track(link, false, sameTab);
     }
     document.addEventListener("click", click, true);
+    document.addEventListener("auxclick", click, true);
 
     // 仅在前台统计至少一半进入视口的链接，同一元素滚动进出只记一次。
     const seen = new WeakSet<Element>();
@@ -159,6 +165,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       delete window.lagGuide;
       delete window.lagPlacement;
       document.removeEventListener("click", click, true);
+      document.removeEventListener("auxclick", click, true);
       document.removeEventListener("visibilitychange", scan);
       observer?.disconnect();
       changes?.disconnect();

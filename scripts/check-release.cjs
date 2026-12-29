@@ -44,13 +44,14 @@ const ctx = {
   exports: {}, window: {}, location: new URL("https://example.org/skills/rapid-shot"),
   Element: class { closest() { return this.link; } },
   document: {
-    addEventListener: (_, fn) => listeners.add(fn),
-    removeEventListener: (_, fn) => listeners.delete(fn)
+    addEventListener: (type, fn) => { listeners.add(fn); bindings.set(type,fn); },
+    removeEventListener: (type, fn) => { listeners.delete(fn); bindings.delete(type); }
   },
   require: id => id === "react" ? { useEffect: fn => { ctx.cleanup = fn(); } } :
     id === "react/jsx-runtime" ? { jsx: () => null } : {}
 };
 vm.runInNewContext(outputText, ctx);
+const bindings = new Map();
 const mount = () => ctx.exports.GoogleAnalytics({ measurementId: "G-TEST" });
 mount();
 ctx.cleanup();
@@ -65,7 +66,19 @@ const queue = Array.from(ctx.window.dataLayer);
 assert.deepEqual(queue.map(args => args[0] === "event" ? args[1] : args[0]),
   ["js", "config", "lag_guide_open", "affiliate_click"]);
 assert.notEqual(queue[1][2]?.send_page_view, false);
+{
+  const target = new ctx.Element();
+  const entry = ctx.window.lagEntry = {placement:"skills"};
+  const aux = (button, defaultPrevented=false) => bindings.get("auxclick")({type:"auxclick",button,target,defaultPrevented});
+  target.link = Object.assign(new URL("/tools/exitlag",ctx.location),{dataset:{}});
+  aux(1);
+  target.link = Object.assign(new URL("https://www.exitlag.com/refer/test"),{dataset:{}});
+  aux(2); aux(1,true); aux(1);
+  assert.equal(ctx.window.lagEntry,entry);
+  assert.deepEqual(Array.from(ctx.window.dataLayer.splice(queue.length)).map(a=>a[1]),["lag_guide_open","affiliate_click"]);
+}
 ctx.cleanup();
+assert.equal(bindings.size,0);
 assert.equal(listeners.size, 0);
 // 模拟后台标签页、滚动、动态插入、导航及卸载。
 const observed = new Set();

@@ -40,6 +40,6 @@ for(const [,route] of pages){
   total++;
 }
 assert(total>0);
-const mode=process.env.ADSTERRA_BANNER_MODE;
+const mode=process.env.ADSTERRA_BANNER_MODE??(process.env.VERCEL_ENV==="production"?"live":"off");
 assert.equal(slots,Number(mode==="preview"||(mode==="live"&&process.env.VERCEL_ENV==="production")));
 console.log({total,slots});

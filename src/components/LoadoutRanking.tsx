@@ -1,3 +1,4 @@
+import { ImportBudget } from "./MarketBudget";
 import { WatchInput } from "./PriceTargets";
 import { PriceHistory } from "./PriceHistory";
 import { quoteTrends } from "@/lib/quoteTrends";
@@ -62,6 +63,7 @@ export function LoadoutRanking({selected,base,list,entries,level,review}:{
         </select>
       </label>
     </div>
+    <ImportBudget unit={unit} apply={amount=>setBudgets({...budgets,[unit]:amount})}/>
     <div className="my-3 max-h-72 divide-y divide-white/10 overflow-y-auto">
       {rows.map(({item,key,dps,amount})=><div key={key} className="grid grid-cols-2 items-end gap-2 py-2 sm:grid-cols-3">
         <strong className="col-span-2 min-w-0 self-center break-words sm:col-span-1">{item.name}</strong>

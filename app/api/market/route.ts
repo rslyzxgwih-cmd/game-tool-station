@@ -1,3 +1,4 @@
+import { ratesFrom } from "@/lib/marketBudget";
 import { categories, leaguesFrom, quotesFrom } from "@/lib/market";
 
 const root = "https://api.poe2scout.com/poe2/Leagues";
@@ -11,12 +12,16 @@ export async function GET(request:Request) {
   const params = new URL(request.url).searchParams;
   const category = params.get("category") ?? "weapon";
   const invalid = () => Response.json({error:"Invalid selection"},{status:400});
-  if(!Object.hasOwn(categories,category)) return invalid();
+  if(category!=="currency" && !Object.hasOwn(categories,category)) return invalid();
   try {
     const leagues=leaguesFrom(await read(root));
     if(!leagues.length) throw Error();
     const league=params.get("league") || leagues[0];
     if(!leagues.includes(league)) return invalid();
+    if(category==="currency"){
+      const result=await read(root+"/"+encodeURIComponent(league)+"/Currencies/ByCategory?category=currency&perPage=250&dataPoints=7&frequencyHours=24&referenceCurrency=exalted");
+      return Response.json({league,rates:ratesFrom(result.Items,Date.now())},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300"}});
+    }
     const url=root+"/"+encodeURIComponent(league)+"/Uniques/ByCategory?category="+category+
       "&perPage=250&dataPoints=7&frequencyHours=24&referenceCurrency=exalted";
     const first=await read(url);

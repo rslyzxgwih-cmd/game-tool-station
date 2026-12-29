@@ -1,3 +1,4 @@
+import { ImportBudget } from "./MarketBudget";
 import { useState } from "react";
 import { currencies, candidateKey, metrics, rankWeapons, type Favorite, type Metric, type Price } from "@/lib/weaponShelf";
 import type { Weapon } from "@/lib/weaponDps";
@@ -54,6 +55,7 @@ export function WeaponRanking({base,favorites,initialUnit,choose,addTarget}:{
         <input className={input} inputMode="decimal" maxLength={24} value={budget} placeholder="No limit" aria-invalid={!!error} onChange={e=>setBudget(e.target.value)}/>
       </label>
     </div>
+    <ImportBudget unit={unit} apply={setBudget}/>
     {pending && <div role="alert" className="rounded-md border border-amber-300/40 p-3">
       <p>Switching to {pending} clears the ranking prices and budget in {unit}.</p>
       <div className="mt-2 flex flex-wrap gap-2">

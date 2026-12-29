@@ -158,7 +158,7 @@ const updated: Record<string, string> = {
   "": "2026-12-20",
   "/contact": "2026-12-19",
   "/builds": "2026-12-19",
-  "/skills": "2026-12-20",
+  "/skills": "2026-12-29",
   "/skills/rain-of-arrows": "2026-12-20",
   "/builds/poe2-ranger-rain-of-arrows-build": "2026-12-19",
   "/skills/rapid-shot": "2026-12-20",
@@ -169,6 +169,7 @@ const updated: Record<string, string> = {
 
 // 12 月 29 日的对比入口及逐页实测建议，目标仅被链接时不刷新日期。
 const revisedDec29 = new Set([
+  "/skills/perfect-strike", "/skills/spearfield", "/skills/resonating-shield", "/skills/glacial-lance", "/skills/ice-nova", "/skills/toxic-growth", "/skills/stormcaller-arrow", "/skills/flame-wall", "/skills/spark", "/skills/galvanic-rounds", "/skills/armour-piercing-rounds",
   "/builds/monk", ...Object.keys(combatChecks),
   "/skills/vulnerability", "/skills/fury-of-the-mountain", "/skills/thunderstorm", "/skills/siphoning-strike",
   "/skills/ember-fusillade", "/skills/primal-strikes", "/skills/blood-hunt",

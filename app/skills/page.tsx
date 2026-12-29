@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { skills } from "@/lib/content";
 
+const title = "POE2 Skill List & Support Gem Guides";
+const description = `Browse ${skills.length} POE2 skills, compare support gems and find beginner builds for damage, movement, recovery and crowd control.`;
+
 export const metadata: Metadata = {
-  title: "POE2 Skills and Build Guides",
-  description: "Best POE2 skill guide for beginner builds, leveling choices, and endgame setup planning.",
+  title, description,
+  openGraph: { title, description, url: "/skills" },
   alternates: {
     canonical: "/skills",
   },
@@ -53,8 +56,7 @@ export default function SkillsPage() {
           <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-200">Skill Explorer</p>
           <h1 className="mt-3 text-3xl font-black leading-tight text-white md:text-5xl">POE2 Skills</h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-zinc-300">
-            Use the skill hub to decide which POE2 skill belongs in your current build. Start with the role the
-            character needs: main damage, coverage, recovery, control, mobility, or a supporting layer.
+            Browse {skills.length} skills by name or start with a problem. If packs surround you, look for movement or crowd control. If bosses take too long, compare single-target skills and their support gems.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link

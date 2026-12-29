@@ -910,7 +910,62 @@ function faqForSkill(skill: Skill, enhancement?: SkillEnhancement) {
   );
 }
 
-const searchCopy: Record<string, { title: string; description: string }> = {
+const searchCopy: Record<string, { title: string; description: string; intro?: string }> = {
+  "perfect-strike": {
+    title: "POE2 Perfect Strike Build & Timing",
+    description: "Time your mace release for the fire wave, compare support gems and open the Warrior Perfect Strike build for a one-handed mace and shield.",
+    intro: "Line up two enemies and release at the cue. A wave reaching the second target is easier to spot than a close-range hit.",
+  },
+  "spearfield": {
+    title: "POE2 Spearfield Placement & Gems",
+    description: "Place Spearfield across a pack's approach, compare support gems and check the spear, level and Dexterity requirements before switching.",
+    intro: "Start with a doorway. Place the field across the path, then move along one edge to see which enemies slip past.",
+  },
+  "resonating-shield": {
+    title: "POE2 Resonating Shield Setup & Gems",
+    description: "Check the armoured shield requirement, compare Rage I with Armour Demolisher I and learn when to stop attacking so you can reposition.",
+    intro: "Face the first group with an armoured shield. Leave enough resources to move when the next group approaches from the side.",
+  },
+  "glacial-lance": {
+    title: "POE2 Glacial Lance Spear Guide",
+    description: "Use Glacial Lance to open from range, compare cold support gems and decide when to switch to a closer spear attack.",
+    intro: "Start at the edge of spear range and watch how much room remains after your first attack. Move before the pack surrounds you.",
+  },
+  "ice-nova": {
+    title: "POE2 Ice Nova & Frostbolt Setup",
+    description: "See where Ice Nova erupts with and without Frostbolt, how Cold Infusion changes the ground and which support gems to try first.",
+    intro: "Cast Ice Nova alone, then repeat with a Frostbolt traveling toward the pack. Watch where the blast starts each time.",
+  },
+  "toxic-growth": {
+    title: "POE2 Toxic Growth Poison Guide",
+    description: "Learn how poison changes the timing of Toxic Growth explosions. Compare support gems and separate the initial hit from the delayed burst.",
+    intro: "Watch the pustules after the first hit. Poison them on your second attempt and compare how soon they burst.",
+  },
+  "stormcaller-arrow": {
+    title: "POE2 Stormcaller Arrow Bow Guide",
+    description: "Track the delayed lightning bolt from Stormcaller Arrow, test Shock against moving enemies and compare bow support gems.",
+    intro: "Aim at an enemy that pauses to attack. Watch where the arrow lands and where the target stands when the lightning arrives.",
+  },
+  "flame-wall": {
+    title: "POE2 Flame Wall Projectile Setup",
+    description: "Line up Flame Wall with your projectiles, compare support gems and find a build that can keep firing through the wall while moving.",
+    intro: "Place the wall between you and a target. Fire through it, then step sideways until your shots miss the wall and compare.",
+  },
+  "spark": {
+    title: "POE2 Spark Support Gems & Positioning",
+    description: "Compare Spark in corridors and open areas, try Projectile Acceleration and check how many enemies survive the same number of casts.",
+    intro: "Try the same number of casts in a hallway and an open room. Compare the enemies left at the edges before changing support gems.",
+  },
+  "galvanic-rounds": {
+    title: "POE2 Galvanic Rounds (Galvanic Shards)",
+    description: "Looking for Galvanic Shards? Find Galvanic Rounds, compare crossbow support gems and plan a Mercenary attack for tightly grouped enemies.",
+    intro: "Galvanic Shards is now called Galvanic Rounds. Aim at the front of a tight pack, then compare the result against a lone rare.",
+  },
+  "armour-piercing-rounds": {
+    title: "POE2 Armour Piercing Rounds Guide",
+    description: "Watch the armour indicator, count crossbow shots to break armour and compare Armour Demolisher I with Multishot I before a follow-up.",
+    intro: "On a durable target, count the shots it takes to break armour. Repeat after swapping one support and keep the crossbow unchanged.",
+  },
   "skeletal-warrior": {
     title: "POE2 Skeletal Warrior: Sceptre Guide",
     description: "Get Skeletal Warrior from a Rattling Sceptre, summon extra warriors with Spirit and fix missing skeletons after a weapon swap.",
@@ -968,7 +1023,7 @@ export default async function SkillDetailPage({ params }: PageProps) {
       skill={{
         slug: skill.slug,
         name: skill.name,
-        description: ("intro" in skillDetailV2Content ? skillDetailV2Content.intro : undefined) ?? skill.description,
+        description: searchCopy[slug]?.intro ?? ("intro" in skillDetailV2Content ? skillDetailV2Content.intro : undefined) ?? skill.description,
         tags: skill.tags,
       }}
       content={skillDetailV2Content}

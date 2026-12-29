@@ -1,7 +1,9 @@
+import { CombatCheck } from "./CombatCheck";
 import Image from "next/image";
 import Link from "next/link";
 
 type BuildDetailV2Build = {
+  slug?: string;
   title: string;
   class: string;
   playstyle: string;
@@ -417,6 +419,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
         </section>
 
         </>}
+        {build.slug && <CombatCheck path={"/builds/" + build.slug} />}
         <section className="mt-6 border border-amber-300/15 bg-zinc-950/80 p-5">
           <h2 className="text-2xl font-black text-white">{content.relatedBuildsTitle}</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-3">

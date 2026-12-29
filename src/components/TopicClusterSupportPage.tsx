@@ -6,9 +6,9 @@ type TopicClusterSupportPageProps = {
 };
 
 export function TopicClusterSupportPage({ page }: TopicClusterSupportPageProps) {
-  const keyPoints = page.sections.slice(0, 3);
-  const relatedBuilds = page.relatedBuilds.slice(0, 3);
-  const relatedSkills = page.relatedSkills.slice(0, 3);
+  const [answer, ...keyPoints] = page.sections;
+  const relatedBuilds = page.relatedBuilds.filter(item => item.href !== page.canonical);
+  const relatedSkills = page.relatedSkills.filter(item => item.href !== page.canonical);
   const parent = page.canonical.startsWith("/skills/")
     ? { href: "/skills", label: "Browse all POE2 skills" }
     : { href: "/builds", label: "Browse all POE2 builds" };
@@ -31,8 +31,7 @@ export function TopicClusterSupportPage({ page }: TopicClusterSupportPageProps) 
         <section className="mt-6 border border-amber-300/20 bg-amber-300/10 p-5">
           <h2 className="text-2xl font-black text-white">Quick Answer</h2>
           <p className="mt-3 text-sm leading-7 text-amber-50">
-            Start here when this is the decision blocking your next POE2 character choice. Compare the key points below,
-            then move to the build or skill page that best matches your current problem.
+            {answer.body}
           </p>
         </section>
 
@@ -41,6 +40,7 @@ export function TopicClusterSupportPage({ page }: TopicClusterSupportPageProps) 
           <ul className="mt-4 grid gap-3 text-sm leading-6 text-zinc-300">
             {keyPoints.map((section) => (
               <li key={section.title} className="border border-cyan-300/15 bg-black/25 px-3 py-2">
+                <strong className="block text-white">{section.title}</strong>
                 {section.body}
               </li>
             ))}

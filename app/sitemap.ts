@@ -1,3 +1,5 @@
+import { combatChecks } from "@/lib/combatChecks";
+import { guideDecisions } from "@/lib/guideDecisions";
 import type { MetadataRoute } from "next";
 import { builds, skills } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
@@ -165,8 +167,17 @@ const updated: Record<string, string> = {
   "/class-picker": "2026-08-11",
 };
 
+// 12 月 29 日的对比入口及逐页实测建议，目标仅被链接时不刷新日期。
+const revisedDec29 = new Set([
+  "/builds/monk", ...Object.keys(combatChecks),
+  ...guideDecisions.flatMap(item => item.from.map(slug => "/skills/" + slug)),
+  ...["frost-darts", "incendiary-shot", "elemental-weakness", "detonate-dead", "molten-blast", "bone-cage", "storm-lance", "armour-breaker"].map(slug=>"/skills/"+slug),
+  "/builds/easy", "/builds/falling-thunder", "/builds/mercenary", "/builds/warrior/leveling", "/builds/witch/minion",
+  "/guides/mercenary/crossbow", "/skills/killing-palm/builds", "/skills/time-of-need/builds", "/skills/flame-wall/builds",
+]);
+
 function modified(path:string, baseline?:string){
-  return [updated[path], revised.has(path) ? "2026-12-27" : undefined, baseline].filter(Boolean).sort().pop();
+  return [updated[path], revisedDec29.has(path) ? "2026-12-29" : undefined, revised.has(path) ? "2026-12-27" : undefined, baseline].filter(Boolean).sort().pop();
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

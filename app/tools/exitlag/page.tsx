@@ -55,6 +55,20 @@ export default function ExitLagPage() {
         </p>
       </section>
 
+      <section className="mt-6 rounded-lg border border-zinc-700 p-5">
+        <h2 className="text-lg font-bold text-white">Which run would you keep?</h2>
+        <p className="mt-2 text-sm leading-6 text-zinc-300">Example only. Use the same gateway and encounter for five minutes per run. Choose a spike threshold before you start, such as 100 ms, and count each continuous excursion once.</p>
+        <table className="my-4 w-full text-left text-sm">
+          <caption className="sr-only">Example latency comparison over equal five-minute runs</caption>
+          <thead><tr><th scope="col">Run</th><th scope="col">Typical ping</th><th scope="col">Spikes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" className="py-2">A</th><td>45 ms</td><td>2</td></tr>
+            <tr><th scope="row">B</th><td>38 ms</td><td>7</td></tr>
+          </tbody>
+        </table>
+        <p className="text-sm leading-6 text-zinc-300">B saves 7 ms on typical ping but adds five spikes. If sudden stalls are the problem, keep A for now. Repeat in reverse order to check whether server load changed. If frame time jumps while ping stays flat, stop comparing routes and test graphics settings.</p>
+      </section>
+
       <section className="mt-8">
         <h2 className="text-lg font-bold text-white">Related Pages</h2>
 

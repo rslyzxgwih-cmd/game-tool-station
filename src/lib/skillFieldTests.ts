@@ -5,8 +5,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "If nearby enemies fall quickly but the rare survives several casts, pair Arc with a dedicated single-target option."
   ],
   "armour-breaker": [
-    "Count the mace strikes it takes to break armour on a rare. Follow immediately with your usual physical attack.",
-    "Skip the setup on enemies that already die in fewer hits than the break takes."
+    "Count how many strikes it takes to break armour on a rare. Follow with your physical attack while the target is still in reach. Repeat on a similar enemy using only your main attack.",
+    "Compare the full sequence, including the opening strikes. If the rare retreats before the follow-up lands, wait for a longer opening. Skip the setup on packs that already die in fewer hits than the break takes."
   ],
   "armour-piercing-rounds": [
     "Watch the armour indicator as you fire a burst, then switch ammunition at the break.",
@@ -21,8 +21,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "Include the time spent applying bleed when judging the payoff on a rare."
   ],
   "bone-cage": [
-    "Cast as the first melee enemies reach you, then step out and try one full cast of your main spell.",
-    "If ranged attacks still interrupt that cast, use cover before relying on the cage."
+    "Let the first melee enemy approach, cast Bone Cage and move to one side. Try one short volley of your main spell before the enemy closes the gap. Repeat near cover against a mixed pack.",
+    "If the cast is safe against melee enemies but interrupted near archers, move behind cover before casting. For a channelled spell, shorten the first volley until you can release and dodge consistently."
   ],
   "boneshatter": [
     "Watch for the heavy stun readiness indicator before committing to the mace swing.",
@@ -49,8 +49,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "Circle the target and watch for continued fire. Check the damage effect and range if the effigy goes idle."
   ],
   "detonate-dead": [
-    "Get one kill near a group, then detonate that corpse before the survivors move away.",
-    "Plan a separate opening attack for encounters where no corpses are available."
+    "Pick a pack with one fragile enemy near the middle. Use a separate opener to kill that enemy and target the corpse while the pack is still close. Repeat with a corpse at the edge.",
+    "If the first blast reaches too few enemies, change where you secure the first kill. For a boss without adds, test the opening ten seconds using your backup skill alone before relying on corpses."
   ],
   "devour": [
     "Check what you gain from a corpse after the first kill in a pack.",
@@ -69,8 +69,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "If the target dies before the control effect starts, save the arrow for a tougher enemy."
   ],
   "elemental-weakness": [
-    "Curse a rare before repeating the same elemental attack sequence you normally use.",
-    "Include the curse animation in the time to kill. On short fights the extra cast may cost more time than it saves."
+    "Time a rare enemy fight using your usual elemental spell. On the next comparable rare, place the curse ahead of the target and wait for the curse to take effect before committing your strongest cast.",
+    "Include the delay and the time spent casting the curse. If the enemy walks out too early, try casting as it stops to attack. Keep the curse for encounters where it saves more time than it costs."
   ],
   "ember-fusillade": [
     "Prepare your embers during a safe opening and watch where the target moves before the volley flies.",
@@ -133,8 +133,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "Check whether the enemy stays in the area until detonation before committing your next cold spell."
   ],
   "frost-darts": [
-    "Aim successive darts at one moving enemy, then repeat from directly in its path.",
-    "If the second angle lands more hits, adjust your position before adding more casts."
+    "Fire at an unchilled enemy, then repeat against a chilled or frozen one. Keep the distance the same. Look for ice chunks falling near the point of impact.",
+    "Separate the initial hit from the falling ice. If a fast enemy moves clear, cast as it stops to attack. A Cold Infusion can also change the darts into delayed explosions, so check your infusion state before comparing two volleys."
   ],
   "frostbolt": [
     "Send the slow projectile down a corridor, then try crossing an open room at an angle.",
@@ -181,8 +181,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "If switching targets repeatedly leaves several enemies partly chilled, focus the nearest threat first."
   ],
   "incendiary-shot": [
-    "Fire a short burst at one enemy and watch what damage continues during your reload.",
-    "Compare two reload cycles before deciding whether to keep this ammunition for a long fight."
+    "Line up two enemies in a corridor and aim at the closer one. Repeat from the side so the enemies no longer overlap. Use one shot each time.",
+    "Look behind the final target for the cone of damage. If the second enemy escapes it, try changing your firing angle before reloading. On an isolated rare, watch how much Life the Ignite removes during a reload."
   ],
   "infernal-cry": [
     "Use the cry within reach of a dense pack and follow with your usual melee opener.",
@@ -213,8 +213,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "If you land surrounded, target an outside enemy and keep the route back clear."
   ],
   "molten-blast": [
-    "Aim the mace projectiles down a lane from just outside melee range.",
-    "Compare the number of impacts on a large target with the number on scattered enemies."
+    "Stand just outside melee range and aim along a narrow approach. Repeat from the side with the same weapon. Count which enemies are hit and how many survivors force you to turn.",
+    "A lane that clears cleanly can still leave gaps around a moving rare. Try a closer angle on one durable target. If stepping forward costs a dodge every cast, keep the safer distance and use this attack for packs."
   ],
   "orb-of-storms": [
     "Place the orb where you can keep casting lightning spells while circling a rare.",
@@ -293,8 +293,8 @@ export const fieldTests: Partial<Record<string, readonly [setup: string, observa
     "Check how much of the resulting attack window you can use against the next enemy."
   ],
   "storm-lance": [
-    "Throw the lance where a rare is about to stop, then circle the impact point.",
-    "Count lightning hits before the enemy changes position. Delay the throw during a chase."
+    "Place the lance where a rare stops to attack. Count the lightning hits before it moves. Repeat while the same type of enemy is chasing you, aiming just ahead of its path.",
+    "If most hits land behind the target, wait for the next attack animation or lead the enemy back across the impact point. Check whether that detour costs more time than a direct spear attack."
   ],
   "tempest-bell": [
     "Place the bell beside a stationary enemy and angle your strikes through the bell toward it.",

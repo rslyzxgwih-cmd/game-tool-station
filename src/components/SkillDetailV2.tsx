@@ -1,3 +1,5 @@
+import { CombatCheck } from "./CombatCheck";
+import { GuideDecisions } from "./GuideDecisions";
 import { GuideTools, hasEarlyTools, hasTimingCheck } from "./GuideData";
 import Link from "next/link";
 import options from "@/lib/supportOptions.json";
@@ -164,6 +166,8 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
         </section>
 
         </>}
+        <CombatCheck path={"/skills/" + skill.slug} />
+        <GuideDecisions slug={skill.slug} />
         {hasTimingCheck(skill.slug) && <GuideTools group="skills" slug={skill.slug} />}
 
         <section className="mt-6 border border-amber-300/15 bg-zinc-950/80 p-5">

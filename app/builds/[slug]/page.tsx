@@ -912,6 +912,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
       <>
       <BuildDetailV2
         build={{
+          slug: build.slug,
           title: build.title,
           class: build.class,
           playstyle: build.playstyle,
@@ -933,6 +934,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
     return (
       <BuildDetailV2
         build={{
+          slug: build.slug,
           title: build.title,
           class: build.class,
           playstyle: build.playstyle,
@@ -950,6 +952,7 @@ export default async function BuildDetailPage({ params }: PageProps) {
     <>
     <BuildDetailV2
       build={{
+        slug: build.slug,
         title: build.title,
         class: build.class,
         playstyle: build.playstyle,

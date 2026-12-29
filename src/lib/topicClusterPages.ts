@@ -45,8 +45,8 @@ export const topicClusterPages = {
         body: "Use Killing Palm when the build rewards active finishers and you are comfortable watching enemy state during fights. Skip it if you want one-button melee or slow tank pacing.",
       },
       {
-        title: "Cluster Role",
-        body: "This page supports the main Killing Palm skill page by connecting it to Monk builds, palm skills, and close-range finisher decisions.",
+        title: "When the finisher fails",
+        body: "Watch the last few hits of a pack. If your main strike kills the weakest enemies before you can reach them, leave one on the edge for Killing Palm. Against a lone boss, plan a rotation that works without a kill.",
       },
     ],
     relatedBuilds: [
@@ -84,8 +84,8 @@ export const topicClusterPages = {
         body: "Use Flame Wall when your main skill benefits from a reliable extra fire layer. Skip it if your build needs one standalone damage button or cannot spare setup time.",
       },
       {
-        title: "Cluster Role",
-        body: "This page connects the Flame Wall skill page to Sorceress starter builds, fire spell builds, and Spark support paths.",
+        title: "Is the wall worth a cast?",
+        body: "Find a doorway. Cast Flame Wall across it and fire from behind the wall, then repeat against a similar pack without it. Count the wall cast as part of the clear. If you spend longer lining up shots than you save, reserve the wall for enemies that stay put.",
       },
     ],
     relatedBuilds: [
@@ -123,8 +123,8 @@ export const topicClusterPages = {
         body: "Use Time of Need when your build has enough damage but loses time to burst damage, curses, elemental ailments, or missing recovery in longer fights.",
       },
       {
-        title: "Cluster Role",
-        body: "This page supports the Time of Need skill page by connecting it to beginner builds and class routes that benefit from safer recovery.",
+        title: "What happened between heals?",
+        body: "Watch your Life through two blessing cycles. If repeated small hits force flask use between heals, track whether the next blessing saves a flask charge. If one hit kills you before a blessing, improve the relevant defence first. A periodic cleanse cannot be timed like a manual escape.",
       },
     ],
     relatedBuilds: [
@@ -163,8 +163,8 @@ export const topicClusterPages = {
         body: "Choose Warrior leveling if you want durable melee and simple priorities. The tradeoff is slower movement and less ranged comfort.",
       },
       {
-        title: "Cluster Role",
-        body: "This page supports the Warrior Builds cluster by connecting slam builds, melee skill pages, and starter build decisions.",
+        title: "Before replacing your mace",
+        body: "Try one pack and one rare with your current weapon. If a swing misses enemies behind you, change the approach angle. If it connects but takes several more swings to clear, compare weapon damage before adding another attack.",
       },
     ],
     relatedBuilds: [
@@ -201,8 +201,8 @@ export const topicClusterPages = {
         body: "Choose Witch minions if you want safer positioning and allies absorbing pressure. Skip the route if you dislike minion management.",
       },
       {
-        title: "Cluster Role",
-        body: "This page supports the Witch Builds cluster by connecting minion build pages, summon skills, and beginner safety decisions.",
+        title: "When your front line breaks",
+        body: "Watch which minion dies first in a narrow passage. If melee enemies reach you before you can cast, move behind your summons and try a defensive support. If the line holds but distant enemies survive, compare a ranged minion.",
       },
     ],
     relatedBuilds: [
@@ -253,8 +253,8 @@ export const topicClusterPages = {
         body: "A beginner-friendly crossbow build should not ask one skill to solve every fight. Keep the early setup to clear, single target, and escape; add grenades later if enemies are closing distance too often.",
       },
       {
-        title: "Cluster Role",
-        body: "This page supports the Mercenary Guide cluster by connecting exact crossbow queries to starter builds, grenade leveling, boss damage, and core Mercenary skill decisions.",
+        title: "When to swap ammunition",
+        body: "First clear a pack using only Fragmentation Rounds. Then try a rare with High Velocity Rounds, counting both the switch and the reload. If it dies before the second shot, keep your clearing ammunition for that enemy. If you run dry during a boss opening, reload during the preceding dodge window.",
       },
     ],
     relatedBuilds: [

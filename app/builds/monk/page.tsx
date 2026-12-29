@@ -12,7 +12,7 @@ const monkBuilds = [
   },
   {
     title: "Tempest Bell Build",
-    href: "/builds/poe2-monk-leveling-build",
+    href: "/builds/poe2-monk-tempest-bell-build",
     summary:
       "The Tempest Bell route is the core Monk boss-damage path for players who like timing windows. Use it when your clear already works and you need a payoff skill for rares, bosses, and tougher campaign checks.",
   },
@@ -211,6 +211,10 @@ export default function MonkBuildsPage() {
             </p>
           </div>
         </header>
+        <section className="mt-6 rounded-lg border border-cyan-300/20 p-5">
+          <h2 className="text-xl font-bold">What interrupts your combo?</h2>
+          <p className="mt-2 text-sm leading-6 text-zinc-300">If a boss moves before you finish hitting the bell, try the <Link className="text-cyan-200 underline" href="/skills/storm-wave">reach of Storm Wave</Link>. If your damage drops when there are no enemies to finish, compare the <Link className="text-cyan-200 underline" href="/builds/poe2-monk-siphoning-strike-build">Shock setup for Siphoning Strike</Link> on one durable target. Check your opening without any stored charges first.</p>
+        </section>
 
         <section className="mt-6 grid gap-4">
           {monkBuilds.map((build) => (

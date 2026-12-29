@@ -7,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { SkillDetailV2, type SkillDetailV2Content } from "@/components/SkillDetailV2";
-import { builds, getSkillBySlug, skills } from "@/lib/content";
+import { builds, getBuildBySlug, getSkillBySlug, skills } from "@/lib/content";
 import { absoluteUrl, guideMetadata } from "@/lib/seo";
 
 type PageProps = {
@@ -689,7 +689,30 @@ function fallbackBuildSlugsForSkill(skill: Skill) {
   return ["poe2-mercenary-crossbow-starter-build", "poe2-beginner-minion-witch-build", "poe2-warrior-slam-starter-build"];
 }
 
+const fieldPlans: Record<string, { intro:string; question:string; skills:string[]; builds:string[] }> = {
+  "frost-darts": {
+    intro: "Frost Darts can drop extra ice on chilled or frozen targets. Compare a moving enemy with one that pauses to attack.",
+    question: "Why do some Frost Darts volleys deal more damage?",
+    skills: ["frostbolt","ice-nova","frost-bomb"],
+    builds: ["poe2-sorceress-frostbolt-build","poe2-sorceress-cold-control-build"],
+  },
+  "elemental-weakness": {
+    intro: "Elemental Weakness reduces elemental resistances after a delay. Test it on a rare that survives your first volley.",
+    question: "When does Elemental Weakness save a cast?",
+    skills: ["fireball","arc","frostbolt"],
+    builds: ["poe2-sorceress-arc-build","poe2-sorceress-fireball-build"],
+  },
+  "incendiary-shot": {
+    intro: "Incendiary Shot fires crossbow fragments that can ignite enemies and hit a cone behind the final target.",
+    question: "Where should you aim Incendiary Shot?",
+    skills: ["fragmentation-rounds","rapid-shot","explosive-shot"],
+    builds: ["poe2-mercenary-crossbow-starter-build","poe2-mercenary-rapid-shot-build"],
+  },
+};
+
 function buildsForSkill(skill: Skill) {
+  const plan=fieldPlans[skill.slug];
+  if(plan)return plan.builds.map(slug=>getBuildBySlug(slug)).filter((b): b is Build=>Boolean(b));
   const direct = builds.filter((build) => build.coreSkills.some((name) => skillNameToSlug(name) === skill.slug));
   const featured = skill.slug === "rain-of-arrows" ? "poe2-ranger-rain-of-arrows-build"
     : skill.slug === "rapid-shot" ? "poe2-mercenary-rapid-shot-build"
@@ -735,10 +758,11 @@ function skillFieldCheck(skill: Skill) {
   if (!test) throw new Error("Missing skill field test for " + skill.slug);
   return {
     eyebrow: skill.tags[0].toUpperCase() + " SKILL GUIDE",
-    question: "How can I test " + skill.name + " in combat?",
+    intro: fieldPlans[skill.slug]?.intro,
+    question: fieldPlans[skill.slug]?.question ?? "How can I test " + skill.name + " in combat?",
     directAnswer: test[0],
     observation: test[1],
-    relatedSkillSlugs: relatedSkillsFor(skill).slice(0, 3).map((item) => item.slug),
+    relatedSkillSlugs: fieldPlans[skill.slug]?.skills ?? relatedSkillsFor(skill).slice(0, 3).map((item) => item.slug),
   };
 }
 
@@ -876,7 +900,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     searchCopy[slug]?.title ?? (skill.name.length >= 19
       ? `POE2 ${skill.name} Guide`
       : `POE2 ${skill.name} Skill Guide`),
-    searchCopy[slug]?.description ?? (skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`),
+    searchCopy[slug]?.description ?? fieldPlans[slug]?.intro ?? (skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`),
   );
 }
 

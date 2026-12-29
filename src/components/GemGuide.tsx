@@ -1,3 +1,5 @@
+import { CombatCheck } from "./CombatCheck";
+import { GuideDecisions } from "./GuideDecisions";
 import Link from "next/link";
 import { builds, getSkillBySlug, type Skill } from "@/lib/content";
 
@@ -40,6 +42,8 @@ export function GemGuide({ skill }: { skill: Skill }) {
             <span className="mt-2 block font-bold">{b.title} ↗</span>
           </Link></li>)}</ul>
       </section>
+        <CombatCheck path={"/skills/" + skill.slug} />
+        <GuideDecisions slug={skill.slug} />
       <nav aria-label="Related skills" className="flex flex-wrap gap-5">Related skills
         {gem.related.map(slug=><Link key={slug} className="text-cyan-200 underline" href={`/skills/${slug}`}>{getSkillBySlug(slug)?.name}</Link>)}
       </nav>

@@ -65,3 +65,16 @@ assert.deepEqual(order([],9),[]);
 assert.deepEqual(order(queue,1),[]);
 assert.equal(roadmap(sample,queue,5,true).tasks[0].done,1);
 console.log("95 builds × 5 levels, 89 support groups, shared checks and restore passed");
+
+{
+  const {pairChecklist} = require("../src/lib/roadmap.ts");
+  const pair = [{name:"Left",slug:"left",level:20,supports:["Shared","Solo"]},
+    {name:"Right",slug:"right",supports:["Shared"]}];
+  const saved = [{slug:"left",found:["Shared","Solo"]},{slug:"outside",found:[]}];
+  const before = JSON.stringify(saved);
+  assert.equal(pairChecklist(pair,saved,1).list,"Shared — Right");
+  assert.equal(pairChecklist(pair,[],1).missing.length,2);
+  assert.deepEqual(pairChecklist([{...pair[0],supports:[]}],saved,1).unverified,["Left"]);
+  assert.equal(pairChecklist(pair,[...saved,{slug:"right",found:["Shared"]}],1).list,"");
+  assert.equal(JSON.stringify(saved),before);
+}

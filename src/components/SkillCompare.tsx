@@ -1,3 +1,4 @@
+import { pairChecklist } from "@/lib/roadmap";
 import { useState } from "react";
 import Link from "next/link";
 import type { Entry, Plan } from "@/lib/planner";
@@ -11,6 +12,7 @@ export function SkillCompare({entries, active, level, plans, add, check, saved, 
   const next = entries.filter(e => e.level && e.level > level && plans.some(p => p.slug === e.slug))
     .sort((a,b) => a.level! - b.level!)[0];
 
+  const summary = pairChecklist(pair, plans, level);
   const pinned = saved?.map(slug=>entries.find(e=>e.slug===slug)).filter((e):e is Entry=>!!e);
   const current = pair.length===2 && pair.every((e,i)=>e.slug===saved?.[i]);
 
@@ -45,6 +47,17 @@ export function SkillCompare({entries, active, level, plans, add, check, saved, 
       {temporary && <span>Session only</span>}
     </div>}
     {!!pair.length && <>
+      <details className="my-3 rounded border border-cyan-300/25 bg-cyan-950/20 px-3 text-sm">
+        <summary className="cursor-pointer py-3 font-bold text-cyan-200">
+          Unchecked support names for this pair · {summary.unverified.length === pair.length ? "Unverified" : summary.missing.length}
+        </summary>
+        <p>Includes both skills at any level. Unsaved skills start unchecked. Each line lists only the skills still missing that check.</p>
+        {summary.unverified.map(name => <p key={name} className="text-amber-200">{name} · No verified support list</p>)}
+        {summary.list ? <textarea readOnly aria-label="Unchecked supports for compared skills" value={summary.list}
+          onFocus={e=>e.currentTarget.select()} rows={Math.min(7,summary.missing.length+1)}
+          className="my-3 w-full rounded bg-zinc-950 p-2 text-base text-zinc-100" /> :
+          summary.groups.length > 0 && <p className="py-2 text-emerald-200">All listed supports checked.</p>}
+      </details>
       <p className="my-4 text-sm text-zinc-400">Starting values only. Check your actual gem and equipment in game. Save a skill to track its supports here. Check shared supports separately for each skill.</p>
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm [overflow-wrap:anywhere] sm:gap-x-6">
         {pair.map((item,i) => <div key={i} className="row-span-6 grid min-w-0 grid-rows-subgrid">

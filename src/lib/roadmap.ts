@@ -44,3 +44,11 @@ export function setChecked(plans:Plan[],entry:Entry,support:string,checked:boole
   return plans.map(p=>p.slug!==entry.slug || p.found.includes(support)===checked ? p :
     {...p,found:checked ? [...p.found,support] : p.found.filter(s=>s!==support)});
 }
+
+// 对比预览不写入角色，未保存的技能按未勾选展示。
+export function pairChecklist(pair: Entry[], plans: Plan[], level: number) {
+  const index = new Map(pair.map(entry => [entry.slug, entry]));
+  const selected = pair.map(({slug}) => plans.find(plan => plan.slug === slug) ?? {slug, found: []});
+  const {groups, missing, list} = roadmap(index, selected, level);
+  return {groups, missing, list, unverified: pair.filter(entry => !entry.supports.length).map(entry => entry.name)};
+}

@@ -1,3 +1,4 @@
+import { SkillChecklistLink } from "./SkillChecklistLink";
 import { CombatCheck } from "./CombatCheck";
 import { GuideDecisions } from "./GuideDecisions";
 import { GuideTools, hasEarlyTools, hasTimingCheck } from "./GuideData";
@@ -88,11 +89,8 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <a href={gem.source} className="text-cyan-200 underline">Skill data on PoE2DB</a>
             </p>}
             <p className="mt-1 leading-6 text-zinc-300">{supports.join(" · ")}</p>
-            <Link data-guide-tool="planner" href={"/tools/support-gems#"+skill.slug}
-              className="mt-2 inline-flex min-h-11 items-center rounded-md bg-cyan-200 px-3 font-bold text-zinc-950 hover:bg-cyan-100">
-              Open {skill.name} checklist →
-            </Link>
-          </aside>:<Link className="mt-5 inline-block font-bold text-cyan-200 underline" data-guide-tool="planner" href={`/tools/support-gems#${skill.slug}`}>No verified supports yet · Explore Gem Finder →</Link>}
+            <SkillChecklistLink slug={skill.slug} name={skill.name} supports={supports} />
+          </aside>:<SkillChecklistLink slug={skill.slug} name={skill.name} supports={[]} />}
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">

@@ -46,3 +46,19 @@ export function toggleFound(plans: Plan[], entry: Entry, support: string): Plan[
   const next = found.includes(support) ? found.filter(s => s !== support) : [...found, support];
   return [{slug: entry.slug, found: next}, ...plans.filter(p => p.slug !== entry.slug)];
 }
+
+// 攻略只读当前角色的一个清单。忽略已移除的宝石，迁移与写入留给规划工具。
+export function guideProgress(raw: string | null, legacy: string | null, slug: string, supports: readonly string[]) {
+  if (!supports.length) return null;
+  try {
+    const data = JSON.parse(raw ?? legacy ?? "null");
+    const plans = raw === null ? data :
+      data?.version === 2 && Number.isInteger(data.active) && Array.isArray(data.characters)
+        ? data.characters[data.active]?.plans : null;
+    if (!Array.isArray(plans)) return null;
+    const found = plans.find(p => p?.slug === slug)?.found;
+    if (!Array.isArray(found) || !found.every(s => typeof s === "string")) return null;
+    const missing = supports.filter(s => !found.includes(s));
+    return { slug, count: supports.length - missing.length, next: missing[0] ?? null };
+  } catch { return null; }
+}

@@ -61,11 +61,15 @@ export function HomeResume(){
     window.gtag?.("event","home_character_resume",{tool:"support_gems",destination});
   }
   if(hidden)return <button className="peer min-h-11 self-start text-sm font-semibold text-amber-100 underline" onClick={toggle}>Show saved progress</button>;
-  const {name,level,done,goals,skills,pending,due,hits,plans}=summary;
-  const counts=[goals?done+"/"+goals+" goals":"",skills?skills+" saved skill"+(skills===1?"":"s"):"",
-    pending?pending+" to buy":"",plans?plans+" saved plan"+(plans===1?"":"s"):""].filter(Boolean);
+  const {name,level,done,goals,skills,loadouts,hasGear,pending,due,hits,plans}=summary;
+  const counts=[pending?pending+" to buy":"",plans?plans+" saved plan"+(plans===1?"":"s"):""].filter(Boolean);
   const shortcut=hits?["targets",hits+" price target"+(hits===1?"":"s")+" met"]:
-    plans?["history","Saved plans"]:pending?["shopping","Shopping list"]:skills?["skills","Skill checklist"]:null;
+    plans?["history","Saved plans"]:pending?["shopping","Shopping list"]:null;
+  const shortcuts = [
+    ...(skills ? [["skills", "Skill checklist", skills+" saved"]] : []),
+    ...(hasGear ? [["gear", "Gear check", loadouts ? loadouts+" saved" : "Base stats"]] : []),
+    ...(goals ? [["goals", "Leveling", done===goals ? "Complete" : (goals-done)+" left"]] : []),
+  ];
   return <aside aria-label="Saved character" className="peer relative flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border border-amber-200/35 bg-zinc-950/90 px-4 py-3 shadow-lg sm:pr-20">
     <div className="min-w-0 flex-1 basis-64">
       <p className="pr-12 text-xs font-bold uppercase tracking-widest text-amber-200 sm:pr-0">Saved locally · Level {level}</p>
@@ -81,7 +85,16 @@ export function HomeResume(){
       </Link>}
       {shortcut && <Link href={"/tools/support-gems#resume-"+shortcut[0]} prefetch={false} onClick={()=>track(shortcut[0])}
         className="inline-flex min-h-11 items-center text-cyan-100 underline underline-offset-4">{shortcut[1]}</Link>}
-      <button className="absolute right-1 top-0 min-h-11 min-w-12 text-xs text-zinc-300 hover:text-white sm:top-1/2 sm:-translate-y-1/2" aria-label="Hide saved progress" onClick={toggle}>Hide</button>
+      <button className="absolute right-1 top-0 min-h-11 min-w-12 text-xs text-zinc-300 hover:text-white" aria-label="Hide saved progress" onClick={toggle}>Hide</button>
     </div>
+    {shortcuts.length>0 && <nav aria-label="Resume saved activities" className="flex w-full min-w-0 flex-wrap gap-2">
+      {shortcuts.map(([key,title,value])=>
+        <Link key={key} href={"/tools/support-gems#resume-"+key} prefetch={false} onClick={()=>track(key)}
+          className="flex min-h-11 flex-1 basis-20 flex-col justify-center rounded-md border border-cyan-200/20 bg-cyan-200/5 px-2 py-2 text-sm font-semibold leading-tight text-cyan-100 hover:border-cyan-200 focus-visible:outline focus-visible:outline-amber-200 sm:flex-row sm:items-center sm:justify-between sm:px-3">
+          <span>{title}</span>
+          <span className="mt-1 text-xs font-medium text-zinc-300 sm:mt-0">{value} →</span>
+        </Link>
+      )}
+    </nav>}
   </aside>;
 }

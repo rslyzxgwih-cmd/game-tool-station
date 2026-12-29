@@ -112,6 +112,38 @@ console.log("Character shopping list isolation, validation and backups passed");
   assert.equal(homeProgress(raw({...JSON.parse(stored),active:1}),null,at+week).due,0);
   assert(!/Hidden gloves|Hidden boots|123\.45|1700000000000/.test(JSON.stringify(recent)));
   assert.equal(summary.goals,1);
+  const gear = { ...char, loadouts:[{name:"Private armour",totals:{Str:30,Dex:20,Int:10}}] };
+  const resume = homeProgress(raw({active:0,characters:[gear,char]}),null);
+  // 同时渲染所有回访入口，检查隐藏状态和跳转地址。
+  const compiled=ts.transpileModule(read("src/components/HomeResume.tsx"),{
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}
+  }).outputText;
+  function renderHome(summary, hidden=false) {
+    const links=[];
+    const jsx=(_,props)=>{if(props.href)links.push(props.href);return props.children;};
+    const sandbox={exports:{},require:id=>{
+      if(id==="react/jsx-runtime")return {jsx,jsxs:jsx};
+      if(id==="react")return {useState:start=>[start===null?summary:hidden],useRef:()=>({}),useEffect:()=>{}};
+      if(id==="@/lib/characterKeys")return require("../src/lib/characterKeys.ts");
+      assert.equal(id,"next/link");return {};
+    }};
+    require("node:vm").runInNewContext(compiled,sandbox);
+    const view=JSON.stringify(sandbox.exports.HomeResume());
+    return {links,view};
+  }
+  const card=renderHome(resume);
+  assert.deepEqual(card.links.sort(),["dashboard","gear","goals","quotes","shopping","skills"].map(key=>"/tools/support-gems#resume-"+key));
+  assert(card.view.includes("1 left"));
+  assert(!renderHome({...resume,done:1}).view.includes("1 left"));
+  assert.deepEqual(renderHome(resume,true).links,[]);
+  assert.deepEqual(renderHome(null).links,[]);
+  assert.equal(resume.hasGear,true);
+  assert.equal(resume.loadouts,1);
+  assert.equal(resume.goals-resume.done,1);
+  assert(!/Private armour|Private note/.test(JSON.stringify(resume)));
+  assert.equal(homeProgress(raw({active:1,characters:[gear,char]}),null).loadouts,0);
+  assert.equal(homeProgress(null,JSON.stringify(legacy)).hasGear,false);
+  assert.equal(homeProgress(raw({active:0,characters:[{...char,baseline:{Str:30,Dex:20,Int:10}}]}),null).hasGear,true);
   assert.equal(JSON.stringify(summary).includes("Private note"),false);
   for(const invalid of ["broken","{}",raw({...other,active:99}),raw({characters:[{...char,shopping:{}}],active:0})])
     assert.equal(homeProgress(invalid,null),null);

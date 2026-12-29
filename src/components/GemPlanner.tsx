@@ -24,6 +24,7 @@ function event(name: "gem_select" | "gem_save" | "gem_resume" | "gem_check") {
 }
 
 export function GemPlanner({ entries, templates }: { entries: Entry[]; templates: Template[] }) {
+  const navigateGoals=useRef<(()=>void)|null>(null);
   const navigateGear=useRef<((key:GearDestination)=>void)|null>(null);
   const [library, setLibrary] = useState<Library>(() => initialLibrary());
   const [preset, setPreset] = useState("");
@@ -103,6 +104,8 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     function resume(){
       const hash=location.hash;
       if(!hash.startsWith("#resume-"))return;
+      if(hash==="#resume-goals")return navigateGoals.current?.();
+      if(hash==="#resume-gear")return navigateGear.current?.("gear");
       if(hash==="#resume-history" && document.getElementById("upgrade-history"))return navigateGear.current?.("history");
       if(hash==="#resume-targets" && document.getElementById("price-targets"))return navigateGear.current?.("targets");
       if(hash==="#resume-quotes")return navigateGear.current?.("quotes");
@@ -177,7 +180,7 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
 
   return <div className="mt-7 space-y-5">
     {storageError && <p role="alert" className="rounded-md border border-amber-200/40 p-3 text-amber-200">{storageError}</p>}
-    {ready && <CharacterPanel index={index} jump={key=>{
+    {ready && <CharacterPanel navigateGoals={navigateGoals} index={index} jump={key=>{
       if(key!=="skills"){navigateGear.current?.(key);return;}
       const target=document.getElementById(plans.length?"saved-skills":"support-search");
       target?.focus({preventScroll:true});target?.scrollIntoView({block:"start"});

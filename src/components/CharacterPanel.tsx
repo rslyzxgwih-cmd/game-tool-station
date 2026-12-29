@@ -3,7 +3,7 @@
 import { CharacterDashboard } from "./CharacterDashboard";
 import type { Destination } from "@/lib/dashboard";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { addCore, appendCharacter, exportCharacter, importCharacter, removeCharacter, updateCharacter,
   type Character, type Library, type Template } from "@/lib/characters";
 import type { Entry } from "@/lib/planner";
@@ -14,6 +14,7 @@ const primary = base + " border-amber-300 bg-amber-200 text-zinc-950 hover:bg-am
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 text-base text-white focus:border-amber-200";
 const caption = "block min-w-0 text-xs font-semibold text-zinc-300";
 type Props = {
+  navigateGoals: Ref<() => void>;
   index:Map<string,Entry>; jump:(key:Exclude<Destination,"goals">)=>void;
   entries: Entry[];
   templates: Template[];
@@ -23,11 +24,21 @@ type Props = {
   dismiss: () => void;
 };
 
-export function CharacterPanel({index,jump,entries,templates,library,save,preset,dismiss}: Props) {
+export function CharacterPanel({navigateGoals,index,jump,entries,templates,library,save,preset,dismiss}: Props) {
   const character = library.characters[library.active];
   const template = templates.find(t => t.slug === character.build);
   const [editor,setEditor] = useState<"new" | "edit" | null>(null);
   const [expanded,setExpanded] = useState(false);
+  function openGoals() {
+    setExpanded(true);
+    requestAnimationFrame(() => {
+      const next = document.querySelector<HTMLInputElement>("#leveling-list input:not(:checked):enabled");
+      const target = next ?? document.getElementById("leveling-goals");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:next ? "center" : "start"});
+    });
+  }
+  useImperativeHandle(navigateGoals, () => openGoals, []);
   const [notice,setNotice] = useState("");
   const [task,setTask] = useState("");
   const [busy,setBusy] = useState(false);
@@ -103,11 +114,7 @@ export function CharacterPanel({index,jump,entries,templates,library,save,preset
       {total>0 && <progress aria-label="Leveling progress" value={done} max={total} className="mt-2 block h-1.5 w-full accent-amber-200" />}
       <CharacterDashboard character={character} index={index} jump={key=>{
         if(key!=="goals"){jump(key);return;}
-        setExpanded(true);
-        requestAnimationFrame(()=>{
-          const goals=document.getElementById("leveling-goals");
-          goals?.focus({preventScroll:true});goals?.scrollIntoView({block:"start"});
-        });
+        openGoals();
       }}/>
       {expanded && <fieldset disabled={busy} className="mt-4 min-w-0 space-y-4 border-t border-white/10 pt-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -116,7 +123,7 @@ export function CharacterPanel({index,jump,entries,templates,library,save,preset
           <span className="font-bold tabular-nums">Lv {character.level}</span>
           <button aria-label="Increase level" className={secondary} disabled={character.level>=100} onClick={()=>patch({level:character.level+1})}>+</button>
         </div>
-        <ol className="divide-y divide-white/10">{character.goals.map((goal,i) =>
+        <ol id="leveling-list" className="divide-y divide-white/10">{character.goals.map((goal,i) =>
           <li className="flex items-center gap-2" key={i}>
             <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-start gap-3 py-3 text-sm leading-6">
               <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-amber-200" checked={goal.done}

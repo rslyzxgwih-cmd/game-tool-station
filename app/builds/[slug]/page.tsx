@@ -1,3 +1,4 @@
+import { guideMetadata } from "@/lib/seo";
 import { buildTrials } from "@/lib/buildTrials";
 import options from "@/lib/supportOptions.json";
 import { GuidePartner } from "@/components/GuidePartner";
@@ -875,13 +876,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return {
-    title: build.slug === "poe2-ranger-lightning-arrow-starter-build" ? "POE2 Ranger Lightning Arrow Build" : build.title,
-    description: searchDescriptions[slug] ?? buildTrials[slug]?.[0] ?? `${build.title}: ${build.promise}`,
-    alternates: {
-      canonical: `/builds/${build.slug}`,
-    },
-  };
+  return guideMetadata(
+    `/builds/${build.slug}`,
+    build.slug === "poe2-ranger-lightning-arrow-starter-build" ? "POE2 Ranger Lightning Arrow Build" : build.title,
+    searchDescriptions[slug] ?? buildTrials[slug]?.[0] ?? `${build.title}: ${build.promise}`,
+  );
 }
 
 export default async function BuildDetailPage({ params }: PageProps) {

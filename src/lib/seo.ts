@@ -17,3 +17,12 @@ export const defaultKeywords = [
   "poe2 skill gems",
   "path of exile 2 beginner guide",
 ];
+
+export function guideMetadata(path: string, title: string, description: string) {
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: absoluteUrl(path), siteName: siteConfig.name, type: "article" as const },
+  };
+}

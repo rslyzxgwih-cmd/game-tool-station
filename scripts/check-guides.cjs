@@ -9,6 +9,15 @@ const sitemap = read(root + "sitemap.xml.body");
 const paths = [...sitemap.matchAll(/<loc>https:\/\/poe2startertools\.com([^<]+)<\/loc>/g)].map(x=>x[1]);
 assert.equal(new Set(paths).size,paths.length);
 const pages = new Set(paths);
+const witch=read(root+"builds/witch.html");
+for(const [slug,detail] of [["bonestorm","Try Rapid Casting I first"],["skeletal-warrior","Only two warriors appear"]]){
+  const page=read(root+"skills/"+slug+".html");
+  assert(page.includes(detail),slug);
+  assert(witch.includes('href="/skills/'+slug+'"')&&witch.includes('href="/tools/support-gems#'+slug+'"'),slug);
+  assert(page.match(/<meta name="description" content="([^"]+)"/)[1].length<=160);
+  const block=sitemap.split('/skills/'+slug+'</loc>')[1]?.split("</url>")[0];
+  assert(block?.match(/<lastmod>([\d-]+)<\/lastmod>/)?.[1]>="2026-12-29",slug);
+}
 for (const path of paths) {
   const html = read(root + (path.slice(1) || "index") + ".html");
   for (const [, target] of html.matchAll(/<a [^>]*?href="(\/[^"?#]*)/g)) {

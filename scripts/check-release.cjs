@@ -25,6 +25,8 @@ for (const url of urls) {
     if (data["@type"] === "WebSite") websites++;
     if (data["@graph"]?.some(item => item["@type"] === "Article")) {
       articles++;
+      assert.equal(html.match(/property="og:url" content="([^"]+)"/)?.[1],url.href,path);
+      assert.notEqual(html.match(/property="og:title" content="([^"]+)"/)?.[1]??"POE2 Starter Tools","POE2 Starter Tools",path);
       assert(data["@graph"].some(item => item["@type"] === "BreadcrumbList"));
     }
   }

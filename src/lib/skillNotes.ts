@@ -37,10 +37,10 @@ export function skillNotes(skill: Skill): SkillDetailV2Content | undefined {
   if (skill.slug === "bonestorm") {
     return {
       eyebrow: "Physical spell · Level 14 · 28 Intelligence",
-      intro: "Channel to gather bone spikes, then release a volley. Short casts let you move between enemy attacks.",
+      intro: "Bonestorm works without Power Charges. Channel for more spikes, spend charges for wider explosions, and release early if a boss starts moving.",
       reference: "https://poe2db.tw/us/Bonestorm",
-      question: "Does Bonestorm need Power Charges?",
-      directAnswer: "You can cast Bonestorm with zero Power Charges. Spending charges makes the explosions larger. The shrapnel also inflicts Impale, which benefits subsequent attack hits. Your next Bonestorm volley is a spell, so it cannot claim that extra attack damage.",
+      question: "How do you use Bonestorm without corpses?",
+      directAnswer: "Start with a short volley after the boss attacks. Skip Profane Ritual until an enemy dies and leaves a corpse. The shrapnel also inflicts Impale, which benefits subsequent attack hits. Your next Bonestorm volley is a spell, so it cannot claim that extra attack damage.",
       whatItDoes: [
         "Channel time controls how many spikes you gather, up to 20 projectiles. Charges affect explosion size. Test these separately to see why one cast clears more enemies than another.",
         "After the first kill, use Profane Ritual on a corpse. Wait until the Power Charge appears before releasing into the next group."
@@ -52,6 +52,7 @@ export function skillNotes(skill: Skill): SkillDetailV2Content | undefined {
         "Melee attackers keep interrupting the channel. Cast Bone Cage first and move sideways to open a clear firing lane."
       ],
       practicalPrinciples: [
+        { title: "Try Rapid Casting I first", copy: "Use the same boss opening with and without the support. Watch how many spikes you can release before you have to dodge, then check how much mana remains. Keep the gem if the extra spikes land and you can still cast your defensive skill." },
         { title: "Test the release", copy: "Compare one long channel with two shorter casts over similar boss openings. Count spikes that actually reach the boss before it moves." },
         { title: "Check your mana", copy: "Cast speed changes the cost of Bonestorm. After a gear swap, check whether you have enough mana left for Bone Cage after a full volley." }
       ],

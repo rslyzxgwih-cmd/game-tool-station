@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { SkillDetailV2, type SkillDetailV2Content } from "@/components/SkillDetailV2";
 import { builds, getSkillBySlug, skills } from "@/lib/content";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, guideMetadata } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -290,9 +290,10 @@ const rainOfArrowsV2Content: SkillDetailV2Content = {
 
 const warriorMinionContent: SkillDetailV2Content = {
   eyebrow: "Witch · Sceptre skill · Minions",
+  intro: "Look for Grants Skill: Skeletal Warrior on a sceptre such as a Rattling Sceptre. If your skeletons vanished after a swap, check which weapon set is active.",
   reference: "https://poe2db.tw/us/Skeletal_Warrior",
   question: "How do you get Skeletal Warrior in POE2?",
-  directAnswer: "Equip a sceptre that grants Skeletal Warrior, such as a Rattling Sceptre. Look for the skill on the item itself. You cannot cut Skeletal Warrior from an Uncut Skill Gem.",
+  directAnswer: "Equip the sceptre and open the Skills panel. The weapon grants two warriors automatically. To add more, increase the count in the panel and check the Spirit cost. You cannot cut Skeletal Warrior from an Uncut Skill Gem.",
   whatItDoes: [
     "Warriors engage enemies in melee. Let them make contact at a doorway, then move to the side so you can see which enemies slip through.",
     "The skill comes from equipment. If it disappears after an upgrade, compare the granted skills on the old and new sceptres and check your active weapon set."
@@ -305,6 +306,7 @@ const warriorMinionContent: SkillDetailV2Content = {
     "Your warriors already survive the fight but distant enemies remain untouched. Compare a ranged minion such as Skeletal Sniper."
   ],
   practicalPrinciples: [
+    { title: "Only two warriors appear", copy: "Check unreserved Spirit on the active set. If the next warrior costs more than you have left, reduce another reservation and try adding one warrior. Restore the original setup if you lose a more useful minion." },
     { title: "Check a missing summon", copy: "Switch back to the set with the granting sceptre. Open the Skills panel and confirm the warrior entry returns before changing other equipment." },
     { title: "Compare supports", copy: "Try Meat Shield I if warriors fall early. If they survive comfortably, test Rapid Attacks I instead. Compare how long they stay in combat against the same enemy type." }
   ],
@@ -844,12 +846,12 @@ function faqForSkill(skill: Skill, enhancement?: SkillEnhancement) {
 
 const searchCopy: Record<string, { title: string; description: string }> = {
   "skeletal-warrior": {
-    title: "POE2 Skeletal Warrior: How to Get It",
-    description: "Find Skeletal Warrior on a Rattling Sceptre, check why it disappeared after a weapon swap and compare support gems for your Witch minions.",
+    title: "POE2 Skeletal Warrior: Sceptre Guide",
+    description: "Get Skeletal Warrior from a Rattling Sceptre, summon extra warriors with Spirit and fix missing skeletons after a weapon swap.",
   },
   bonestorm: {
-    title: "POE2 Bonestorm: Charges and Impale",
-    description: "Learn when to release Bonestorm, how Profane Ritual supplies Power Charges and which hits benefit from Impale. Includes a Witch build for bosses without corpses.",
+    title: "POE2 Bonestorm: Gems & Power Charges",
+    description: "Choose support gems for Bonestorm, use Power Charges for wider explosions and time your volleys against bosses without corpses.",
   },
   "rapid-shot": {
     title: "POE2 Rapid Shot Guide for Mercenary",
@@ -869,15 +871,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {};
   }
 
-  return {
-    title: searchCopy[slug]?.title ?? (skill.name.length >= 19
+  return guideMetadata(
+    `/skills/${skill.slug}`,
+    searchCopy[slug]?.title ?? (skill.name.length >= 19
       ? `POE2 ${skill.name} Guide`
       : `POE2 ${skill.name} Skill Guide`),
-    description: searchCopy[slug]?.description ?? (skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`),
-    alternates: {
-      canonical: `/skills/${skill.slug}`,
-    },
-  };
+    searchCopy[slug]?.description ?? (skill.gem ? `${skill.name}: ${skill.description}` : `Best POE2 skill guide for ${skill.name}, beginner builds, leveling, and endgame use.`),
+  );
 }
 
 export default async function SkillDetailPage({ params }: PageProps) {

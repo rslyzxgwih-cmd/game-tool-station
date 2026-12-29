@@ -4,6 +4,7 @@ import { getBuildBySlug, getSkillBySlug } from "@/lib/content";
 
 const buildSlugs = [
   "poe2-beginner-minion-witch-build",
+  "poe2-witch-bonestorm-build",
   "poe2-witch-fire-minion-build",
   "poe2-witch-corpse-starter-build",
 ];
@@ -11,7 +12,7 @@ const skillSlugs = ["raise-spectre", "skeletal-warrior", "detonate-dead", "flame
 
 export const metadata: Metadata = {
   title: "POE2 Witch Builds",
-  description: "Best POE2 Witch build guide for beginner minions, corpse skills, and leveling routes.",
+  description: "Choose a POE2 Witch leveling route with Skeletal Warrior or Bonestorm. Compare minion upkeep, boss timing and the first gear checks.",
   alternates: {
     canonical: "/builds/witch",
   },
@@ -32,8 +33,20 @@ export default function WitchBuildsPage() {
       <section className="mt-6 border border-amber-300/20 bg-amber-300/10 p-5">
         <h2 className="text-lg font-black text-white">Quick Answer</h2>
         <p className="mt-2 text-sm leading-6 text-amber-50">
-          Witch is a beginner-friendly class route for minion, corpse, and fire setups.
-          It is strong because minions and corpse skills let players level safely while learning bosses.
+          Choose a Witch starter by how you want to fight. Try both routes against a pack and a boss before investing in gear.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Link href="/skills/skeletal-warrior" className="border border-amber-200/20 bg-black/30 p-4 hover:border-amber-200">
+            <strong className="text-amber-200">Skeletal Warrior · Hold the front line →</strong>
+            <p className="mt-2 text-sm leading-6">Start here if you prefer moving while minions engage. Check the skill on your sceptre and your spare Spirit before buying another weapon.</p>
+          </Link>
+          <Link href="/skills/bonestorm" className="border border-cyan-200/20 bg-black/30 p-4 hover:border-cyan-200">
+            <strong className="text-cyan-200">Bonestorm · Aim your own volleys →</strong>
+            <p className="mt-2 text-sm leading-6">Choose this if you enjoy timing a channel between attacks. Try a boss with no adds to see how often you can stop to cast.</p>
+          </Link>
+        </div>
+        <p className="mt-4 text-sm">
+          <Link className="text-cyan-200 underline" href="/tools/support-gems#bonestorm">Plan Bonestorm supports</Link> · <Link className="text-cyan-200 underline" href="/tools/support-gems#skeletal-warrior">Plan Skeletal Warrior supports</Link>
         </p>
       </section>
 

@@ -103,6 +103,10 @@ export function GemPlanner({ entries, templates }: { entries: Entry[]; templates
     if(!ready)return;
     function resume(){
       const hash=location.hash;
+      if(hash==="#advertisement"){
+        document.getElementById("advertisement")?.scrollIntoView({block:"start"});
+        return;
+      }
       if(!hash.startsWith("#resume-"))return;
       if(hash==="#resume-goals")return navigateGoals.current?.();
       if(hash==="#resume-gear")return navigateGear.current?.("gear");

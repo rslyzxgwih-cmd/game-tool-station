@@ -35,8 +35,14 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       configured = measurementId;
     }
 
-    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool],a[data-partner-mode]';
+    const selector = 'a[href="/tools/exitlag"],a[href^="https://www.exitlag.com/refer/"],a[data-guide-tool],a[data-feature-slot],a[data-partner-mode]';
     function track(link: HTMLAnchorElement, view: boolean, sameTab = false) {
+      const feature=link.dataset.featureSlot;
+      if(feature && ["tool_result","build_middle","skill_middle"].includes(feature) && link.origin===location.origin &&
+         ["/tools/support-gems","/tools/weapon-dps"].includes(link.pathname)){
+        window.gtag?.("event",view?"guide_feature_view":"guide_feature_click",{send_to:measurementId,source_path:location.pathname,placement:feature,tool:link.pathname.split("/").pop()});
+        return;
+      }
       const mode=link.dataset.partnerMode;
       if(mode!==undefined){
         const {partnerId,placement}=link.dataset;

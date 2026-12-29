@@ -1,5 +1,6 @@
 "use client";
 
+import { WeaponFocus } from "./WeaponFocus";
 import { useQuoteClock } from "./useQuoteClock";
 import { WeaponQuoteDate, WeaponShelf } from "./WeaponShelf";
 import { emptyPrice, type Shelf, type Comparison, type Price } from "@/lib/weaponShelf";
@@ -159,6 +160,7 @@ export function WeaponDps() {
         </div>
       </> : <p>Complete both weapons to compare total DPS and see which damage types change.</p>}
     </div>
+    <WeaponFocus a={a} b={b} />
     <WeaponShelf now={now} demo={demo} items={items} price={price} setPrice={setPrice} restore={restore}
       shelf={shelf} setShelf={setShelf} resume={resume}/>
   </section>;

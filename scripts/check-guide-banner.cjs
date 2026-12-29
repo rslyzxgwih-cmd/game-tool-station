@@ -7,12 +7,20 @@ const path="/builds/poe2-mercenary-rapid-shot-build", origin="https://poe2starte
 function test(live,site,pathname,expected){
   let allowed=false,preference=null,mounted=false,cleanup;
   const handlers=new Map();
-  const jsx=(type,props)=>({type,props});
+  const jsx=(type,props)=>typeof type==="function"?type(props):({type,props});
+  const refs=[{current:null},{current:{clientWidth:350}},{current:false}];
+  let cursor=0;
+  const sent=[];
+  const offers={exports:{},require:()=>({jsx,jsxs:jsx})};
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync("src/components/ContextOffer.tsx","utf8"),{compilerOptions:{
+    module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022
+  }}).outputText,offers);
   const window={innerWidth:390,location:{origin:site,pathname},addEventListener:(k,fn)=>handlers.set(k,fn),removeEventListener:k=>handlers.delete(k)};
-  const hooks={useState:()=>[allowed,v=>allowed=v],useEffect:fn=>{if(!mounted){cleanup=fn();mounted=true}}};
-  const context={exports:{},window,require:id=>id==="react"?hooks:id==="./adPreference"?{adEvent:"choice",readAdPreference:()=>preference}:{jsx,jsxs:jsx}};
+  window.gtag=(...args)=>sent.push(args);
+  const hooks={useRef:()=>refs[cursor++],useState:()=>[allowed,v=>allowed=v],useEffect:fn=>{if(!mounted){cleanup=fn();mounted=true}}};
+  const context={exports:{},window,document:{hidden:false},require:id=>id==="./ContextOffer"?offers.exports:id==="react"?hooks:id==="./adPreference"?{adEvent:"choice",readAdPreference:()=>preference}:{jsx,jsxs:jsx}};
   vm.runInNewContext(code,context);
-  const render=()=>context.exports.GuideBanner({live,path,affiliate:true});
+  const render=()=>{cursor=0;return context.exports.GuideBanner({live,path,affiliate:true})};
   const initial=JSON.stringify(render());
   assert.equal(initial.includes("exitlag.com/refer/10318560"),live);
   assert(!initial.includes("bauval.org"));
@@ -28,6 +36,21 @@ function test(live,site,pathname,expected){
   }else assert(!JSON.stringify(ad).includes("bauval.org"));
   window.innerWidth=320;handlers.get("resize")();assert(!JSON.stringify(render()).includes("bauval.org"));
   window.innerWidth=390;handlers.get("resize")();assert.equal(JSON.stringify(render()).includes("bauval.org"),expected);
+  if(expected){
+    refs[1].current.clientWidth=295;handlers.get("resize")();assert(!JSON.stringify(render()).includes("bauval.org"));
+    refs[1].current.clientWidth=350;handlers.get("resize")();
+    const source={};
+    refs[0].current={dataset:{},contentWindow:source};
+    const report=handlers.get("message");
+    report({source:{},origin:"null",data:"poe2:banner-script-error"});
+    report({source,origin:"https://example.org",data:"poe2:banner-script-error"});
+    assert.equal(sent.length,0);
+    report({source,origin:"null",data:"poe2:banner-script-error"});
+    handlers.get("resize")();
+    assert(!JSON.stringify(render()).includes("bauval.org"));
+    assert(JSON.stringify(render()).includes("exitlag.com/refer/10318560"));
+    assert.equal(sent[0][1],"guide_script_error");
+  }
   preference="deny";handlers.get("storage")();assert(!JSON.stringify(render()).includes("bauval.org"));cleanup();assert.equal(handlers.size,0);
   mounted=false;preference="allow";render();assert.equal(render().props.children.type,"aside");cleanup();
 }
@@ -56,6 +79,11 @@ for(const [,route] of pages){
     const offer=enabled&&live&&(process.env.EXITLAG_PROMOTION??"route")==="route";
     assert.equal(body.split('href="https://www.exitlag.com/refer/10318560"').length-1,Number(offer),route);
     if(offer)assert(body.includes("Affiliate link")&&body.includes('rel="noopener noreferrer sponsored"'),route);
+  }
+  if(enabled && live){
+    assert(body.includes("url(/images/builds/"),route);
+    if(route!=="/")assert(body.includes("data-feature-slot="),route);
+    if(route.startsWith("/skills/"))assert(body.includes("/tools/support-gems#"+route.slice(8)),route);
   }
   if(enabled)slots++;
   total++;

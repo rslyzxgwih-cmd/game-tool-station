@@ -1,5 +1,7 @@
 "use client";
 
+import { watchIds } from "@/lib/marketTrends";
+import { History, Movers } from "./MarketTrends";
 import { Converter } from "./MarketBudget";
 import { positive, targetState } from "@/lib/marketBudget";
 import { useEffect, useState } from "react";
@@ -11,6 +13,7 @@ const price=new Intl.NumberFormat("en-US",{maximumSignificantDigits:5});
 const date=(time:number)=>new Date(time).toISOString().slice(0,10);
 
 export function Market(){
+  const [center,showCenter]=useState(false);
   const [category,setCategory]=useState("weapon");
   const [league,setLeague]=useState("");
   const [data,setData]=useState<Snapshot>();
@@ -31,24 +34,65 @@ export function Market(){
     return ()=>controller.abort();
   },[category,league,attempt]);
   function reset(){setData(undefined);setFailed(false)}
+  const active=league || data?.league || leagues[0];
   return <section className="my-8">
+    <div className="mb-4 flex flex-wrap gap-2">{["Browse prices","My watchlist · All groups"].map((label,i)=><button type="button" className={button+" aria-pressed:bg-amber-200/15"} aria-pressed={center===Boolean(i)} key={label} onClick={()=>showCenter(Boolean(i))}>{label}</button>)}</div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>League<select className={field} value={league || data?.league || leagues[0] || ""} onChange={e=>{reset();setLeague(e.target.value)}}>
         {!leagues.length && <option value="">Current league</option>}
         {leagues.map(v=><option key={v}>{v}</option>)}
       </select></label>
-      <label>Item group<select className={field} value={category} onChange={e=>{if(data) setLeague(data.league);reset();setCategory(e.target.value)}}>
+      {!center && <label>Item group<select className={field} value={category} onChange={e=>{if(data) setLeague(data.league);reset();setCategory(e.target.value)}}>
         {Object.entries(categories).map(([v,label])=><option key={v} value={v}>{label}</option>)}
-      </select></label>
+      </select></label>}
     </div>
     <div id="converter">{(league || data?.league || leagues[0]) && <Converter key={league || data?.league || leagues[0]} league={league || data?.league || leagues[0]}/>}</div>
-    {failed ? <div role="alert" className="my-6">Prices unavailable for this selection. <button className={button} onClick={()=>{reset();setLeague("");retry(n=>n+1)}}>Retry current league</button> or <a className="underline" href="https://poe2scout.com/">visit POE2 Scout</a>.</div>
+    {center && active ? <WatchCenter key={active} league={active} current={data}/> : failed ? <div role="alert" className="my-6">Prices unavailable for this selection. <button className={button} onClick={()=>{reset();setLeague("");retry(n=>n+1)}}>Retry current league</button> or <a className="underline" href="https://poe2scout.com/">visit POE2 Scout</a>.</div>
       : data && !data.rows.length ? <p role="status" className="py-8">POE2 Scout has no items for this league and group. Try another selection.</p>
       : data ? <Results key={watchKey(data.league,data.category)} data={data}/> : <p role="status" className="py-8">Loading dated prices…</p>}
   </section>
 }
 
-function Results({data}:{data:Snapshot}){
+function WatchCenter({league,current}:{league:string;current?:Snapshot}){
+  const [groups]=useState(()=>{
+    try{
+      return Object.keys(categories).filter(key=>watchIds(localStorage.getItem(watchKey(league,key))).length);
+    }catch{return null}
+  });
+  const [loaded,setLoaded]=useState<Record<string,Snapshot|null>>({});
+  const [retry,refresh]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    for(const category of groups??[]){
+      if(current?.category===category && current.league===league)continue;
+      const params=new URLSearchParams({league,category});
+      fetch("/api/market?"+params,{signal:controller.signal})
+        .then(async res=>{
+          if(!res.ok)throw Error();
+          const result:Snapshot=await res.json();
+          if(result.category!==category || result.league!==league)throw Error();
+          if(!controller.signal.aborted)setLoaded(old=>({...old,[category]:result}));
+        }).catch(()=>{if(!controller.signal.aborted)setLoaded(old=>({...old,[category]:null}))});
+    }
+    return ()=>controller.abort();
+  },[league,current,groups,retry]);
+  if(!groups)return <p role="alert">Allow browser storage to see saved items across groups.</p>;
+  if(!groups.length)return <p role="status">No saved items for {league}. Choose Browse prices and select Watch to start.</p>;
+  return <section>
+    <h2 className="mb-2 text-xl font-bold">My watchlist · {league}</h2>
+    <p className="text-sm text-zinc-300">Saved on this browser. Prices in Exalted Orbs, dates in UTC. Removing a watch clears its target.</p>
+    {groups.map(category=>{
+      const result=current?.category===category && current.league===league?current:loaded[category];
+      return <section className="my-5" key={category}>
+        <h3 className="mb-2 border-b border-amber-100/20 pb-2 font-bold text-amber-100">{categories[category as keyof typeof categories]}</h3>
+        {result===null?<p role="alert">Prices unavailable. <button className={button} onClick={()=>refresh(n=>n+1)}>Retry</button></p>
+          :result?<Results data={result} center/>:<p role="status">Loading watched prices…</p>}
+      </section>
+    })}
+  </section>;
+}
+
+function Results({data,center=false}:{data:Snapshot;center?:boolean}){
   const key=watchKey(data.league,data.category);
   const [query,search]=useState("");
   const [only,setOnly]=useState(false);
@@ -56,8 +100,7 @@ function Results({data}:{data:Snapshot}){
   const [error,setError]=useState(false);
   const [saved,setSaved]=useState<number[]>(()=>{
     try{
-      const value=JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(value)?value.filter(Number.isSafeInteger):[];
+      return watchIds(localStorage.getItem(key));
     }catch{return []}
   });
   const targetKey=key+":targets";
@@ -88,9 +131,11 @@ function Results({data}:{data:Snapshot}){
     try{localStorage.setItem(key,JSON.stringify(next));setError(false)}catch{setError(true)}
   }
   const term=lookup(query);
-  const rows=data.rows.filter(r=>(!only || saved.includes(r.id)) && (r.name+" "+r.base).toLowerCase().includes(term))
+  const rows=data.rows.filter(r=>((!center && !only) || saved.includes(r.id)) && (r.name+" "+r.base).toLowerCase().includes(term))
     .sort((a,b)=>Number(saved.includes(b.id))-Number(saved.includes(a.id)) || a.name.localeCompare(b.name));
   return <>
+    {!center && <>
+    <Movers rows={data.rows} pick={name=>{search(name);setOnly(false);setOffer("")}}/>
     <div className="my-5 grid gap-4 md:grid-cols-[2fr_1fr]">
       <label>Unique name or base type<textarea rows={1} className={field} placeholder="Search or paste an English unique tooltip" value={query} onChange={e=>search(e.target.value)}/></label>
       <label>Seller’s price in Exalted Orbs<input type="number" min="0" step="any" className={field} placeholder="Optional" value={offer} onChange={e=>setOffer(e.target.value)}/></label>
@@ -100,10 +145,13 @@ function Results({data}:{data:Snapshot}){
       <span role="status">{rows.length} of {data.rows.length} items · Exalted Orbs · UTC</span>
       <label className="cursor-pointer py-2"><input type="checkbox" checked={only} onChange={e=>setOnly(e.target.checked)}/> Watchlist only</label>
     </div>
+    </>}
+    {center && saved.length>rows.length && <p role="status">{saved.length-rows.length} saved items currently missing from this feed.</p>}
     {!!hits.length && <p role="status" className="my-3 break-words text-emerald-300">At or below target in this group · {hits.map(r=>r.name).join(", ")}</p>}
     {targetError && <p role="alert">Target changes could not be saved in this browser.</p>}
     {error && <p role="alert">Browser storage is blocked. Changes last only in this view.</p>}
-    {!rows.length && <p className="py-6">No matches. Check the item group or <button className="underline" onClick={()=>{search("");setOnly(false)}}>clear filters</button>.</p>}
+    {center && !saved.length && <p>No saved items left in this group.</p>}
+    {!center && !rows.length && <p className="py-6">No matches. Check the item group or <button className="underline" onClick={()=>{search("");setOnly(false)}}>clear filters</button>.</p>}
     <div className="max-h-[65vh] overflow-y-auto" tabIndex={0} aria-label="Price results">
     {rows.map(row=>{
       const latest=row.points.at(-1), first=row.points[0];
@@ -119,7 +167,7 @@ function Results({data}:{data:Snapshot}){
             {Date.now()-latest.time>48*3600000 && <span className="block text-amber-300">Over 48 hours old</span>}
             {difference!==null && <p className="text-cyan-200">Offer {Math.abs(difference).toFixed(1)}% {difference<0?"below":difference>0?"above":"from"} reference</p>}
             <details><summary className="cursor-pointer py-2 text-zinc-300">{row.points.length>1 ? ((latest.price/first.price-1)*100).toFixed(1)+"% since "+date(first.time) : "One observation"} · History</summary>
-              {row.points.map(p=><p key={p.time}>{date(p.time)} · {price.format(p.price)} ex</p>)}
+              <History row={row}/>
             </details>
           </> : "No dated price"}
         </div>

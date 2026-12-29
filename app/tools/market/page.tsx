@@ -27,7 +27,7 @@ export default function MarketPage(){
           <Link href="/tools/weapon-dps" className="inline-block py-3 text-cyan-200 underline">Check weapon damage before buying →</Link>
         </section>
         <section><h2 className="text-lg font-bold text-white">History and watchlist</h2>
-          <p>We request seven daily observations and skip missing prices. Change runs from the earliest available point to the latest. Results can be cached and may lag the market. Watch saves item IDs in this browser for the selected league and group. Set a target in ex after saving an item. Reopen its league and group to check for matches. Prices older than 48 hours cannot trigger a match. Removing a watch clears its target. No emails or push notifications are sent.</p>
+          <p>We request seven daily observations and skip missing prices. Change runs from the earliest available point to the latest. Results can be cached and may lag the market. Watch saves item IDs in this browser for the selected league and group. Set a target in ex after saving an item. Choose My watchlist to review targets across all five groups in the selected league. Open History for a chart or Daily movers for ranked price changes. Prices older than 48 hours cannot trigger a match. Removing a watch clears its target. No emails or push notifications are sent.</p>
           <p>Search text and offers stay in this tab. <Link className="underline" href="/privacy">Privacy details</Link></p>
         </section>
       </div>

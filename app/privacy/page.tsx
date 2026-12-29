@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function Page() {
   return <InfoPage title="Privacy and cookies">
-    <p>Updated 21 December 2026 · Applies to poe2startertools.com.</p>
+    <p>Updated 29 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Site delivery</h2>
     <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
     <h2>Saved route comparisons</h2>
@@ -25,6 +25,9 @@ export default function Page() {
     <h2>Change your mind</h2>
     <p>Choose No analytics to browse without loading our analytics tag. Your browser stores your preference locally under poe2-analytics-v1 until you change it or clear site data. If storage is blocked, the choice may only last until the page reloads.</p>
     <p>Reopen Cookie settings below to withdraw permission. This stops future measurement on this site after reloading. It does not erase past events. You can also clear cookies and site data in your browser.</p>
+    <h2 id="advertising">Optional display advertising</h2>
+    <p>The Rapid Shot Mercenary guide may offer one optional Adsterra banner. Only choosing Allow this ad loads it. This choice is separate from Google Analytics. Adsterra and its advertising partners may receive your IP address, browser details and site origin, and may use cookies or similar technologies for ad delivery and measurement.</p>
+    <p>No thanks keeps the banner off. Remove ad removes the frame without deleting data already received. We do not save your ad preference across reloads. All guide content works without ads.</p>
     <h2>Sponsored guide links</h2>
     <p>With analytics enabled, we may count views and clicks on labeled guide placements by campaign, page and placement type. These events do not confirm a sale. Partners may pay for clicks, impressions or approved referrals. Their privacy policies apply when you visit them.</p>
     <h2>External sites</h2>

@@ -1,6 +1,7 @@
 import { buildTrials } from "@/lib/buildTrials";
 import options from "@/lib/supportOptions.json";
 import { GuidePartner } from "@/components/GuidePartner";
+import { GuideBanner } from "@/components/GuideBanner";
 import { FieldGuide } from "@/components/FieldGuide";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -907,7 +908,9 @@ export default async function BuildDetailPage({ params }: PageProps) {
   };
 
   if (isMercenaryRapidShot) {
+    const mode = process.env.ADSTERRA_BANNER_MODE;
     return (
+      <>
       <BuildDetailV2
         build={{
           title: build.title,
@@ -917,6 +920,9 @@ export default async function BuildDetailPage({ params }: PageProps) {
         }}
         relatedBuilds={relatedBuilds.map(({ slug, title, playstyle }) => ({ slug, title, playstyle }))}
       />
+      {mode === "preview" && <GuideBanner live={false} />}
+      {mode === "live" && process.env.VERCEL_ENV === "production" && <GuideBanner live />}
+      </>
     );
   }
 

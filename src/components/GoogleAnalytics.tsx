@@ -24,7 +24,7 @@ declare global {
 let configured: string | undefined;
 const rareEvents=["rare_tool_open","rare_return_visit","rare_item_analyzed","rare_upgrade_compared",
   "rare_trade_open","rare_ocr_success","rare_ocr_failed","rare_sales_import","rare_sale_saved",
-  "rare_sale_shared","rare_lookup_match","rare_lookup_empty"] as const;
+  "rare_sale_shared","rare_lookup_match","rare_lookup_empty","rare_gear_saved","rare_gear_resumed","rare_gear_listed"] as const;
 
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   useEffect(() => {
@@ -101,7 +101,8 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     let active=true;
     let rareEntry:{path:string;until:number}|undefined,rareSource:string|undefined;
     window.rareEvent=event=>{
-      if(!active||location.pathname!=="/tools/rare-gear"||!rareEvents.includes(event))return;
+      if(!active||!["/tools/rare-gear","/tools/my-gear"].includes(location.pathname)||!rareEvents.includes(event))return;
+      if(location.pathname==="/tools/my-gear")rareSource=undefined;
       if(event==="rare_tool_open"){
         rareSource=rareEntry&&rareEntry.until>=Date.now()?rareEntry.path:undefined;
         rareEntry=undefined;

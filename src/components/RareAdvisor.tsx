@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {profiles,type Profile} from "./RareGuideLink";
 import {RareSales} from "./RareSales";
 import {RareHistory} from "./RareHistory";
+import {hubKey,readHub,resumeKey,type Tracked} from "@/lib/gearHub";
 import {affixText} from "@/lib/rareAffixes";
 import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
 
@@ -23,6 +24,8 @@ function inspect(row:Input,focus:Key,budget:string){
 
 export function RareAdvisor(){
   const [rows,setRows]=useState<Input[]>([blank]);
+  const [resume,setResume]=useState<Tracked>();
+  const [resumeError,setResumeError]=useState("");
   const [budget,setBudget]=useState("");
   const [minimum,setMinimum]=useState("");
   const [focus,setFocus]=useState<Key>("Life");
@@ -44,6 +47,16 @@ export function RareAdvisor(){
         if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last)&&last<today)window.rareEvent("rare_return_visit");
         localStorage.setItem(key,today);
       }catch{/* 禁用存储时仅统计本次打开 */}
+    }
+    if(location.hash==="#resume"&&!sent.current.has("resume")){
+      sent.current.add("resume");
+      try{
+        const id=sessionStorage.getItem(resumeKey);
+        sessionStorage.removeItem(resumeKey);
+        const saved=readHub(localStorage.getItem(hubKey)).find(r=>r.id===id);
+        if(!saved)throw Error();
+        setResume(saved);setRows([{...blank,candidate:saved.text}]);
+      }catch{setResumeError("Reopen the saved item from My gear.")}
     }
     preset();open();
     window.addEventListener("hashchange",preset);
@@ -75,6 +88,8 @@ export function RareAdvisor(){
   const best=recommend(checks.flatMap(c=>c.result?[c.result]:[]));
   const update=(i:number,patch:Partial<Input>)=>setRows(rows.map((row,j)=>i===j?{...row,...patch}:row));
   return <div className="my-6 space-y-5 text-sm text-zinc-300">
+    {resumeError&&<p role="alert">{resumeError}</p>}
+    {resume&&rows[0].candidate===resume.text&&<p className="text-amber-200">Reopened from My gear · {resume.league}. Paste your equipped item to compare.</p>}
     <RareHistory source={tooltips.length?JSON.stringify(tooltips):""} restore={(text,current)=>{
       const k=current?"current":"candidate";
       if(rows[0][k]&&rows[0][k]!==text&&!confirm("Replace the "+(current?"equipped":"new")+" item in comparison #1?"))return;
@@ -138,6 +153,6 @@ export function RareAdvisor(){
       </section>
     })}
     {rows.length<5&&<button className={button} onClick={()=>setRows([...rows,blank])}>+ Compare another swap</button>}
-    <RareSales items={checks.map((c,i)=>samples.some(s=>s.candidate===rows[i].candidate)?undefined:c.result?.item)}/>
+    <RareSales resume={resume} texts={rows.map(r=>r.candidate)} items={checks.map((c,i)=>samples.some(s=>[s.candidate,s.current].includes(rows[i].candidate.trim().replace(/\r\n/g,"\n")))?undefined:c.result?.item)}/>
   </div>
 }

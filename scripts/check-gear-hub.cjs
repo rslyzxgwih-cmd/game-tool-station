@@ -1,0 +1,41 @@
+const assert=require("node:assert/strict"),ts=require("typescript");
+require.extensions[".ts"]=(m,file)=>m._compile(ts.transpileModule(require("node:fs").readFileSync(file,"utf8"),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}
+}).outputText,file);
+const {hubKey,readHub,linkSale,track,changeGear,eligible}=require("../src/lib/gearHub.ts");
+const {analyze}=require("../src/lib/rareAdvisor.ts");
+const {ledgerKey,dayNow}=require("../src/lib/rareSales.ts");
+const store=new Map();
+store.getItem=k=>store.get(k)??null;
+store.setItem=store.set;
+store.removeItem=store.delete;
+const text="Item Class: Rings\nRarity: Rare\nIron Loop\nGold Ring\n--------\nItem Level: 80\n--------\n+30 to Spirit";
+const read=()=>readHub(store.getItem(hubKey));
+assert.throws(()=>track(store,text," "));
+assert.throws(()=>track(store,"bad","Standard"));
+assert.equal(store.size,0);
+track(store,text,"Standard");
+const id=read()[0].id;
+assert.throws(()=>track(store,text.replaceAll("\n","\r\n")," STANDARD "));
+track(store,text,"Hardcore");
+assert.notEqual(linkSale(store,text,"Hardcore"),id);
+assert.equal(linkSale(store,text,"Standard"),id);
+assert.throws(()=>linkSale(store,text,"Hardcore",id));
+const item=analyze(text);
+const sale={id:"r",day:dayNow(),name:item.name,slot:item.slot,base:item.base,league:"Standard",values:item.values,amount:5,unit:"Chaos",mods:[...item.counted,...item.other],gearId:id};
+store.setItem(ledgerKey,JSON.stringify([sale]));
+assert.throws(()=>linkSale(store,text,"Standard"),/Already sold/);
+assert(eligible(sale));
+for(const patch of [{unlinked:true},{receipt:"pending"},{shared:true},{mods:[]},{day:new Date(Date.now()-30*86400000).toISOString().slice(0,10)}])
+  assert(!eligible({...sale,...patch}));
+changeGear(store,rows=>rows.filter(r=>r.id!==id));
+assert.throws(()=>linkSale(store,text,"Standard",id));
+assert.equal(JSON.parse(store.getItem(ledgerKey))[0].gearId,id);
+assert.throws(()=>changeGear(store,rows=>[...rows,...rows]));
+assert.equal(read().length,1);
+changeGear(store,()=>[]);
+assert(!store.has(hubKey));
+store.setItem(hubKey,"broken");
+assert.throws(()=>track(store,text,"Standard"));
+assert.equal(store.getItem(hubKey),"broken");
+console.log("Gear hub OK");

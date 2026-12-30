@@ -8,7 +8,7 @@ export const ledgerKey="poe2-rare-sales-v1";
 export type Sale={
   id:string;name:string;base:string;slot:string;league:string;unit:Unit;
   amount:number;day:string;values:Record<Key,number>;mods:string[];
-  receipt?:string;shared?:boolean;unlinked?:boolean;
+  receipt?:string;shared?:boolean;unlinked?:boolean;gearId?:string;
 };
 export const dayNow=()=>new Date().toISOString().slice(0,10);
 export function validDay(day:string){

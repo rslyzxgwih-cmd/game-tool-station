@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {previewSales,type ImportRow} from "@/lib/saleImport";
 import {matchGroups} from "@/lib/rareSales";
+import {eligible,linkSale,track,type Tracked} from "@/lib/gearHub";
 const tierLabels={
   exact:"Exact group · same base and tracked roll bands. Other modifiers may differ.",
   similar:"Similar rolls · same base, wider bands and minor stats may differ.",
@@ -41,8 +42,9 @@ async function scan(file:File){
 }
 
 const prefs="poe2-rare-defaults-v1";
-function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
-  const [league,L]=useState(""),[unit,U]=useState<Unit>("Exalted"),[list,A]=useState("");
+function Entry({item,save,text,tracked}:{item:Rare;save:(s:Sale)=>void;text:string;tracked?:Tracked}){
+  const [league,L]=useState(tracked?.league??""),[unit,U]=useState<Unit>("Exalted"),[list,A]=useState("");
+  const [notice,notify]=useState("");
   const [amount,P]=useState(""),[date,D]=useState(dayNow),[ocr,O]=useState(""),[busy,B]=useState(false);
   const [note,N]=useState(""),[market,M]=useState(""),[stats,S]=useState<Stats>(null);
   const [copy,C]=useState("");
@@ -51,10 +53,10 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
     try{
       const data=JSON.parse(localStorage.getItem(prefs)??"null");
       if(data&&typeof data.league==="string"&&data.league.length<=64&&units.includes(data.unit)){
-        L(data.league);U(data.unit);F("Using saved league and currency. Check these before recording.");
+        L(tracked?.league??data.league);U(data.unit);F("Check league and currency before recording.");
       }
     }catch{F("Could not load saved settings.")}
-  },[]);
+  },[tracked?.league]);
   const filtersText=[item.slot,item.base,"Rare",...filters(item)].join("\n");
   const ready=!!league.trim();
   const hints=saleHint(ocr);
@@ -87,10 +89,18 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
     <div className={box}>
       <h3 className="text-xl font-bold text-amber-200 break-words">{item.name} · {item.base}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label>League name<input disabled={busy} className={input} maxLength={64} value={league} onChange={e=>{L(e.target.value);reset()}} placeholder="Exact league, e.g. Standard"/></label>
+        <label>League name<input disabled={busy||!!tracked} className={input} maxLength={64} value={league} onChange={e=>{L(e.target.value);notify("");reset()}} placeholder="Exact league, e.g. Standard"/></label>
         <label>Currency<select disabled={busy} className={input} value={unit} onChange={e=>{U(e.target.value as Unit);reset()}}>{units.map(u=><option key={u}>{u}</option>)}</select></label>
       </div>
       <p>Changing league or currency clears prices. Keep realms separate by including the realm in the league name.</p>
+      {!tracked&&<div className="rounded-lg border border-amber-300/30 p-3">
+        <button className={btn+" text-amber-200"} disabled={!ready||busy} onClick={()=>{
+          try{track(localStorage,text,league);notify("Saved for review.");window.rareEvent?.("rare_gear_saved")}
+          catch(e){notify(msg(e))}
+        }}>Save to My gear</button>
+        <a className="ml-3 inline-block text-cyan-200 underline" href="/tools/my-gear">Open My gear →</a>
+        <p role="status">{notice||"Enter a league to keep this tooltip on this device, even with history off."}</p>
+      </div>}
       <div className="flex flex-wrap gap-2">
         <button className={btn} disabled={!ready||busy} onClick={()=>{
           try{localStorage.setItem(prefs,JSON.stringify({league:league.trim(),unit}));F("Saved on this device for future items.")}
@@ -149,14 +159,16 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
     </section>
   </>
 }
-export function RareSales({items}:{items:(Rare|undefined)[]}){
+export function RareSales({items,texts,hub=false,tracked:active,resume}:{items:(Rare|undefined)[];texts:string[];hub?:boolean;tracked?:Tracked;resume?:Tracked}){
+  const [pending,filter]=useState(false);
   const [rows,R]=useState<Sale[]>([]),[selected,I]=useState(0),[error,E]=useState(""),[busy,B]=useState(false);
   const index=items[selected]?selected:items.findIndex(Boolean);
   const item=items[index];
+  const tracked=active??(resume&&resume.text===texts[index]?resume:undefined);
   useEffect(()=>{
-    const load=()=>{try{R(readSales(localStorage.getItem(ledgerKey)))}catch(e){E(msg(e))}};
-    load();window.addEventListener("storage",load);
-    return ()=>window.removeEventListener("storage",load);
+    const load=()=>{try{R(readSales(localStorage.getItem(ledgerKey)))}catch(e){R([]);E(msg(e))}};
+    load();window.addEventListener("storage",load);window.addEventListener("pageshow",load);
+    return ()=>{window.removeEventListener("storage",load);window.removeEventListener("pageshow",load)};
   },[]);
   function write(transform:(a:Sale[])=>Sale[]){
     const current=readSales(localStorage.getItem(ledgerKey));
@@ -164,8 +176,10 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
     const data=JSON.stringify(next);
     readSales(data);
     localStorage.setItem(ledgerKey,data);R(next);E("");
+    window.dispatchEvent(new Event("rare-ledger-change"));
   }
   function save(s:Sale){
+    s.gearId=linkSale(localStorage,texts[index],s.league,tracked?.id);
     write(a=>{
       if(a.length>=500)throw Error("Ledger full. Remove an old record.");
       if(duplicate(a,s))throw Error("This sale is already saved.");
@@ -174,7 +188,7 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
   }
   function update(r:Sale,patch:Partial<Sale>){
     write(a=>{
-      if(!a.some(x=>x.id===r.id&&x.receipt===r.receipt))throw Error("Ledger changed. Refresh first.");
+      if(!a.some(x=>x.id===r.id&&x.receipt===r.receipt&&x.unlinked===r.unlinked&&!!x.shared===!!r.shared))throw Error("Ledger changed. Refresh first.");
       return a.map(x=>x.id===r.id?{...x,...patch}:x);
     });
   }
@@ -189,6 +203,7 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
         update(r,{receipt:undefined,shared:false});
       }else{
         const groups=await matchGroups(r);
+        filter(false);
         if(!r.receipt)update(r,{receipt,shared:false});
         try{await community({action:"share",...groups,amount:r.amount,day:r.day,receipt,consent:true})}
         catch(e){
@@ -202,32 +217,35 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
   }
   return <section id="sales" className="space-y-4 scroll-mt-24 border-t border-zinc-700 pt-7">
     <h2 className="text-2xl font-black text-white">Rare gear · prices &amp; sales</h2>
-    {item?<><label className="block">Analyze candidate<select className={input} value={index} onChange={e=>I(Number(e.target.value))}>
-      {items.map((it,i)=>it&&<option key={i} value={i}>#{i+1} · {it.name}</option>)}</select></label>
-      <Entry key={JSON.stringify([index,item])} item={item} save={save}/></>:
-      <p>Paste your own identified rare in New rare above. Demo items cannot be recorded. Your ledger is available below.</p>}
-    <HistoryImport rows={rows} save={batch=>write(a=>{
+    {item?<>{!hub&&<label className="block">Analyze candidate<select className={input} value={index} onChange={e=>I(Number(e.target.value))}>
+      {items.map((it,i)=>it&&<option key={i} value={i}>#{i+1} · {it.name}</option>)}
+      </select></label>}
+      <Entry key={JSON.stringify([index,tracked?.id,texts[index]])} item={item} text={texts[index]} tracked={tracked} save={save}/></>:
+      !hub&&<p>Paste your own identified rare in New rare above. Demo items cannot be recorded. Your ledger is available below.</p>}
+    {!hub?<HistoryImport rows={rows} save={batch=>write(a=>{
       if(a.length+batch.length>500)throw Error("Not enough ledger space.");
       if(batch.some(r=>duplicate(a,r)))throw Error("Ledger changed. Review the preview again.");
       return [...batch,...a];
-    })}/>
-    <section className={box}>
+    })}/>:<a href="/tools/rare-gear#import-sales" className="inline-block text-cyan-200 underline">Import completed sales →</a>}
+    <section id="ledger" className={box+" scroll-mt-24"}>
       <h3 className="text-lg font-bold text-white">Private sales ledger · {rows.length}/500</h3>
       <p>Saved on this device only unless you share a report. Withdraw before clearing browser data. <a className="underline" href="/privacy">Privacy</a></p>
       {error&&<p role="alert" className="text-amber-200">{error}</p>}
       {rows.length>0&&<details><summary className="cursor-pointer text-cyan-200">Daily proceeds (UTC)</summary>
         {daily(rows).map(([k,v])=><p key={k} className="break-words">{k} · {v}</p>)}</details>}
-      {rows.map(r=><article key={r.id} className="space-y-2 border-t border-zinc-700 pt-3 break-words">
+      <label className="block"><input type="checkbox" checked={pending} onChange={e=>filter(e.target.checked)}/> Ready to share only ({rows.filter(r=>eligible(r)).length})</label>
+      <p>Each confirmed sale helps players compare similar gear. Sharing is optional. Only the last 30 UTC days count.</p>
+      {rows.filter(r=>!pending||eligible(r)).map(r=><article key={r.id} className="space-y-2 border-t border-zinc-700 pt-3 break-words">
         <h4 className="font-bold text-white">{r.name} · {r.amount} {r.unit}</h4>
         <p>{r.day} · {r.league} · {r.base} · {r.shared?"Shared":r.receipt?"Share unconfirmed":"Private"}</p>
-        {r.unlinked?<p>Imported · private only. To attach rolls, paste this rare above and check its name.</p>:
+        {r.unlinked?<p>Imported · private only. {hub?"Open the matching saved item via Price / record sale to attach rolls.":"To attach rolls, paste this rare above and check its name."}</p>:
         <details><summary className="cursor-pointer">{rolls(r)||"Item lines"}</summary>{r.mods.map((m,i)=><p key={i}>{m}</p>)}</details>}
         <div className="flex flex-wrap gap-2">
-          {r.unlinked&&item&&item.name.toLowerCase()===r.name.toLowerCase()&&<button className={btn} disabled={busy} onClick={()=>{
+          {r.unlinked&&item&&(!tracked||tracked.league.toLowerCase()===r.league.toLowerCase())&&item.name.toLowerCase()===r.name.toLowerCase()&&<button className={btn} disabled={busy} onClick={()=>{
             if(!confirm("Confirm this is the sold "+item.name+" ("+item.base+") with these rolls: "+rolls(item)+"?"))return;
-            try{update(r,{unlinked:false,base:item.base,slot:item.slot,values:item.values,mods:[...item.counted,...item.other]})}catch(e){E(msg(e))}
+            try{update(r,{gearId:linkSale(localStorage,texts[index],r.league,tracked?.id),unlinked:false,base:item.base,slot:item.slot,values:item.values,mods:[...item.counted,...item.other]})}catch(e){E(msg(e))}
           }}>Attach {item.base}</button>}
-          {!r.unlinked&&!r.shared&&<button className={btn} disabled={busy} onClick={()=>share(r)}>{r.receipt?"Retry share":"Share report"}</button>}
+          {(eligible(r)||(!r.shared&&r.receipt))&&<button className={btn} disabled={busy} onClick={()=>share(r)}>{r.receipt?"Retry share":"Share report"}</button>}
           {r.receipt&&<button className={btn} disabled={busy} onClick={()=>share(r,true)}>Withdraw</button>}
           {!r.shared&&<button className={btn} disabled={busy} onClick={()=>{
             if(!confirm(r.receipt?"This loses the receipt for an unconfirmed report. Withdraw first if the request may have reached the server. Delete locally?":"Delete this private record?"))return;

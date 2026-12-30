@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import {keys,labels,format,review,recommend,type Key,type Input} from "@/lib/rareAdvisor";
+import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
 
 const blank:Input={candidate:"",current:"",cost:""};
 const example=(name:string,life:number,fire:number)=>[
@@ -20,18 +20,21 @@ function inspect(row:Input,focus:Key,budget:string){
 export function RareAdvisor(){
   const [rows,setRows]=useState<Input[]>([blank]);
   const [budget,setBudget]=useState("");
+  const [minimum,setMinimum]=useState("");
   const [focus,setFocus]=useState<Key>("Life");
   const checks=rows.map(row=>inspect(row,focus,budget));
   const best=recommend(checks.flatMap(c=>c.result?[c.result]:[]));
   const update=(i:number,patch:Partial<Input>)=>setRows(rows.map((row,j)=>i===j?{...row,...patch}:row));
   return <div className="my-6 space-y-5 text-sm text-zinc-300">
     <div className="grid gap-4 rounded-xl border border-zinc-700 bg-zinc-900 p-5 sm:grid-cols-3">
-      <label>Upgrade priority<select className={field} value={focus} onChange={e=>setFocus(e.target.value as Key)}>
+      <label>Upgrade priority<select className={field} value={focus} onChange={e=>{setFocus(e.target.value as Key);setMinimum("")}}>
         {keys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
       <label>Budget for one swap (ex)<input className={field} inputMode="decimal" placeholder="e.g. 30" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
-      <div className="flex items-end gap-2">
-        {rows.every(r=>!r.candidate&&!r.current&&!r.cost)&&!budget&&<button className={button} onClick={()=>{setRows(samples);setBudget("30");setFocus("Life")}}>Try sample</button>}
-        <button className={button} onClick={()=>{setRows([blank]);setBudget("");setFocus("Life")}}>Reset all</button>
+      <label>Keep minimum · {labels[focus]}<input className={field} inputMode="decimal" placeholder="Optional item roll" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
+      <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
+        <p className="mr-auto max-w-md">The minimum applies to the new item alone. It does not change the budget ranking. A low priority never means safe to discard.</p>
+        {rows.every(r=>!r.candidate&&!r.current&&!r.cost)&&!budget&&!minimum&&<button className={button} onClick={()=>{setRows(samples);setBudget("30");setFocus("Life")}}>Try sample</button>}
+        <button className={button} onClick={()=>{setRows([blank]);setBudget("");setMinimum("");setFocus("Life")}}>Reset all</button>
       </div>
     </div>
     <section className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-5" aria-live="polite">
@@ -43,6 +46,7 @@ export function RareAdvisor(){
     </section>
     {rows.map((row,i)=>{
       const {result,error}=checks[i],item=result?.item,cmp=result?.comparison;
+      const verdict=result&&keepVerdict(result,focus,minimum);
       return <section key={i} className="rounded-xl border border-zinc-700 bg-zinc-900/60 p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-white">Candidate #{i+1}</h2>
           {rows.length>1&&<button className={button} onClick={()=>setRows(rows.filter((_,j)=>j!==i))}>Remove #{i+1}</button>}</div>
@@ -55,7 +59,11 @@ export function RareAdvisor(){
         {item&&<div className="mt-5 space-y-3 break-words border-t border-zinc-700 pt-4">
           <h3 className="text-xl font-bold text-amber-200">{item.name} · {item.base}</h3>
           <div className="flex flex-wrap gap-2">{keys.filter(k=>item.values[k]).map(k=><span key={k} className="rounded bg-zinc-800 px-3 py-2">{labels[k]} {format(k,item.values[k])}</span>)}</div>
-          <h4 className="font-bold text-cyan-200">{item.signals.length?"Worth checking against similar listings":"Limited signals · review manually"}</h4>
+          {verdict&&<div className="space-y-2 rounded-lg border border-cyan-200/25 bg-cyan-200/5 p-4" aria-live="polite">
+            <h4 className="text-lg font-bold text-cyan-200">{verdict.title}</h4>
+            <p>{verdict.reason}</p>
+            {!!(item.other.length||cmp?.current.other.length)&&<p className="text-amber-200">Check unscored lines below before acting.</p>}
+          </div>}
           {item.signals.map(s=><p key={s}>{s}</p>)}
           <p>Compare {item.base} listings in your league with similar {item.positive.map(k=>labels[k]).join(", ")||"modifiers"}. No sale price inferred.</p>
           <details><summary className="cursor-pointer py-2">Counted lines ({item.counted.length})</summary>{item.counted.map((l,j)=><p key={j}>{l}</p>)}</details>

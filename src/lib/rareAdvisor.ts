@@ -64,3 +64,32 @@ export function recommend(results:ReturnType<typeof review>[]){
   return results.filter(r=>r.comparison?.status==="Eligible").sort((a,b)=>
     b.comparison!.gain-a.comparison!.gain || a.comparison!.price!-b.comparison!.price!)[0];
 }
+
+// 保留判断只看物品本身和同部位差异，购买预算由升级排序单独处理。
+export function keepVerdict({item,comparison}:ReturnType<typeof review>,focus:Key,minimum:string){
+  const v=item.values;
+  const manual=(reason:string)=>({title:"Review manually",reason});
+  const check=(reason:string)=>({title:"Price-check before deciding",reason});
+  const keep=(reason:string)=>({title:"Keep for your build",reason});
+  const low=(reason:string)=>({title:"Lower priority for your build",reason});
+  if(!item.counted.length || comparison?.status==="Insufficient tracked stats")
+    return manual("Too few recognized stats. Check the full tooltip before deciding.");
+  if(minimum && (!/^\d{1,7}(\.\d{1,3})?$/.test(minimum)||Number(minimum)<=0))
+    return manual("Enter a positive minimum or clear the field.");
+  const losses=comparison?.changes.filter(c=>c.n<0)??[];
+  if(losses.length) return manual("Replacing your item costs "+losses.map(c=>format(c.k,c.n)+" "+labels[c.k]).join(", ")+". Check your character before swapping.");
+  if(keys.some(k=>v[k]<0)) return manual("This item has a negative stat. Check whether your build can absorb it.");
+  const target=labels[focus]+" "+format(focus,v[focus]);
+  const meets=!minimum||v[focus]>=Number(minimum);
+  const gap=meets?"":target+" falls short of your minimum by "+format(focus,Number(minimum)-v[focus]).replace(/^\+/,"")+". ";
+  if(meets && comparison && comparison.gain>0)
+    return keep(format(focus,comparison.gain)+" "+labels[focus]+" over your equipped item without losing tracked stats.");
+  if(meets && minimum && !comparison) return keep(target+" meets your minimum. Compare your equipped item before swapping.");
+  const res=[v.Fire,v.Cold,v.Lightning,v.Chaos].filter(n=>n>0);
+  if(v.Life>0 && res.length) return check(gap+"Life and resistance on one item can free up another slot.");
+  if(v.Speed>0||v.DPS>0||res.length>=2)
+    return check(gap+"Compare similar rolls on the same base in your league.");
+  if(item.other.length||comparison?.current.other.length) return manual(gap+"Unscored lines may change the decision. Inspect them below.");
+  if(!meets||comparison) return low(gap||"No gain in "+labels[focus]+". It may still suit another build.");
+  return manual("Set a minimum or add your equipped rare to judge this drop against your build.");
+}

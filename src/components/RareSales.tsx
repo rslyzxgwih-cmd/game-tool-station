@@ -189,6 +189,7 @@ export function RareSales({items,texts,hub=false,tracked:active,resume}:{items:(
   function update(r:Sale,patch:Partial<Sale>){
     write(a=>{
       if(!a.some(x=>x.id===r.id&&x.receipt===r.receipt&&x.unlinked===r.unlinked&&!!x.shared===!!r.shared))throw Error("Ledger changed. Refresh first.");
+      if("cost" in patch&&a.find(x=>x.id===r.id)?.cost!==r.cost)throw Error("Cost changed. Refresh first.");
       return a.map(x=>x.id===r.id?{...x,...patch}:x);
     });
   }
@@ -237,6 +238,20 @@ export function RareSales({items,texts,hub=false,tracked:active,resume}:{items:(
       <p>Each confirmed sale helps players compare similar gear. Sharing is optional. Only the last 30 UTC days count.</p>
       {rows.filter(r=>!pending||eligible(r)).map(r=><article key={r.id} className="space-y-2 border-t border-zinc-700 pt-3 break-words">
         <h4 className="font-bold text-white">{r.name} · {r.amount} {r.unit}</h4>
+        <details key={String(r.cost)}>
+          <summary className="cursor-pointer text-cyan-200">{r.cost===undefined?"Add cost to track profit":"Cost "+r.cost+" · Profit "+(Math.round((r.amount-r.cost)*1000)/1000)+" "+r.unit+" · Edit"}</summary>
+          <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={e=>{
+            e.preventDefault();
+            const raw=String(new FormData(e.currentTarget).get("cost")??"").trim();
+            const cost=raw===""?undefined:/^0(?:\.0{1,3})?$/.test(raw)?0:price(raw);
+            if(cost===null){E("Cost must be non-negative with up to 7 whole digits and 3 decimals.");return}
+            try{update(r,{cost})}catch(err){E(msg(err))}
+          }}>
+            <label>Total cost · {r.unit}<input name="cost" inputMode="decimal" className={input} defaultValue={r.cost} placeholder="Unknown"/></label>
+            <button disabled={busy} className={btn}>Save cost</button>
+          </form>
+          <p>Include crafting costs in the sale currency. Use 0 for a free drop or leave blank for unknown. Cost stays private.</p>
+        </details>
         <p>{r.day} · {r.league} · {r.base} · {r.shared?"Shared":r.receipt?"Share unconfirmed":"Private"}</p>
         {r.unlinked?<p>Imported · private only. {hub?"Open the matching saved item via Price / record sale to attach rolls.":"To attach rolls, paste this rare above and check its name."}</p>:
         <details><summary className="cursor-pointer">{rolls(r)||"Item lines"}</summary>{r.mods.map((m,i)=><p key={i}>{m}</p>)}</details>}

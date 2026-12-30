@@ -44,7 +44,7 @@ export function useGear(key:string){
 type Store=ReturnType<typeof useGear>;
 export function GearEditor({store,id,name}:{store:Store;id:number;name:string}){
   const current=store.gear?.find(x=>x.id===id);
-  const [draft,edit]=useState<{qty:string;paid:string;before?:Owned}>();
+  const [draft,edit]=useState<{qty:string;paid:string;sell:string;before?:Owned}>();
   const [remove,confirm]=useState(false);
   if(!store.gear)return null;
   if(remove && current)return <div className="flex flex-wrap items-center gap-2">
@@ -53,16 +53,17 @@ export function GearEditor({store,id,name}:{store:Store;id:number;name:string}){
     <button type="button" className={action} onClick={()=>confirm(false)}>Cancel</button>
   </div>;
   if(!draft)return <button type="button" className={action} aria-label={(current?"Edit owned ":"Record owned ")+name}
-    onClick={()=>edit({qty:String(current?.qty??1),paid:current?.paid??"",before:current})}>
+    onClick={()=>edit({qty:String(current?.qty??1),paid:current?.paid??"",sell:current?.sell??"",before:current})}>
     {current?"Owned × "+current.qty+" · Edit":"Record as owned"}</button>;
-  const next={id,name,qty:Number(draft.qty),paid:draft.paid.trim()};
+  const next={id,name,qty:Number(draft.qty),paid:draft.paid.trim(),sell:draft.sell.trim()||undefined};
   const valid=/^[1-9][0-9]{0,2}$/.test(draft.qty) && validGear(next);
   return <div className="w-full rounded border border-zinc-700 p-3">
     <div className="grid gap-3 sm:grid-cols-2">
       <label>Quantity<input className={field} inputMode="numeric" maxLength={3} value={draft.qty} onChange={e=>edit({...draft,qty:e.target.value})}/></label>
       <label>Average paid per item (ex)<input className={field} inputMode="decimal" placeholder="Unknown" maxLength={14} value={draft.paid} onChange={e=>edit({...draft,paid:e.target.value})}/></label>
+      <label>Sell alert at or above (ex each)<input className={field} inputMode="decimal" placeholder="Optional" maxLength={14} value={draft.sell} onChange={e=>edit({...draft,sell:e.target.value})}/></label>
     </div>
-    <p className="my-2">{valid?"Enter total copies owned. Leave price blank for unknown or use 0 for a drop.":"Use 1–999 copies and an optional non-negative cost with up to 9 whole digits and 4 decimals."}</p>
+    <p className="my-2">{valid?"Leave cost blank for unknown or use 0 for a drop. Clear the sell price to disable its alert.":"Use 1–999 copies, non-negative cost and a positive target if set. Up to 9 whole digits and 4 decimals."}</p>
     <div className="flex flex-wrap gap-2">
       <button type="button" disabled={!valid} className={action+" disabled:opacity-40"} onClick={()=>{if(store.save(next,draft.before))edit(undefined)}}>Save gear</button>
       <button type="button" className={action} onClick={()=>edit(undefined)}>Cancel</button>

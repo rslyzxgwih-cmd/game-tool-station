@@ -9,6 +9,7 @@ import {analyze} from "@/lib/rareAdvisor";
 import {dayNow,ledgerKey,readSales,rolls,type Sale} from "@/lib/rareSales";
 import {changeGear,eligible,readHub,hubKey,resumeKey,statuses,type Stage,type Tracked} from "@/lib/gearHub";
 import {RareSales} from "./RareSales";
+import {Portfolio} from "./Portfolio";
 
 const button="rounded-lg border border-zinc-600 px-3 py-2 hover:border-amber-200";
 const card="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4";
@@ -72,6 +73,7 @@ export function GearHub(){
     <nav className="grid gap-2 sm:grid-cols-3">{links.map(([title,path,detail])=>
       <a key={path} className={card+" hover:border-cyan-300"} href={"/tools/"+path}>
         <strong className="mb-1 block text-base text-cyan-200">{title} ↗</strong>{detail}</a>)}</nav>
+    <Portfolio sales={sales}/>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-bold text-white">Saved rares · {list.length}/100</h2>
       <a href="#ledger" className="text-cyan-200 underline">Sales ledger ({sales.length}) · {sales.filter(s=>eligible(s)).length} ready to share ↓</a>

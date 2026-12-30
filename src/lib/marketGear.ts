@@ -1,13 +1,14 @@
 import type { Quote } from "./market";
-import { stale } from "./marketBudget";
+import { positive,stale } from "./marketBudget";
 
-export type Owned={id:number;name:string;qty:number;paid:string};
+export type Owned={id:number;name:string;qty:number;paid:string;sell?:string};
 export const gearKey=(league:string,group:string)=>"poe2-market-gear-v1:"+JSON.stringify([league,group]);
 
 export function validGear(item:Owned){
   return !!item && Number.isSafeInteger(item.id) && item.id>0 &&
     typeof item.name==="string" && !!item.name.trim() && item.name.length<=180 &&
     Number.isInteger(item.qty) && item.qty>=1 && item.qty<=999 &&
+    (item.sell===undefined||positive(item.sell)) &&
     typeof item.paid==="string" && (item.paid==="" || /^\d{1,9}(\.\d{1,4})?$/.test(item.paid));
 }
 

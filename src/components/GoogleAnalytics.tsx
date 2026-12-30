@@ -22,7 +22,7 @@ declare global {
 }
 
 let configured: string | undefined;
-const rareEvents=["rare_tool_open","rare_return_visit","rare_item_analyzed","rare_upgrade_compared",
+const rareEvents=["portfolio_open","portfolio_return","portfolio_refresh","rare_tool_open","rare_return_visit","rare_item_analyzed","rare_upgrade_compared",
   "rare_trade_open","rare_ocr_success","rare_ocr_failed","rare_sales_import","rare_sale_saved",
   "rare_sale_shared","rare_lookup_match","rare_lookup_empty","rare_gear_saved","rare_gear_resumed","rare_gear_listed"] as const;
 

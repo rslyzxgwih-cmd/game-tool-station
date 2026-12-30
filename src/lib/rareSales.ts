@@ -8,7 +8,7 @@ export const ledgerKey="poe2-rare-sales-v1";
 export type Sale={
   id:string;name:string;base:string;slot:string;league:string;unit:Unit;
   amount:number;day:string;values:Record<Key,number>;mods:string[];
-  receipt?:string;shared?:boolean;unlinked?:boolean;gearId?:string;
+  receipt?:string;shared?:boolean;unlinked?:boolean;gearId?:string;cost?:number;
 };
 export const dayNow=()=>new Date().toISOString().slice(0,10);
 export function validDay(day:string){
@@ -54,6 +54,7 @@ export function readSales(text:string|null):Sale[]{
   if(!Array.isArray(a)||a.length>500||!a.every(s=>s&&typeof s.id==="string"&&
     [s.name,s.base,s.slot,s.league].every(v=>typeof v==="string"&&v.trim())&&
     validDay(s.day)&&units.includes(s.unit)&&typeof s.amount==="number"&&price(String(s.amount))&&
+    (s.cost===undefined||typeof s.cost==="number"&&(s.cost===0||price(String(s.cost))!==null))&&
     keys.every(k=>Number.isFinite(s.values?.[k]))&&Array.isArray(s.mods)&&s.mods.every((m:unknown)=>typeof m==="string")&&
     (s.receipt===undefined||typeof s.receipt==="string"&&/^[0-9a-f-]{36}$/.test(s.receipt))))
     throw Error("Invalid ledger. Back up browser data before editing.");

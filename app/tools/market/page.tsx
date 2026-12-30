@@ -21,6 +21,8 @@ export default function MarketPage(){
       <h1 className="mt-4 text-3xl font-black sm:text-5xl">POE2 Unique Item Price Checker</h1>
       <Link href="/tools/rare-gear" className="inline-flex min-h-12 items-center rounded-lg border border-amber-300/50 px-5 py-3 font-bold text-amber-200 hover:bg-amber-300/10">Analyze rare gear →</Link>
       <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Pick a league and item group, then search for a unique. Enter an offer to compare it with each item’s latest dated price from <a className="underline" href="https://poe2scout.com/">POE2 Scout</a>. Check the date before trading.</p>
+      <Link className="inline-block py-3 font-bold text-cyan-200 underline" href="/tools/my-gear#portfolio">Price alerts &amp; portfolio →</Link>
+      <p className="text-sm text-zinc-400">Watch an item for a buy target. Record it as owned to set a sell target. Check both in My gear.</p>
       <Market/>
       <div className="grid gap-6 border-t border-zinc-700 pt-6 text-sm leading-6 text-zinc-300 md:grid-cols-2">
         <section><h2 className="text-lg font-bold text-white">Reading a price gap</h2>

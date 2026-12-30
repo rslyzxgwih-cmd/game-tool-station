@@ -11,6 +11,8 @@ export default function Page() {
   return <InfoPage title="Privacy and cookies">
     <p>Updated 30 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Rare gear sales</h2>
+    <p>With analytics enabled, we count portfolio opens, later-day visits and manual price refreshes without portfolio details. Turning analytics off clears the last UTC visit date stored under poe2-portfolio-visit-v1.</p>
+    <p>My gear checks daily reference prices for the selected saved market league and categories on opening and while visible. Buy targets, optional sell targets on owned items, quantities and costs stay in this browser. Edit owned gear to remove a sell target. Clear a sale’s cost in the ledger to remove it. Costs are never included in community reports.</p>
     <p>Compare again passes a random saved item ID through session storage (poe2-gear-resume-v1). The analyzer clears it on opening.</p>
     <p>My gear reads your local planner, weapons, market lists and sales. Save to My gear keeps up to 100 rare tooltips, leagues, stages, dates and random IDs under poe2-gear-hub-v1. A matching sale links by local ID. Remove a saved item separately from its ledger entry. With analytics enabled we count saves, listings and reopened items without their details.</p>
     <p>Optional history keeps eight pasted tooltips with the active planner name on this device under poe2-rare-history-v1. Switch history off to remove them. Remember league &amp; currency saves defaults under poe2-rare-defaults-v1 until you choose Forget defaults. These choices are separate from analytics and your sales ledger.</p>

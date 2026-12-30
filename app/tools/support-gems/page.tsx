@@ -34,6 +34,7 @@ export default function SupportGemsPage() {
     <div className="mx-auto max-w-6xl">
       <p className="text-xs font-bold uppercase tracking-[.2em] text-amber-200">Path of Exile 2 · Skill planner</p>
       <h1 className="mt-2 text-3xl font-black sm:text-5xl">Support Gem Finder</h1>
+      <Link href="/tools/rare-gear" className="inline-flex min-h-12 items-center rounded-lg border border-amber-300/50 px-5 py-3 font-bold text-amber-200 hover:bg-amber-300/10">Analyze rare gear →</Link>
       <p className="mt-3 max-w-3xl text-zinc-300">Compare skills side by side or work backwards from a support gem. Paste item text to compare attributes and resistances, check skill requirements and save gear loadouts. Review swap risks, plan your level route and copy missing supports.</p>
       <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-cyan-200 underline" href="/tools/weapon-dps">Compare weapon DPS →</Link>
       <Link className="ml-3 text-cyan-200 underline" href="/tools/market">Check unique prices →</Link>

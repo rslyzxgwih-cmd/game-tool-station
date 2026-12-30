@@ -1,0 +1,32 @@
+const assert=require("node:assert/strict");
+const ts=require("typescript");
+require.extensions[".ts"]=(m,file)=>m._compile(ts.transpileModule(require("node:fs").readFileSync(file,"utf8"),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}
+}).outputText,file);
+const {analyze,review,recommend}=require("../src/lib/rareAdvisor.ts");
+const ring=(life,fire)=>"Item Class: Rings\r\nRarity: Rare\r\nGold Coil\r\nRuby Ring\r\n--------\r\n+"+life+" to maximum Life\r\n+"+fire+"% to Fire Resistance";
+const raw=ring(50,20);
+const a=analyze(raw+"\n+10% to all Elemental Resistances\n+8 to all Attributes\n+3 to Strength\n+20 to maximum Life while moving\n10% increased Movement Speed");
+assert.deepEqual(a.values,{Life:50,Fire:30,Cold:10,Lightning:10,Chaos:0,Speed:10,Str:11,Dex:8,Int:8,DPS:0});
+assert.equal(a.other.length,1);
+assert.equal(a.counted.length,6);
+assert.throws(()=>analyze(raw+"\n"+raw),/Multiple/);
+assert.throws(()=>analyze(raw.replace("Rare","Unique")),/English rare/);
+assert.throws(()=>analyze(raw+"\nUnidentified"),/Identify/);
+assert.throws(()=>analyze("a".repeat(16001)),/long/);
+const weapon="Item Class: Bows\nRarity: Rare\nDoom Shot\nShortbow\n--------\nPhysical Damage: 100-200 (augmented)\nAttacks per Second: 1.50\n100% increased Physical Damage";
+assert.equal(analyze(weapon).values.DPS,225);
+const check=(candidate,cost="10",budget="20")=>review({current:raw,candidate,cost},"Life",budget);
+assert.throws(()=>check(weapon),/same item class/);
+const loss=check(ring(100,10)),over=check(ring(105,20),"21"),gain=check(ring(80,20));
+assert.equal(loss.comparison.status,"Review losses");
+assert.equal(over.comparison.status,"Over budget");
+assert.equal(check(raw).comparison.status,"No target gain");
+assert.equal(check(raw,"-2").comparison.status,"Enter a price");
+assert.equal(check(raw,"2","").comparison.status,"Enter a budget");
+assert.equal(recommend([loss,over]),undefined);
+assert.equal(review({candidate:raw,current:raw.split("--------")[0],cost:"1"},"Life","5").comparison.status,"Insufficient tracked stats");
+assert.equal(recommend([loss,over,gain]),gain);
+assert.equal(recommend([gain,check(ring(80,20),"0")]).comparison.price,0);
+assert.equal(recommend([gain,check(ring(90,20),"20")]).comparison.gain,40);
+console.log("稀有装备解析、价值信号与升级排序检查通过");

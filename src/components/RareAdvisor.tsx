@@ -1,0 +1,71 @@
+"use client";
+import {useState} from "react";
+import {keys,labels,format,review,recommend,type Key,type Input} from "@/lib/rareAdvisor";
+
+const blank:Input={candidate:"",current:"",cost:""};
+const example=(name:string,life:number,fire:number)=>[
+  "Item Class: Rings","Rarity: Rare",name,"Ruby Ring","--------","Item Level: 72","--------",
+  "+"+life+" to maximum Life","+"+fire+"% to Fire Resistance","+12 to Strength"
+].join("\n");
+const samples=[{candidate:example("Ember Coil",95,32),current:example("Quiet Coil",50,30),cost:"18"},
+  {candidate:example("Ash Band",110,15),current:example("Quiet Coil",50,30),cost:"12"}];
+const field="mt-2 block w-full rounded-lg border border-zinc-600 bg-black/50 p-3 text-base text-white focus:border-amber-300";
+const button="rounded-lg border border-zinc-600 px-4 py-3 text-sm font-bold hover:border-amber-300";
+function inspect(row:Input,focus:Key,budget:string){
+  if(!row.candidate.trim()) return {};
+  try{return {result:review(row,focus,budget)}}
+  catch(e){return {error:e instanceof Error?e.message:"Check the item text."}}
+}
+
+export function RareAdvisor(){
+  const [rows,setRows]=useState<Input[]>([blank]);
+  const [budget,setBudget]=useState("");
+  const [focus,setFocus]=useState<Key>("Life");
+  const checks=rows.map(row=>inspect(row,focus,budget));
+  const best=recommend(checks.flatMap(c=>c.result?[c.result]:[]));
+  const update=(i:number,patch:Partial<Input>)=>setRows(rows.map((row,j)=>i===j?{...row,...patch}:row));
+  return <div className="my-6 space-y-5 text-sm text-zinc-300">
+    <div className="grid gap-4 rounded-xl border border-zinc-700 bg-zinc-900 p-5 sm:grid-cols-3">
+      <label>Upgrade priority<select className={field} value={focus} onChange={e=>setFocus(e.target.value as Key)}>
+        {keys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
+      <label>Budget for one swap (ex)<input className={field} inputMode="decimal" placeholder="e.g. 30" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
+      <div className="flex items-end gap-2">
+        {rows.every(r=>!r.candidate&&!r.current&&!r.cost)&&!budget&&<button className={button} onClick={()=>{setRows(samples);setBudget("30");setFocus("Life")}}>Try sample</button>}
+        <button className={button} onClick={()=>{setRows([blank]);setBudget("");setFocus("Life")}}>Reset all</button>
+      </div>
+    </div>
+    <section className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-5" aria-live="polite">
+      <h2 className="text-xs font-bold uppercase tracking-widest text-amber-200">Next upgrade</h2>
+      <p className="my-2 break-words text-xl font-bold text-white">{best?.comparison?
+        "#"+(checks.findIndex(c=>c.result===best)+1)+" · "+best.item.name+" · "+format(focus,best.comparison.gain)+" "+labels[focus]+" for "+best.comparison.price+" ex":
+        checks.some(c=>c.result?.comparison)?"No clear upgrade yet. Check losses, prices and budget.":"Paste a drop to start. Add your equipped rare and price to compare."}</p>
+      <p>Largest gain in your priority within budget, then lowest price. Any loss in tracked stats excludes a swap. Check unscored lines and requirements before buying.</p>
+    </section>
+    {rows.map((row,i)=>{
+      const {result,error}=checks[i],item=result?.item,cmp=result?.comparison;
+      return <section key={i} className="rounded-xl border border-zinc-700 bg-zinc-900/60 p-4 sm:p-6">
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-white">Candidate #{i+1}</h2>
+          {rows.length>1&&<button className={button} onClick={()=>setRows(rows.filter((_,j)=>j!==i))}>Remove #{i+1}</button>}</div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label>New rare<textarea spellCheck={false} className={field+" font-mono"} rows={5} placeholder={"Item Class: Rings\nRarity: Rare\n…"} value={row.candidate} onChange={e=>update(i,{candidate:e.target.value})}/></label>
+          <label>Equipped rare · optional<textarea spellCheck={false} className={field+" font-mono"} rows={5} placeholder="Same item class" value={row.current} onChange={e=>update(i,{current:e.target.value})}/></label>
+        </div>
+        <label className="mt-3 block max-w-xs">Asking price (ex)<input inputMode="decimal" placeholder="0 for a drop" className={field} value={row.cost} onChange={e=>update(i,{cost:e.target.value})}/></label>
+        {error&&<p role="alert" className="mt-4 text-rose-300">{error}</p>}
+        {item&&<div className="mt-5 space-y-3 break-words border-t border-zinc-700 pt-4">
+          <h3 className="text-xl font-bold text-amber-200">{item.name} · {item.base}</h3>
+          <div className="flex flex-wrap gap-2">{keys.filter(k=>item.values[k]).map(k=><span key={k} className="rounded bg-zinc-800 px-3 py-2">{labels[k]} {format(k,item.values[k])}</span>)}</div>
+          <h4 className="font-bold text-cyan-200">{item.signals.length?"Worth checking against similar listings":"Limited signals · review manually"}</h4>
+          {item.signals.map(s=><p key={s}>{s}</p>)}
+          <p>Compare {item.base} listings in your league with similar {item.positive.map(k=>labels[k]).join(", ")||"modifiers"}. No sale price inferred.</p>
+          <details><summary className="cursor-pointer py-2">Counted lines ({item.counted.length})</summary>{item.counted.map((l,j)=><p key={j}>{l}</p>)}</details>
+          {[item,...(cmp?[cmp.current]:[])].map((it,j)=><details key={j}><summary className="cursor-pointer py-2">{j?"Equipped":"New"} · outside the model ({it.other.length})</summary>{it.other.map((l,n)=><p key={n}>{l}</p>)}</details>)}
+          {cmp&&<div className="rounded-lg bg-black/40 p-4"><h4 className="font-bold text-white">{cmp.status} · replacing {cmp.current.name}</h4>
+            {cmp.changes.map(({k,n})=><p className={n<0?"text-rose-300":"text-emerald-300"} key={k}>{labels[k]} {format(k,n)}</p>)}
+            {!cmp.changes.length&&<p>No tracked changes.</p>}</div>}
+        </div>}
+      </section>
+    })}
+    {rows.length<5&&<button className={button} onClick={()=>setRows([...rows,blank])}>+ Compare another swap</button>}
+  </div>
+}

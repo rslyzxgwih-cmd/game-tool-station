@@ -1,0 +1,33 @@
+import Link from "next/link";
+import {RareAdvisor} from "@/components/RareAdvisor";
+import {JsonLd} from "@/components/JsonLd";
+import {absoluteUrl} from "@/lib/seo";
+
+const path="/tools/rare-gear";
+export const metadata={
+  title:"POE2 Rare Gear Analyzer",
+  description:"Paste a rare item to inspect modifiers, identify trade comparisons and rank up to five gear swaps by budget and stat gains.",
+  alternates:{canonical:path}
+};
+
+export default function Page(){
+  return <main className="min-h-screen bg-[#08090b] px-4 py-10 text-zinc-100">
+    <JsonLd data={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
+      {"@type":"ListItem",position:1,name:"Home",item:absoluteUrl("/")},
+      {"@type":"ListItem",position:2,name:"Rare Gear Analyzer",item:absoluteUrl(path)}
+    ]}}/>
+    <div className="mx-auto max-w-5xl">
+      <Link href="/" className="text-sm text-amber-200">← POE2 Starter Tools</Link>
+      <h1 className="mt-5 text-3xl font-black sm:text-5xl">POE2 Rare Gear Analyzer</h1>
+      <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Hover an identified rare in the English client and press Ctrl+C. Paste below to see what to price-check or compare up to five independent swaps. Inputs stay on this page and clear on refresh.</p>
+      <RareAdvisor/>
+      <h2 className="text-xl font-bold">What the comparison covers</h2>
+      <p className="my-3 max-w-3xl leading-7 text-zinc-300">Uses flat life, attributes, resistance points before caps, increased movement speed and displayed weapon DPS. It does not calculate skill damage, conditional effects, defence ratings or your character’s final stats. A rare with no matches can still be valuable. Compare actual listings before selling.</p>
+      <div className="flex flex-wrap gap-6 text-cyan-200 underline">
+        <Link href="/tools/support-gems">Check character requirements</Link>
+        <Link href="/tools/weapon-dps">Compare weapon damage</Link>
+        <Link href="/tools/market">Unique prices</Link>
+      </div>
+    </div>
+  </main>
+}

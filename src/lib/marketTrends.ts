@@ -1,5 +1,5 @@
 import type { Quote } from "./market";
-import { stale } from "./marketBudget";
+import { positive, stale } from "./marketBudget";
 
 export const dayMs=86400000;
 
@@ -46,4 +46,20 @@ export function chartPoints(points:Quote["points"]){
     y:high===low?40:72-64*(p.price-low)/(high-low),
     gap:i>0 && p.time-points[i-1].time>dayMs
   }));
+}
+
+export function watchSubtotal(rows:Quote[],targets:Record<number,string>,now:number){
+  let priced=0, cost=0, capped=0, capUnits=0;
+  for(const row of rows){
+    const last=row.points.at(-1);
+    if(last && !stale(last.time,now) && last.price>0 && Number.isFinite(last.price)){
+      priced++;
+      cost+=last.price;
+    }
+    if(positive(targets[row.id])){
+      capped++;
+      capUnits+=Math.round(Number(targets[row.id])*10000);
+    }
+  }
+  return {priced,cost,capped,cap:capUnits/10000};
 }

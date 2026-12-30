@@ -1,6 +1,6 @@
 "use client";
 
-import { watchIds } from "@/lib/marketTrends";
+import { watchIds, watchSubtotal } from "@/lib/marketTrends";
 import { History, Movers } from "./MarketTrends";
 import { Converter } from "./MarketBudget";
 import { positive, targetState } from "@/lib/marketBudget";
@@ -130,6 +130,7 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
     setSaved(next);
     try{localStorage.setItem(key,JSON.stringify(next));setError(false)}catch{setError(true)}
   }
+  const subtotal=center?watchSubtotal(data.rows.filter(row=>saved.includes(row.id)),targets,Date.now()):null;
   const term=lookup(query);
   const rows=data.rows.filter(r=>((!center && !only) || saved.includes(r.id)) && (r.name+" "+r.base).toLowerCase().includes(term))
     .sort((a,b)=>Number(saved.includes(b.id))-Number(saved.includes(a.id)) || a.name.localeCompare(b.name));
@@ -147,6 +148,12 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
     </div>
     </>}
     {center && saved.length>rows.length && <p role="status">{saved.length-rows.length} saved items currently missing from this feed.</p>}
+    {subtotal && saved.length>0 && <div role="status" className="my-3 rounded border border-cyan-900 bg-cyan-950/20 p-3 text-sm">
+      <p className="font-bold text-cyan-100">Group estimate · one of each saved item</p>
+      <p>Recent prices ({subtotal.priced}/{saved.length}) · {subtotal.priced?price.format(subtotal.cost)+" ex":"Unavailable"}</p>
+      <p>Target prices ({subtotal.capped}/{saved.length}) · {subtotal.capped?subtotal.cap.toLocaleString("en-US",{maximumFractionDigits:4})+" ex":"No targets set"}</p>
+      <p className="text-zinc-400">Separate subtotals. Recent prices exclude missing quotes and those over 48 hours old. Targets include only valid entries for listed items.</p>
+    </div>}
     {!!hits.length && <p role="status" className="my-3 break-words text-emerald-300">At or below target in this group · {hits.map(r=>r.name).join(", ")}</p>}
     {targetError && <p role="alert">Target changes could not be saved in this browser.</p>}
     {error && <p role="alert">Browser storage is blocked. Changes last only in this view.</p>}

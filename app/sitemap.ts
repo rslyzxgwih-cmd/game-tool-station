@@ -153,7 +153,7 @@ const updated: Record<string, string> = {
   "/skills/ice-nova": "2026-12-19",
   "/about": "2026-12-27",
   "/privacy": "2026-12-29",
-  "/tools/market": "2026-12-29",
+  "/tools/market": "2026-12-30",
   "/tools/weapon-dps": "2026-12-29",
   "/tools/support-gems": "2026-12-29",
   "": "2026-12-29",

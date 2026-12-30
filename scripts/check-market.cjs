@@ -64,3 +64,8 @@ assert.deepEqual(chartPoints([]),[]);
 assert.deepEqual(watchIds('[12,12,"9",1.5,-2,null,5]'),[12,5]);
 assert.deepEqual(watchIds('broken'),[]);
 console.log("History, movers and watchlist checks passed");
+
+const {watchSubtotal}=require("../src/lib/marketTrends.ts");
+assert.deepEqual(watchSubtotal([trend(11,[3]),trend(12,[7,null,null,null]),trend(13,[])],{11:"0.1",12:"0.2",13:"bad",14:"99"},now),{priced:1,cost:3,capped:2,cap:0.3});
+assert.deepEqual(watchSubtotal(series,{},now+3*dayMs),{priced:0,cost:0,capped:0,cap:0});
+console.log("Watch subtotals passed");

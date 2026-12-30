@@ -2,6 +2,8 @@
 
 import { watchIds, watchSubtotal, shoppingNote } from "@/lib/marketTrends";
 import { History, Movers } from "./MarketTrends";
+import { gearKey,readGear } from "@/lib/marketGear";
+import { GearEditor,OwnedGroup,useGear } from "./MarketGear";
 import { Converter } from "./MarketBudget";
 import { positive, targetState } from "@/lib/marketBudget";
 import { useEffect, useState } from "react";
@@ -13,7 +15,8 @@ const price=new Intl.NumberFormat("en-US",{maximumSignificantDigits:5});
 const date=(time:number)=>new Date(time).toISOString().slice(0,10);
 
 export function Market(){
-  const [center,showCenter]=useState(false);
+  const [view,setView]=useState(0);
+  const center=view!==0;
   const [category,setCategory]=useState("weapon");
   const [league,setLeague]=useState("");
   const [data,setData]=useState<Snapshot>();
@@ -36,7 +39,7 @@ export function Market(){
   function reset(){setData(undefined);setFailed(false)}
   const active=league || data?.league || leagues[0];
   return <section className="my-8">
-    <div className="mb-4 flex flex-wrap gap-2">{["Browse prices","My watchlist · All groups"].map((label,i)=><button type="button" className={button+" aria-pressed:bg-amber-200/15"} aria-pressed={center===Boolean(i)} key={label} onClick={()=>showCenter(Boolean(i))}>{label}</button>)}</div>
+    <div className="mb-4 flex flex-wrap gap-2">{["Browse prices","My watchlist · All groups","My gear"].map((label,i)=><button type="button" className={button+" aria-pressed:bg-amber-200/15"} aria-pressed={view===i} key={label} onClick={()=>setView(i)}>{label}</button>)}</div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>League<select className={field} value={league || data?.league || leagues[0] || ""} onChange={e=>{reset();setLeague(e.target.value)}}>
         {!leagues.length && <option value="">Current league</option>}
@@ -47,16 +50,16 @@ export function Market(){
       </select></label>}
     </div>
     <div id="converter">{(league || data?.league || leagues[0]) && <Converter key={league || data?.league || leagues[0]} league={league || data?.league || leagues[0]}/>}</div>
-    {center && active ? <WatchCenter key={active} league={active} current={data}/> : failed ? <div role="alert" className="my-6">Prices unavailable for this selection. <button className={button} onClick={()=>{reset();setLeague("");retry(n=>n+1)}}>Retry current league</button> or <a className="underline" href="https://poe2scout.com/">visit POE2 Scout</a>.</div>
+    {center && active ? <WatchCenter key={active+":"+view} owned={view===2} league={active} current={data}/> : failed ? <div role="alert" className="my-6">Prices unavailable for this selection. <button className={button} onClick={()=>{reset();setLeague("");retry(n=>n+1)}}>Retry current league</button> or <a className="underline" href="https://poe2scout.com/">visit POE2 Scout</a>.</div>
       : data && !data.rows.length ? <p role="status" className="py-8">POE2 Scout has no items for this league and group. Try another selection.</p>
       : data ? <Results key={watchKey(data.league,data.category)} data={data}/> : <p role="status" className="py-8">Loading dated prices…</p>}
   </section>
 }
 
-function WatchCenter({league,current}:{league:string;current?:Snapshot}){
+function WatchCenter({league,current,owned}:{owned:boolean;league:string;current?:Snapshot}){
   const [groups]=useState(()=>{
     try{
-      return Object.keys(categories).filter(key=>watchIds(localStorage.getItem(watchKey(league,key))).length);
+      return Object.keys(categories).filter(key=>owned?readGear(localStorage.getItem(gearKey(league,key))).length:watchIds(localStorage.getItem(watchKey(league,key))).length);
     }catch{return null}
   });
   const [loaded,setLoaded]=useState<Record<string,Snapshot|null>>({});
@@ -76,17 +79,19 @@ function WatchCenter({league,current}:{league:string;current?:Snapshot}){
     }
     return ()=>controller.abort();
   },[league,current,groups,retry]);
-  if(!groups)return <p role="alert">Allow browser storage to see saved items across groups.</p>;
-  if(!groups.length)return <p role="status">No saved items for {league}. Choose Browse prices and select Watch to start.</p>;
+  if(!groups)return <p role="alert">Cannot read saved groups. Check browser storage. Existing records were left untouched.</p>;
+  if(!groups.length)return <p role="status">{owned?"No owned gear":"No saved items"} for {league}. Choose Browse prices and select Watch{owned?", then Record as owned":""} to start.</p>;
   return <section>
-    <h2 className="mb-2 text-xl font-bold">My watchlist · {league}</h2>
+    <h2 className="mb-2 text-xl font-bold">{owned?"My gear":"My watchlist"} · {league}</h2>
     <p className="text-sm text-zinc-300">Saved on this browser. Prices in Exalted Orbs, dates in UTC. Removing a watch clears its target.</p>
+    {owned && <p className="mt-2 text-sm text-cyan-100">Each group uses the latest quotes up to 48 hours old. Cost comparisons also require a recorded purchase price. One-day change uses the current quantity and consecutive daily quotes. Estimates ignore individual rolls. Removing a watch does not remove gear.</p>}
     {groups.map(category=>{
       const result=current?.category===category && current.league===league?current:loaded[category];
       return <section className="my-5" key={category}>
         <h3 className="mb-2 border-b border-amber-100/20 pb-2 font-bold text-amber-100">{categories[category as keyof typeof categories]}</h3>
+        {owned && <OwnedGroup storageKey={gearKey(league,category)} rows={result?.rows??[]}/>}
         {result===null?<p role="alert">Prices unavailable. <button className={button} onClick={()=>refresh(n=>n+1)}>Retry</button></p>
-          :result?<Results data={result} center/>:<p role="status">Loading watched prices…</p>}
+          :result?(owned?null:<Results data={result} center/>):<p role="status">Loading watched prices…</p>}
       </section>
     })}
   </section>;
@@ -94,6 +99,7 @@ function WatchCenter({league,current}:{league:string;current?:Snapshot}){
 
 function Results({data,center=false}:{data:Snapshot;center?:boolean}){
   const key=watchKey(data.league,data.category);
+  const inventory=useGear(gearKey(data.league,data.category));
   const [query,search]=useState("");
   const [only,setOnly]=useState(false);
   const [offer,setOffer]=useState("");
@@ -160,6 +166,7 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
       <p className="text-sm text-zinc-300">One of each matching item in this group. Select the text to copy it. Check current listings and rolls before buying.</p>
       <textarea readOnly aria-label="Shopping list for this group" rows={Math.min(8,hits.length+3)} className={field+" mb-3 text-sm"} onFocus={e=>e.currentTarget.select()} value={shoppingNote(hits,targets,data.league,Date.now())}/>
     </details>}
+    {inventory.error && <p role="alert">{inventory.error}</p>}
     {targetError && <p role="alert">Target changes could not be saved in this browser.</p>}
     {error && <p role="alert">Browser storage is blocked. Changes last only in this view.</p>}
     {center && !saved.length && <p>No saved items left in this group.</p>}
@@ -185,6 +192,7 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
         </div>
         <button className={button} aria-pressed={watched} aria-label={(watched?"Unwatch ":"Watch ")+row.name} onClick={()=>toggle(row.id)}>{watched?"★ Saved":"☆ Watch"}</button>
         {watched && <div className="flex flex-wrap items-center gap-3 text-sm sm:col-span-3">
+          <GearEditor store={inventory} id={row.id} name={row.name}/>
           <label>Target in ex<input aria-label={"Target in ex for "+row.name} className={field+" max-w-48"} inputMode="decimal" maxLength={14} placeholder="Optional" value={target} onChange={e=>changeTarget(row.id,e.target.value)}/></label>
           {target && <span role="status" className={status==="met"?"text-emerald-300":"text-amber-100"}>
             {status==="met"?"At or below target":status==="above"?"Above target":status==="review"?"Missing or old price. Check again later.":"Enter a positive target with up to 9 digits and 4 decimals. Invalid values are not saved."}

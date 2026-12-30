@@ -78,3 +78,26 @@ assert.match(note,/Item5 /);
 assert.doesNotMatch(note,/Item[234]/);
 assert.match(note,/total · 5 ex$/);
 assert.equal(shoppingNote(series,{},"Test",now),"");
+
+const {gearKey,readGear,validGear,gearReport}=require("../src/lib/marketGear.ts");
+assert.notEqual(gearKey("A","weapon"),gearKey("B","weapon"));
+assert.notEqual(gearKey("A","weapon"),gearKey("A","armour"));
+const owned=(id,paid,qty=1)=>({id,name:"Item"+id,qty,paid});
+const copy=owned(1,"2.5",2);
+assert.throws(()=>readGear(JSON.stringify([copy,copy])));
+assert.throws(()=>readGear("broken"));
+for(const q of [0,-1,0.5,1000])assert(!validGear(owned(2,"1",q)));
+for(const v of ["-1","1e5","NaN","1.12345"])assert(!validGear(owned(2,v)));
+const report=gearReport(readGear(JSON.stringify([copy,owned(2,"0"),owned(3,""),owned(4,"10"),owned(5,"3")])),
+ [trend(1,[2,4]),trend(2,[2]),trend(3,[1,null,5]),trend(4,[7,null,null,null])],now);
+assert.equal(report.units,6);
+assert.equal(report.priced,4);
+assert.equal(report.compared,3);
+assert.equal(report.value,15);
+assert.equal(report.difference,5);
+assert.equal(report.items[0].daily,4);
+assert.equal(report.items[2].daily,null);
+assert.equal(report.items[2].cost,null);
+assert.equal(gearReport([copy],[],now).value,null);
+assert.equal(gearReport([copy],[{...trend(1,[9]),name:"Different"}],now).value,null);
+console.log("Owned gear checks passed");

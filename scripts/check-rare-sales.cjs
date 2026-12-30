@@ -4,6 +4,7 @@ require.extensions[".ts"]=(m,file)=>m._compile(ts.transpileModule(require("node:
 }).outputText,file);
 const {createClient}=require("@libsql/client");
 const {analyze}=require("../src/lib/rareAdvisor.ts");
+const {previewSales}=require("../src/lib/saleImport.ts");
 const {asks,filters,saleHint,readSales,daily,dayNow,duplicate,groupDigest}=require("../src/lib/rareSales.ts");
 const {initPool,pool,poolConfig}=require("../src/lib/rarePool.ts");
 const prod={VERCEL:"1",VERCEL_ENV:"production",RARE_TURSO_DATABASE_URL:"libsql://poe2-rare-sales-prod-vercel-icfg-6zhoo2vquyddcrz86pa4ajnc.aws-us-east-1.turso.io",RARE_TURSO_AUTH_TOKEN:"test-token"};
@@ -20,6 +21,17 @@ for(const bad of ["1 divine","-2","0","1,500","Infinity","1e5"])assert.throws(()
 assert.deepEqual(saleHint("Iron Loop sold for 5 Divine Orbs\nNo Currency 25"),[{name:"Iron Loop",amount:"5",unit:"Divine"}]);
 const s={...item,id:crypto.randomUUID(),unit:"Exalted",day:dayNow(),amount:25,league:"Standard",mods:item.counted};
 const rows=readSales(JSON.stringify([s]));
+const parsed=previewSales('\uFEFFdate,league,name,amount,currency\r\n'+s.day+',Standard,"Iron Loop",25,ex\n'+s.day+',Standard,"Storm, Eye",1.5,Divine\nIron Loop 4 Chaos\niron loop 4 Chaos\nBad icon 3\nFire Band\t12\tex',"Standard",s.day,rows);
+assert.deepEqual(parsed.map(x=>x.sale?.amount),[undefined,1.5,4,undefined,undefined,12]);
+assert.equal(parsed[1].sale.name,"Storm, Eye");
+assert.equal(parsed[0].error,"Possible duplicate");
+assert.equal(parsed[3].error,"Possible duplicate");
+assert.equal(parsed[2].sale.unlinked,true);
+assert.equal(previewSales("A 1 ex\nA 1 ex","Standard",s.day,[],[1])[1].sale.amount,1);
+assert.equal(previewSales("A 2 ex","Standard","",[])[0].sale,undefined);
+assert.equal(previewSales("A 2 ex","","2025-02-31",[])[0].sale,undefined);
+assert.throws(()=>previewSales("A 1 ex\n".repeat(101),"Standard",s.day,[]));
+assert.equal(readSales(JSON.stringify([parsed[1].sale]))[0].unit,"Divine");
 assert(duplicate(rows,s));assert(!duplicate(rows,{...s,unit:"Chaos"}));
 assert.throws(()=>readSales("[{}]"));
 assert.equal(daily([...rows,s,{...s,unit:"Divine"}]).length,2);

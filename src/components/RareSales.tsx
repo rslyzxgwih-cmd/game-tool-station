@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {previewSales,type ImportRow} from "@/lib/saleImport";
 import {asks,daily,dayNow,duplicate,filters,groupDigest,ledgerKey,price,readSales,rolls,saleHint,units,validDay,type Rare,type Unit,type Sale,type summary} from "@/lib/rareSales";
 
 const box="rounded-xl border border-zinc-700 bg-zinc-900/70 p-4 sm:p-5 space-y-3 min-w-0";
@@ -165,6 +166,11 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
       {items.map((it,i)=>it&&<option key={i} value={i}>#{i+1} · {it.name}</option>)}</select></label>
       <Entry key={JSON.stringify([index,item])} item={item} save={save}/></>:
       <p>Paste your own identified rare in New rare above. Demo items cannot be recorded. Your ledger is available below.</p>}
+    <HistoryImport rows={rows} save={batch=>write(a=>{
+      if(a.length+batch.length>500)throw Error("Not enough ledger space.");
+      if(batch.some(r=>duplicate(a,r)))throw Error("Ledger changed. Review the preview again.");
+      return [...batch,...a];
+    })}/>
     <section className={box}>
       <h3 className="text-lg font-bold text-white">Private sales ledger · {rows.length}/500</h3>
       <p>Saved on this device only unless you share a report. Withdraw before clearing browser data. <a className="underline" href="/privacy">Privacy</a></p>
@@ -174,9 +180,14 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
       {rows.map(r=><article key={r.id} className="space-y-2 border-t border-zinc-700 pt-3 break-words">
         <h4 className="font-bold text-white">{r.name} · {r.amount} {r.unit}</h4>
         <p>{r.day} · {r.league} · {r.base} · {r.shared?"Shared":r.receipt?"Share unconfirmed":"Private"}</p>
-        <details><summary className="cursor-pointer">{rolls(r)||"Item lines"}</summary>{r.mods.map((m,i)=><p key={i}>{m}</p>)}</details>
+        {r.unlinked?<p>Imported · private only. To attach rolls, paste this rare above and check its name.</p>:
+        <details><summary className="cursor-pointer">{rolls(r)||"Item lines"}</summary>{r.mods.map((m,i)=><p key={i}>{m}</p>)}</details>}
         <div className="flex flex-wrap gap-2">
-          {!r.shared&&<button className={btn} disabled={busy} onClick={()=>share(r)}>{r.receipt?"Retry share":"Share report"}</button>}
+          {r.unlinked&&item&&item.name.toLowerCase()===r.name.toLowerCase()&&<button className={btn} disabled={busy} onClick={()=>{
+            if(!confirm("Confirm this is the sold "+item.name+" ("+item.base+") with these rolls: "+rolls(item)+"?"))return;
+            try{update(r,{unlinked:false,base:item.base,slot:item.slot,values:item.values,mods:[...item.counted,...item.other]})}catch(e){E(msg(e))}
+          }}>Attach {item.base}</button>}
+          {!r.unlinked&&!r.shared&&<button className={btn} disabled={busy} onClick={()=>share(r)}>{r.receipt?"Retry share":"Share report"}</button>}
           {r.receipt&&<button className={btn} disabled={busy} onClick={()=>share(r,true)}>Withdraw</button>}
           {!r.shared&&<button className={btn} disabled={busy} onClick={()=>{
             if(!confirm(r.receipt?"This loses the receipt for an unconfirmed report. Withdraw first if the request may have reached the server. Delete locally?":"Delete this private record?"))return;
@@ -185,5 +196,61 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
         </div>
       </article>)}
     </section>
+  </section>
+}
+
+function HistoryImport({rows,save}:{rows:Sale[];save:(a:Sale[])=>void}){
+  const [raw,T]=useState(""),[league,L]=useState(""),[day,D]=useState("");
+  const [skip,K]=useState<number[]>([]),[note,N]=useState(""),[busy,B]=useState(false);
+  let preview:ImportRow[]=[],error="";
+  try{preview=previewSales(raw,league,day,rows,skip)}catch(e){error=msg(e)}
+  const valid=preview.flatMap(r=>r.sale?[r.sale]:[]);
+  const remaining=500-rows.length;
+  function replace(s:string){T(s);K([]);N("")}
+  async function load(file:File){
+    if(raw&&!confirm("Replace the current preview? Saved sales are unaffected."))return;
+    B(true);N("Reading locally…");
+    try{
+      const image=file.type.startsWith("image/");
+      if(!image&&file.size>128000)throw Error("Use a smaller UTF-8 text file.");
+      const data=image?await scan(file):await file.text();
+      if(!data.trim()||data.includes("\u0000"))throw Error("No readable rows. Try plain text.");
+      replace(data);N("Verify item names, amounts, dates and currencies before saving.");
+    }catch(e){N(msg(e))}finally{B(false)}
+  }
+  function submit(){
+    if(!valid.length||valid.length>remaining||!confirm("Save "+valid.length+" completed sales privately? "+(preview.length-valid.length)+" skipped. Check same-day duplicates and all OCR results first."))return;
+    try{
+      save(valid.map(s=>({...s,id:crypto.randomUUID()})));
+      replace("");N("Imported "+valid.length+" private sales. Skipped "+(preview.length-valid.length)+". Nothing shared.");
+    }catch(e){N(msg(e))}
+  }
+  return <section id="import-sales" className={box+" scroll-mt-24"}>
+    <h3 className="text-xl font-bold text-white">Import sales history</h3>
+    <p>Use your completed sales only. Import up to 100 rows at a time without a tooltip. Files stay in this browser. Currency icons need manual entry.</p>
+    <label className="block">Choose CSV, TSV, text or a cropped English screenshot
+      <input type="file" className="mt-2 block w-full" disabled={busy} accept=".csv,.tsv,.txt,image/png,image/jpeg,image/webp" onChange={e=>{
+        const file=e.target.files?.[0];e.target.value="";if(file)void load(file)
+      }}/>
+    </label>
+    <p>CSV columns: date, league, name, amount, currency. For short rows like “Iron Loop 25 Exalted”, set the two defaults below. Use Exalted, Divine or Chaos.</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label>Default league<input className={input} value={league} maxLength={64} onChange={e=>{L(e.target.value);N("")}}/></label>
+      <label>Default sale date (UTC)<input className={input} type="date" max={dayNow()} value={day} onChange={e=>{D(e.target.value);N("")}}/></label>
+    </div>
+    <label className="block">Paste or correct sales rows<textarea disabled={busy} rows={3} className={input} value={raw} onChange={e=>replace(e.target.value)} placeholder="2026-12-01,Standard,Iron Loop,25,Exalted"/></label>
+    {error&&<p role="alert" className="text-rose-200">{error}</p>}
+    {!!preview.length&&<>
+      <p className="text-cyan-200">{valid.length} ready · {preview.length-valid.length} skipped · {remaining} spaces left</p>
+      <p>Same name, date, league, currency and amount count once. Editing the text resets row selection.</p>
+      <div className="max-h-72 overflow-auto">{preview.map(r=><label key={r.line} className="flex items-start gap-3 border-t border-zinc-700 py-2">
+        <input type="checkbox" className="mt-1" checked={!skip.includes(r.line)} onChange={e=>K(e.target.checked?skip.filter(n=>n!==r.line):[...skip,r.line])}/>
+        <span className="min-w-0 break-words">#{r.line} · {r.sale?[r.sale.day,r.sale.league,r.sale.name,r.sale.amount+" "+r.sale.unit].join(" · "):r.raw}
+          {r.error&&<span className="block text-amber-200">Skipped · {r.error}</span>}</span>
+      </label>)}</div>
+      {daily(valid).map(([k,v])=><p key={k} className="break-words">{k} · {v}</p>)}
+      <button className={btn} disabled={busy||!valid.length||valid.length>remaining} onClick={submit}>Import {valid.length} private sales</button>
+    </>}
+    <p role="status" className="text-cyan-200">{note}</p>
   </section>
 }

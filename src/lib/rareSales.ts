@@ -7,7 +7,7 @@ export const ledgerKey="poe2-rare-sales-v1";
 export type Sale={
   id:string;name:string;base:string;slot:string;league:string;unit:Unit;
   amount:number;day:string;values:Record<Key,number>;mods:string[];
-  receipt?:string;shared?:boolean;
+  receipt?:string;shared?:boolean;unlinked?:boolean;
 };
 export const dayNow=()=>new Date().toISOString().slice(0,10);
 export function validDay(day:string){
@@ -56,7 +56,8 @@ export function readSales(text:string|null):Sale[]{
   return a;
 }
 export function duplicate(rows:Sale[],s:Sale){
-  return rows.some(r=>r.day===s.day&&r.league===s.league&&r.unit===s.unit&&r.amount===s.amount&&r.name===s.name&&r.base===s.base&&rolls(r)===rolls(s));
+  return rows.some(r=>r.day===s.day&&r.league.toLowerCase()===s.league.toLowerCase()&&r.unit===s.unit&&r.amount===s.amount&&r.name.toLowerCase()===s.name.toLowerCase()&&
+    (r.unlinked||s.unlinked||(r.base===s.base&&rolls(r)===rolls(s))));
 }
 export function daily(rows:Sale[]){
   const totals=new Map<string,number>();

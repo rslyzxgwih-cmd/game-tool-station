@@ -13,6 +13,7 @@ declare global {
     dataLayer?: unknown[];
     claimSkillGuide?:(slug:string)=>undefined|(()=>void);
     claimWeaponGuide?:()=>undefined|(()=>void);
+    rareEvent?:(event:typeof rareEvents[number])=>void;
     lagEntry?: { placement:string; until:number; guide?:string };
     lagGuide?:string;
     lagPlacement?:string;
@@ -21,6 +22,9 @@ declare global {
 }
 
 let configured: string | undefined;
+const rareEvents=["rare_tool_open","rare_return_visit","rare_item_analyzed","rare_upgrade_compared",
+  "rare_trade_open","rare_ocr_success","rare_ocr_failed","rare_sales_import","rare_sale_saved",
+  "rare_sale_shared","rare_lookup_match","rare_lookup_empty"] as const;
 
 export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   useEffect(() => {
@@ -55,6 +59,13 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         return;
       }
       const tool = link.dataset.guideTool;
+      if(tool==="rare" && link.origin===location.origin && link.pathname==="/tools/rare-gear"){
+        const path=location.pathname;
+        if(!/^\/(builds|skills)\/[a-z0-9-]+$/.test(path))return;
+        window.gtag?.("event",view?"guide_tool_view":"guide_tool_click",{send_to:measurementId,tool:"rare",source_path:path});
+        if(!view&&sameTab)rareEntry={path,until:Date.now()+15000};
+        return;
+      }
       if (link.origin === location.origin && (
         (tool === "planner" && link.pathname === "/tools/support-gems") ||
         (tool === "weapon" && link.pathname === "/tools/weapon-dps")
@@ -88,6 +99,16 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     // 同标签页内短暂衔接攻略和计算器，仅保留固定攻略路径。
     let pending:{path:string;until:number;skill?:string}|undefined;
     let active=true;
+    let rareEntry:{path:string;until:number}|undefined,rareSource:string|undefined;
+    window.rareEvent=event=>{
+      if(!active||location.pathname!=="/tools/rare-gear"||!rareEvents.includes(event))return;
+      if(event==="rare_tool_open"){
+        rareSource=rareEntry&&rareEntry.until>=Date.now()?rareEntry.path:undefined;
+        rareEntry=undefined;
+      }
+      window.gtag?.("event",event,{send_to:measurementId,tool:"rare",...(rareSource?{source_path:rareSource}:{})});
+    };
+    window.dispatchEvent?.(new Event("rare-analytics-ready"));
     function claim(skill?:string){
       const entry=pending;
       pending=undefined;
@@ -114,6 +135,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         return;
       }
       if (event.button) return;
+      rareEntry=undefined;
       pending=undefined;
       delete window.lagEntry;
       if (!link) return;
@@ -191,6 +213,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     return () => {
       delete window.lagEntry;
       active=false;
+      delete window.rareEvent;
       delete window.claimSkillGuide;
       delete window.claimWeaponGuide;
       delete window.lagGuide;

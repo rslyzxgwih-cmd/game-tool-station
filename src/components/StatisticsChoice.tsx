@@ -33,6 +33,8 @@ export function StatisticsChoice({ measurementId }: { measurementId?: string }) 
     setAds(advertising);
     try { localStorage.setItem(key, value); } catch { /* 仅在本页生效。 */ }
     if (value === "deny") {
+      try { localStorage.removeItem("poe2-rare-visit-v1"); } catch { /* 本地存储不可用 */ }
+      delete window.rareEvent;
       const host = location.hostname;
       for (const item of document.cookie.split(";")) {
         const name = item.trim().split("=")[0];

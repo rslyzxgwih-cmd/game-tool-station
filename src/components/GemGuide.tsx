@@ -1,4 +1,5 @@
 import { SkillChecklistLink } from "./SkillChecklistLink";
+import { RareGuideLink } from "./RareGuideLink";
 import { CombatCheck } from "./CombatCheck";
 import { GuideDecisions } from "./GuideDecisions";
 import Link from "next/link";
@@ -20,7 +21,9 @@ export function GemGuide({ skill }: { skill: Skill }) {
           {[["Minimum level",gem.level],["Starting attributes",gem.attributes],["Weapon",gem.weapon]].map(([label,value])=>
             <div key={label}><dt className="text-sm text-zinc-400">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}
         </dl>
-        <SkillChecklistLink slug={skill.slug} name={skill.name} supports={gem.supports} />
+        <SkillChecklistLink slug={skill.slug} name={skill.name} supports={gem.supports}>
+          <RareGuideLink slug={skill.slug} weapon={gem.weapon} tags={skill.tags}/>
+        </SkillChecklistLink>
       </header>
       <div className="grid gap-6 md:grid-cols-2">
         {[["Campaign setup",gem.campaign],["Boss timing",gem.boss]].map(([title,text])=>

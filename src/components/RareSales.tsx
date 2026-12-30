@@ -26,14 +26,28 @@ async function scan(file:File){
   const {createWorker}=await import("tesseract.js");
   const root=location.origin+"/rare-ocr/";
   const w=await createWorker("eng",1,{workerPath:root+"worker.min.js",corePath:root+"core.wasm.js",langPath:root.slice(0,-1),workerBlobURL:false,cacheMethod:"none"});
-  try{return (await w.recognize(file)).data.text}finally{await w.terminate()}
+  try{
+    const text=(await w.recognize(file)).data.text;
+    window.rareEvent?.(saleHint(text).length?"rare_ocr_success":"rare_ocr_failed");
+    return text;
+  }finally{await w.terminate()}
 }
 
+const prefs="poe2-rare-defaults-v1";
 function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
   const [league,L]=useState(""),[unit,U]=useState<Unit>("Exalted"),[list,A]=useState("");
   const [amount,P]=useState(""),[date,D]=useState(dayNow),[ocr,O]=useState(""),[busy,B]=useState(false);
   const [note,N]=useState(""),[market,M]=useState(""),[stats,S]=useState<Stats>(null);
   const [copy,C]=useState("");
+  const [defaults,F]=useState("");
+  useEffect(()=>{
+    try{
+      const data=JSON.parse(localStorage.getItem(prefs)??"null");
+      if(data&&typeof data.league==="string"&&data.league.length<=64&&units.includes(data.unit)){
+        L(data.league);U(data.unit);F("Using saved league and currency. Check these before recording.");
+      }
+    }catch{F("Could not load saved settings.")}
+  },[]);
   const filtersText=[item.slot,item.base,"Rare",...filters(item)].join("\n");
   const ready=!!league.trim();
   const hints=saleHint(ocr);
@@ -46,6 +60,7 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
       const bucket=await groupDigest({...item,league,unit});
       const response=await community({action:"lookup",bucket});
       S(response.stats);
+      window.rareEvent?.(response.stats?"rare_lookup_match":"rare_lookup_empty");
       if(!response.stats)M("Not enough recent reports. No sale estimate.");
     }catch(e){M(msg(e))}finally{B(false)}
   }
@@ -55,6 +70,7 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
       if(!ready||!value||!validDay(date))throw Error("Enter a league, a positive sale price and a valid UTC date.");
       if(!confirm("Confirm your own completed sale of "+item.name+" for "+amount+" "+unit+" in "+league+" on "+date+" UTC? Do not record samples or asking prices."))return;
       save({id:crypto.randomUUID(),name:item.name,base:item.base,slot:item.slot,league:league.trim(),amount:value,unit,day:date,values:item.values,mods:[...item.counted,...item.other]});
+      window.rareEvent?.("rare_sale_saved");
       P("");O("");N("Saved on this device. Nothing shared.");
     }catch(e){N(msg(e))}
   }
@@ -66,6 +82,17 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
         <label>Currency<select disabled={busy} className={input} value={unit} onChange={e=>{U(e.target.value as Unit);reset()}}>{units.map(u=><option key={u}>{u}</option>)}</select></label>
       </div>
       <p>Changing league or currency clears prices. Keep realms separate by including the realm in the league name.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className={btn} disabled={!ready||busy} onClick={()=>{
+          try{localStorage.setItem(prefs,JSON.stringify({league:league.trim(),unit}));F("Saved on this device for future items.")}
+          catch{F("Could not save preferences.")}
+        }}>Remember league &amp; currency</button>
+        <button className={btn} disabled={busy} onClick={()=>{
+          try{localStorage.removeItem(prefs);F("Saved preferences removed. Current inputs unchanged.")}
+          catch{F("Could not remove preferences.")}
+        }}>Forget defaults</button>
+      </div>
+      {defaults&&<p role="status">{defaults}</p>}
     </div>
     <div className="grid gap-4 md:grid-cols-2">
       <section className={box}>
@@ -76,7 +103,7 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
           try{await navigator.clipboard.writeText(filtersText);C("Copied. Apply the filters manually on official trade.")}
           catch{C("Select and copy the filters above.")}
         }}>Copy filters</button>
-        <a className={btn} href="https://www.pathofexile.com/trade2" target="_blank" rel="noopener noreferrer">Open official trade ↗</a></div>
+        <a className={btn} href="https://www.pathofexile.com/trade2" target="_blank" rel="noopener noreferrer" onClick={()=>window.rareEvent?.("rare_trade_open")}>Open official trade ↗</a></div>
         <p role="status">{copy}</p>
         <label className="block">Comparable asks · {unit}<textarea disabled={!ready} className={input} rows={4} value={list} placeholder={ready?"One price per line from separate listings":"Enter a league above first"} onChange={e=>A(e.target.value)} maxLength={5000}/></label>
         <p>Entered listings only. No automatic market feed or confirmed sales.</p>
@@ -157,6 +184,7 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
           throw e;
         }
         update({...r,receipt},{shared:true});
+        window.rareEvent?.("rare_sale_shared");
       }
     }catch(e){E(msg(e))}finally{B(false)}
   }
@@ -222,6 +250,7 @@ function HistoryImport({rows,save}:{rows:Sale[];save:(a:Sale[])=>void}){
     if(!valid.length||valid.length>remaining||!confirm("Save "+valid.length+" completed sales privately? "+(preview.length-valid.length)+" skipped. Check same-day duplicates and all OCR results first."))return;
     try{
       save(valid.map(s=>({...s,id:crypto.randomUUID()})));
+      window.rareEvent?.("rare_sales_import");
       replace("");N("Imported "+valid.length+" private sales. Skipped "+(preview.length-valid.length)+". Nothing shared.");
     }catch(e){N(msg(e))}
   }

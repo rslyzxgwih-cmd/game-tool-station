@@ -1,5 +1,6 @@
 import { AdPlacement } from "@/components/AdPlacement";
 import { SkillChecklistLink } from "./SkillChecklistLink";
+import { RareGuideLink } from "./RareGuideLink";
 import { CombatCheck } from "./CombatCheck";
 import { GuideDecisions } from "./GuideDecisions";
 import { GuideTools, hasEarlyTools, hasTimingCheck } from "./GuideData";
@@ -49,6 +50,7 @@ type SkillDetailV2Props = {
 
 export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: SkillDetailV2Props) {
   const gem = Object.hasOwn(options, skill.slug) ? options[skill.slug as keyof typeof options] : undefined;
+  const rareLink=<RareGuideLink slug={skill.slug} weapon={gem?.weapon} tags={skill.tags}/>;
   const supports = gem?.supports;
   const compact = "observation" in content;
   return (
@@ -90,8 +92,8 @@ export function SkillDetailV2({ skill, content, relatedBuilds, relatedSkills }: 
               <a href={gem.source} className="text-cyan-200 underline">Skill data on PoE2DB</a>
             </p>}
             <p className="mt-1 leading-6 text-zinc-300">{supports.join(" · ")}</p>
-            <SkillChecklistLink slug={skill.slug} name={skill.name} supports={supports} />
-          </aside>:<SkillChecklistLink slug={skill.slug} name={skill.name} supports={[]} />}
+            <SkillChecklistLink slug={skill.slug} name={skill.name} supports={supports}>{rareLink}</SkillChecklistLink>
+          </aside>:<SkillChecklistLink slug={skill.slug} name={skill.name} supports={[]}>{rareLink}</SkillChecklistLink>}
         </header>
 
         <section className="mt-6 border border-amber-300/25 bg-amber-300/10 p-5" aria-labelledby="direct-answer">

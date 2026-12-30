@@ -1,6 +1,8 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useRef,useState} from "react";
+import {profiles,type Profile} from "./RareGuideLink";
 import {RareSales} from "./RareSales";
+import {RareHistory} from "./RareHistory";
 import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
 
 const blank:Input={candidate:"",current:"",cost:""};
@@ -23,10 +25,63 @@ export function RareAdvisor(){
   const [budget,setBudget]=useState("");
   const [minimum,setMinimum]=useState("");
   const [focus,setFocus]=useState<Key>("Life");
+  const [profile,setProfile]=useState<Profile|null>(null);
+  const sent=useRef(new Set<string>());
+  useEffect(()=>{
+    function preset(){
+      const key=location.hash.slice(7);
+      if(!location.hash.startsWith("#check-")||!Object.hasOwn(profiles,key)){setProfile(null);return}
+      const id=key as Profile;
+      setProfile(id);setFocus(profiles[id].focus);setMinimum("");
+    }
+    function open(){
+      if(!window.rareEvent||sent.current.has("open")||document.hidden)return;
+      sent.current.add("open");window.rareEvent("rare_tool_open");
+      try{
+        const key="poe2-rare-visit-v1",today=new Date().toISOString().slice(0,10);
+        const last=localStorage.getItem(key);
+        if(last&&/^\d{4}-\d{2}-\d{2}$/.test(last)&&last<today)window.rareEvent("rare_return_visit");
+        localStorage.setItem(key,today);
+      }catch{/* 禁用存储时仅统计本次打开 */}
+    }
+    preset();open();
+    window.addEventListener("hashchange",preset);
+    window.addEventListener("rare-analytics-ready",open);
+    document.addEventListener("visibilitychange",open);
+    return ()=>{
+      window.removeEventListener("hashchange",preset);
+      window.removeEventListener("rare-analytics-ready",open);
+      document.removeEventListener("visibilitychange",open);
+    };
+  },[]);
   const checks=rows.map(row=>inspect(row,focus,budget));
+  const actual=checks.filter((c,i)=>c.result?.item.counted.length&&!samples.some(s=>s.candidate===rows[i].candidate));
+  const analyzed=actual.length>0;
+  const tooltips=rows.flatMap((row,i)=>checks[i].result&&!samples.some(s=>s.candidate===row.candidate)?
+    [row.candidate,row.current].map(t=>t.trim()).filter(t=>t&&!samples.some(s=>s.current===t||s.candidate===t)):[]);
+  const compared=actual.some(c=>!!c.result?.comparison?.current.counted.length);
+  useEffect(()=>{
+    if(!window.rareEvent||!analyzed)return;
+    const timer=window.setTimeout(()=>{
+      if(!window.rareEvent||document.hidden||!sent.current.has("open"))return;
+      for(const name of ["rare_item_analyzed","rare_upgrade_compared"] as const){
+        if(sent.current.has(name)||(name==="rare_upgrade_compared"&&!compared))continue;
+        sent.current.add(name);window.rareEvent(name);
+      }
+    },500);
+    return ()=>window.clearTimeout(timer);
+  },[analyzed,compared]);
   const best=recommend(checks.flatMap(c=>c.result?[c.result]:[]));
   const update=(i:number,patch:Partial<Input>)=>setRows(rows.map((row,j)=>i===j?{...row,...patch}:row));
   return <div className="my-6 space-y-5 text-sm text-zinc-300">
+    <RareHistory source={tooltips.length?JSON.stringify(tooltips):""} restore={(text,current)=>{
+      const k=current?"current":"candidate";
+      if(rows[0][k]&&rows[0][k]!==text&&!confirm("Replace the "+(current?"equipped":"new")+" item in comparison #1?"))return;
+      update(0,current?{current:text}:{candidate:text,cost:""});
+    }}/>
+    {profile&&<p className="rounded-lg border-l-2 border-cyan-300 bg-cyan-200/5 px-4 py-3 text-cyan-100">
+      <strong>{profiles[profile].cta}</strong> · {profiles[profile].hint}
+    </p>}
     <div className="grid gap-4 rounded-xl border border-zinc-700 bg-zinc-900 p-5 sm:grid-cols-3">
       <label>Upgrade priority<select className={field} value={focus} onChange={e=>{setFocus(e.target.value as Key);setMinimum("")}}>
         {keys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>

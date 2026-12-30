@@ -1,3 +1,4 @@
+import { RareGuideLink } from "./RareGuideLink";
 import Link from "next/link";
 import { absoluteUrl, siteConfig } from "@/lib/seo";
 
@@ -78,8 +79,11 @@ export function GuideData({ group, slug, title, children }: {
     ] }} />
     {group === "builds" && (
       <aside className="border-b border-amber-200/15 bg-zinc-950 px-4 py-2 text-sm text-amber-200">
-        <Link className="mx-auto flex min-h-10 max-w-6xl items-center justify-center text-center font-bold hover:underline"
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1">
+        <Link className="flex min-h-10 items-center justify-center text-center font-bold hover:underline"
           data-guide-tool="planner" href={`/tools/support-gems#build=${slug}`}>Plan this build · Track skills and leveling goals →</Link>
+        <RareGuideLink slug={slug}/>
+        </div>
       </aside>
     )}
     {children}

@@ -45,6 +45,15 @@ function test(live,site,pathname,expected){
     report({source:{},origin:"null",data:"poe2:banner-script-error"});
     report({source,origin:"https://example.org",data:"poe2:banner-script-error"});
     assert.equal(sent.length,0);
+    report({source,origin:"null",data:"poe2:box-found"});
+    assert.equal(refs[0].current.dataset.bannerBox,undefined);
+    refs[0].current.dataset.reported="yes";
+    report({source:{},origin:"null",data:"poe2:box-found"});
+    assert.equal(refs[0].current.dataset.bannerBox,undefined);
+    report({source,origin:"null",data:"poe2:box-missing"});
+    report({source,origin:"null",data:"poe2:box-found"});
+    assert.equal(refs[0].current.dataset.bannerBox,"missing");
+    refs[0].current={dataset:{},contentWindow:source};
     report({source,origin:"null",data:"poe2:banner-script-error"});
     handlers.get("resize")();
     assert(!JSON.stringify(render()).includes("bauval.org"));
@@ -59,7 +68,7 @@ test(true,origin,"/skills",false);
 test(true,"http://localhost:3000",path,false);
 test(true,"https://preview.vercel.app",path,false);
 test(false,origin,path,false);
-const expected=new Set(["/","/skills","/skills/skeletal-warrior","/skills/rain-of-arrows","/skills/bonestorm","/skills/ice-nova","/skills/rapid-shot","/skills/rolling-magma","/skills/perfect-strike","/builds/poe2-mercenary-rapid-shot-build","/skills/toxic-growth","/skills/raise-zombie","/builds/poe2-monk-lightning-staff-build","/skills/stormcaller-arrow","/skills/spearfield","/skills/flame-wall","/builds/monk-crossbow-build","/skills/spark","/skills/galvanic-rounds","/skills/armour-piercing-rounds","/skills/resonating-shield","/tools/weapon-dps","/tools/support-gems"]);
+const expected=new Set(["/builds/poe2-warrior-shield-wall-build","/builds/poe2-monk-flicker-strike-build","/","/skills","/skills/skeletal-warrior","/skills/rain-of-arrows","/skills/bonestorm","/skills/ice-nova","/skills/rapid-shot","/skills/rolling-magma","/skills/perfect-strike","/builds/poe2-mercenary-rapid-shot-build","/skills/toxic-growth","/skills/raise-zombie","/builds/poe2-monk-lightning-staff-build","/skills/stormcaller-arrow","/skills/spearfield","/skills/flame-wall","/builds/monk-crossbow-build","/skills/spark","/skills/galvanic-rounds","/skills/armour-piercing-rounds","/skills/resonating-shield","/tools/weapon-dps","/tools/support-gems"]);
 const root=".next/server/app";
 const pages=fs.readFileSync(root+"/sitemap.xml.body","utf8").matchAll(/<loc>https:\/\/poe2startertools\.com(\/.*?)<\/loc>/g);
 const mode=process.env.ADSTERRA_BANNER_MODE??(process.env.VERCEL_ENV==="production"?"live":"off");
@@ -85,9 +94,10 @@ for(const [,route] of pages){
     if(route!=="/")assert(body.includes("data-feature-slot="),route);
     if(route.startsWith("/skills/"))assert(body.includes("/tools/support-gems#"+route.slice(8)),route);
   }
+  if(["/builds/poe2-warrior-shield-wall-build","/builds/poe2-monk-flicker-strike-build","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-monk-lightning-staff-build"].includes(route))assert(body.includes('href="/tools/market" data-feature-slot="build_middle"'),route);
   if(enabled)slots++;
   total++;
 }
 assert(total>0);
-assert.equal(slots,active?23:0);
+assert.equal(slots,active?25:0);
 console.log({total,slots});

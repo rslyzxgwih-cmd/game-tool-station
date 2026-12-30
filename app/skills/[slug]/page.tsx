@@ -911,6 +911,11 @@ function faqForSkill(skill: Skill, enhancement?: SkillEnhancement) {
 }
 
 const searchCopy: Record<string, { title: string; description: string; intro?: string }> = {
+  "cull-the-weak": {
+    title: "POE2 Cull the Weak: Spear & Supports",
+    description: "Check Cull the Weak’s spear and Dexterity requirements, compare three support gems and test when a finishing attack is worth interrupting your rotation.",
+    intro: "Try Cull the Weak when a weakened enemy is already within spear range. Compare that finish with chasing a distant target and note how long each takes.",
+  },
   "perfect-strike": {
     title: "POE2 Perfect Strike Build & Timing",
     description: "Time your mace release for the fire wave, compare support gems and open the Warrior Perfect Strike build for a one-handed mace and shield.",

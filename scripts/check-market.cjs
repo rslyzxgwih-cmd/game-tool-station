@@ -69,3 +69,12 @@ const {watchSubtotal}=require("../src/lib/marketTrends.ts");
 assert.deepEqual(watchSubtotal([trend(11,[3]),trend(12,[7,null,null,null]),trend(13,[])],{11:"0.1",12:"0.2",13:"bad",14:"99"},now),{priced:1,cost:3,capped:2,cap:0.3});
 assert.deepEqual(watchSubtotal(series,{},now+3*dayMs),{priced:0,cost:0,capped:0,cap:0});
 console.log("Watch subtotals passed");
+
+const {shoppingNote}=require("../src/lib/marketTrends.ts");
+const note=shoppingNote([trend(1,[3]),trend(2,[8]),trend(3,[4,null,null,null]),trend(4,[]),trend(5,[2])],{1:"3",2:"7",3:"6",4:"2",5:"4"},"Test League",now);
+assert.match(note,/Test League/);
+assert.match(note,/Item1 .*2026-01-02/);
+assert.match(note,/Item5 /);
+assert.doesNotMatch(note,/Item[234]/);
+assert.match(note,/total · 5 ex$/);
+assert.equal(shoppingNote(series,{},"Test",now),"");

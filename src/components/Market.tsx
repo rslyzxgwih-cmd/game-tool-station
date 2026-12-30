@@ -1,6 +1,6 @@
 "use client";
 
-import { watchIds, watchSubtotal } from "@/lib/marketTrends";
+import { watchIds, watchSubtotal, shoppingNote } from "@/lib/marketTrends";
 import { History, Movers } from "./MarketTrends";
 import { Converter } from "./MarketBudget";
 import { positive, targetState } from "@/lib/marketBudget";
@@ -155,6 +155,11 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
       <p className="text-zinc-400">Separate subtotals. Recent prices exclude missing quotes and those over 48 hours old. Targets include only valid entries for listed items.</p>
     </div>}
     {!!hits.length && <p role="status" className="my-3 break-words text-emerald-300">At or below target in this group · {hits.map(r=>r.name).join(", ")}</p>}
+    {center && hits.length>0 && <details className="mb-4 rounded border border-emerald-200/30 px-3">
+      <summary className="cursor-pointer py-3 text-emerald-200">Shopping list · {hits.length} at or below target</summary>
+      <p className="text-sm text-zinc-300">One of each matching item in this group. Select the text to copy it. Check current listings and rolls before buying.</p>
+      <textarea readOnly aria-label="Shopping list for this group" rows={Math.min(8,hits.length+3)} className={field+" mb-3 text-sm"} onFocus={e=>e.currentTarget.select()} value={shoppingNote(hits,targets,data.league,Date.now())}/>
+    </details>}
     {targetError && <p role="alert">Target changes could not be saved in this browser.</p>}
     {error && <p role="alert">Browser storage is blocked. Changes last only in this view.</p>}
     {center && !saved.length && <p>No saved items left in this group.</p>}

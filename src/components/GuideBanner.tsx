@@ -8,12 +8,19 @@ import { adEvent, readAdPreference } from "./adPreference";
 const adDocument = `<!doctype html><html><head><meta name="referrer" content="strict-origin"></head>
 <body style="margin:0;overflow:hidden">
 <script>
+function checkBannerBox(){
+  const found=Array.from(document.querySelectorAll('iframe,img,video,canvas')).some(el=>{
+    const box=el.getBoundingClientRect();
+    return box.width>=250 && box.height>=200;
+  });
+  parent.postMessage(found?'poe2:box-found':'poe2:box-missing','https://poe2startertools.com');
+}
 atOptions = {
   'key' : 'dbbd9b359de6b95a9912d2458a5908d9',
   'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {}
 };
 </script>
-<script data-cfasync="false" onload="parent.postMessage('poe2:banner-script-loaded','https://poe2startertools.com')" onerror="parent.postMessage('poe2:banner-script-error','https://poe2startertools.com')" src="https://bauval.org/22/dbbd9b359de6b95a9912d2458a5908d9"></script>
+<script data-cfasync="false" onload="setTimeout(checkBannerBox,6000);parent.postMessage('poe2:banner-script-loaded','https://poe2startertools.com')" onerror="parent.postMessage('poe2:banner-script-error','https://poe2startertools.com')" src="https://bauval.org/22/dbbd9b359de6b95a9912d2458a5908d9"></script>
 </body></html>`;
 
 export function GuideBanner({live,path,affiliate}:{live:boolean;path:string;affiliate:boolean}) {
@@ -32,6 +39,13 @@ export function GuideBanner({live,path,affiliate}:{live:boolean;path:string;affi
     function report(event:MessageEvent) {
       if(!frame.current || event.source!==frame.current.contentWindow || event.origin!=="null" ||
         window.location.pathname!==path || readAdPreference()!=="allow")return;
+      // 仅传递容器尺寸检查结果，不能推断填充、可见性或结算。
+      if(event.data==="poe2:box-found" || event.data==="poe2:box-missing"){
+        const state=frame.current.dataset;
+        if(state.reported==="yes" && !state.bannerBox)
+          state.bannerBox=event.data==="poe2:box-found"?"found":"missing";
+        return;
+      }
       const error=event.data==="poe2:banner-script-error";
       if(!error && event.data!=="poe2:banner-script-loaded")return;
       if(frame.current.dataset.reported)return;

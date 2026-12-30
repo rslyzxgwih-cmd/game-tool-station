@@ -278,6 +278,8 @@ show(frame,.51);show(frame,1);changed();
 const sample=Array.from(ctx.window.dataLayer).slice(start);
 assert.deepEqual(sample.map(e=>e[1]),["guide_banner_page","guide_frame_loaded","guide_banner_visible"]);
 assert(!JSON.stringify(sample).includes("private"));
+frame.dataset.bannerBox="missing";changed();changed();
+assert.deepEqual(Array.from(ctx.window.dataLayer).slice(start+3).map(e=>e[1]),["guide_box_missing"]);
 for(const [route,placement] of [["/","home"],["/skills/ice-nova","skill_middle"],["/tools/weapon-dps","tool_result"]]){
   ctx.location=new URL("https://poe2startertools.com"+route+"?test=private");
   const slot={dataset:{placement},getAttribute:()=> "adsterra-300x250"};
@@ -287,6 +289,8 @@ for(const [route,placement] of [["/","home"],["/skills/ice-nova","skill_middle"]
   const sent=Array.from(ctx.window.dataLayer).slice(before);
   assert.equal(sent.length,3);
   assert(sent.every(e=>e[2].placement===placement&&e[2].source_path===route));
+  ad.dataset.bannerBox="found";changed();changed();
+  assert.deepEqual(Array.from(ctx.window.dataLayer).slice(before+3).map(e=>e[1]),["guide_box_found"]);
 }
 ctx.location=oldLocation;
 followWeapon();

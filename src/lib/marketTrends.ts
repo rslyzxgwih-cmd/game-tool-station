@@ -1,5 +1,5 @@
 import type { Quote } from "./market";
-import { positive, stale } from "./marketBudget";
+import { positive, stale, targetState } from "./marketBudget";
 
 export const dayMs=86400000;
 
@@ -62,4 +62,17 @@ export function watchSubtotal(rows:Quote[],targets:Record<number,string>,now:num
     }
   }
   return {priced,cost,capped,cap:capUnits/10000};
+}
+
+export function shoppingNote(rows:Quote[],targets:Record<number,string>,league:string,now:number){
+  const lines:string[]=[];
+  let total=0;
+  for(const row of rows){
+    const last=row.points.at(-1);
+    if(!last || targetState(targets[row.id],last,now)!=="met")continue;
+    total+=last.price;
+    lines.push(row.name+" | "+Number(last.price.toPrecision(6))+" ex | target "+targets[row.id]+" ex | "+new Date(last.time).toISOString().slice(0,10));
+  }
+  if(!lines.length)return "";
+  return [league+" · Reference prices (UTC)",...lines,"Estimated total · "+Number(total.toPrecision(6))+" ex"].join("\n");
 }

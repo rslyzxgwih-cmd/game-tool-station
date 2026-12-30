@@ -39,7 +39,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     function track(link: HTMLAnchorElement, view: boolean, sameTab = false) {
       const feature=link.dataset.featureSlot;
       if(feature && ["tool_result","build_middle","skill_middle"].includes(feature) && link.origin===location.origin &&
-         ["/tools/support-gems","/tools/weapon-dps"].includes(link.pathname)){
+         ["/tools/support-gems","/tools/weapon-dps","/tools/market"].includes(link.pathname)){
         window.gtag?.("event",view?"guide_feature_view":"guide_feature_click",{send_to:measurementId,source_path:location.pathname,placement:feature,tool:link.pathname.split("/").pop()});
         return;
       }
@@ -138,6 +138,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
 
     // 仅在前台统计至少一半进入视口的链接，同一元素滚动进出只记一次。
     const seen = new WeakSet<Element>();
+    const checkedBoxes=new WeakSet<Element>();
     const frames = new WeakSet<Element>();
     function bannerEvent(name:string, element:Element){
       const placement=(element as HTMLElement).dataset.placement;
@@ -167,6 +168,12 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
           if(!seen.has(link)){seen.add(link);bannerEvent("guide_banner_page",link);}
           return;
         }
+        const box=(link as HTMLElement).dataset.bannerBox;
+        if((link as HTMLElement).dataset.pilotFrame==="banner" && !checkedBoxes.has(link) &&
+          (box==="found" || box==="missing")){
+          checkedBoxes.add(link);
+          bannerEvent(box==="found"?"guide_box_found":"guide_box_missing",link);
+        }
         // iframe 的 load 仅反映外框状态，不代表广告素材填充或平台计费。
         if((link as HTMLElement).dataset.pilotFrame==="banner" &&
            (link as HTMLElement).dataset.frameLoaded==="yes" && !frames.has(link)){
@@ -178,7 +185,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     }
     // Next.js 导航和首页选项会动态插入或替换链接。
     const changes = observer && new MutationObserver(scan);
-    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href","data-frame-loaded"] });
+    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href","data-frame-loaded","data-banner-box"] });
     if (observer) document.addEventListener("visibilitychange", scan);
     scan();
     return () => {

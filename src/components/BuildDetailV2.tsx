@@ -1,4 +1,4 @@
-import { AdPlacement } from "@/components/AdPlacement";
+import { AdPlacement, MarketLink } from "@/components/AdPlacement";
 import { CombatCheck } from "./CombatCheck";
 import Image from "next/image";
 import Link from "next/link";
@@ -361,6 +361,7 @@ export function BuildDetailV2({ build, relatedBuilds, content = mercenaryRapidSh
           </div>
         </section>
 
+        <MarketLink path={"/builds/"+build.slug} />
         <AdPlacement path={"/builds/"+build.slug} />
         {"check" in content ? (
           <section className="mt-6 rounded-lg border border-emerald-300/25 bg-zinc-950 p-5">

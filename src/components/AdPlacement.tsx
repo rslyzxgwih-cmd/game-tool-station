@@ -23,6 +23,9 @@ const pages = new Set([
   "/skills/galvanic-rounds",
   "/skills/armour-piercing-rounds",
   "/skills/resonating-shield",
+  // 12 月 30 日依据近期搜索增量补充。
+  "/builds/poe2-warrior-shield-wall-build",
+  "/builds/poe2-monk-flicker-strike-build",
   "/tools/weapon-dps",
   "/tools/support-gems",
 ]);
@@ -36,4 +39,13 @@ export function AdPlacement({ path, footer = false }: { path: string; footer?: b
     <a href="/contact#partnerships" className="inline-flex min-h-11 items-center font-semibold text-cyan-200 underline">Advertise here →</a>
   </aside>;
   return <GuideBanner key={path} path={path} live={live} affiliate={(process.env.EXITLAG_PROMOTION ?? "route") === "route"} />;
+}
+
+export function MarketLink({path}:{path:string}){
+  if(!["/builds/poe2-warrior-shield-wall-build","/builds/poe2-monk-flicker-strike-build","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-monk-lightning-staff-build"].includes(path))return null;
+  return <aside className="my-5 rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-5">
+    <h2 className="text-lg font-bold text-cyan-100">Before you buy an upgrade</h2>
+    <p className="mt-2 text-sm leading-6 text-zinc-300">Check the unique item’s price history in your league, then compare the seller’s offer. Save a target to review on your next visit.</p>
+    <a href="/tools/market" data-feature-slot="build_middle" className="mt-2 inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Compare prices and set a target →</a>
+  </aside>;
 }

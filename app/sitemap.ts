@@ -140,6 +140,10 @@ const revised = new Set([
   "/builds/poe2-witch-fire-minion-build",
 ]);
 const updated: Record<string, string> = {
+  "/builds/poe2-warrior-shield-wall-build": "2026-12-30",
+  "/builds/poe2-monk-flicker-strike-build": "2026-12-30",
+  "/builds/poe2-monk-lightning-staff-build": "2026-12-30",
+  "/skills/cull-the-weak": "2026-12-30",
   "/builds/witch": "2026-12-29",
   "/skills/galvanic-rounds": "2026-12-19",
   "/skills/ice-shot": "2026-12-19",
@@ -152,7 +156,7 @@ const updated: Record<string, string> = {
   "/skills/stormcaller-arrow": "2026-12-19",
   "/skills/ice-nova": "2026-12-19",
   "/about": "2026-12-27",
-  "/privacy": "2026-12-29",
+  "/privacy": "2026-12-30",
   "/tools/market": "2026-12-30",
   "/tools/weapon-dps": "2026-12-29",
   "/tools/support-gems": "2026-12-29",
@@ -163,7 +167,7 @@ const updated: Record<string, string> = {
   "/skills/rain-of-arrows": "2026-12-20",
   "/builds/poe2-ranger-rain-of-arrows-build": "2026-12-19",
   "/skills/rapid-shot": "2026-12-20",
-  "/builds/poe2-mercenary-rapid-shot-build": "2026-12-19",
+  "/builds/poe2-mercenary-rapid-shot-build": "2026-12-30",
   "/tools/exitlag": "2026-12-29",
   "/class-picker": "2026-08-11",
 };

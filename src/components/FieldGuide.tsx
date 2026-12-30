@@ -1,4 +1,4 @@
-import { AdPlacement } from "@/components/AdPlacement";
+import { AdPlacement, MarketLink } from "@/components/AdPlacement";
 import { CombatCheck } from "./CombatCheck";
 import Link from "next/link";
 import { getBuildBySlug, getSkillBySlug, type Build } from "@/lib/content";
@@ -25,6 +25,7 @@ export function FieldGuide({ build, route }: { build: Build; route: Route }) {
       {["Campaign setup", "Clearing packs", "Boss rotation"].map((heading,i) =>
         <section key={heading}><h2 className="text-xl font-bold"><span className="mr-3 text-amber-200">0{i+1}</span>{heading}</h2>
           <p className="mt-2 leading-7 text-zinc-300">{build.levelingPlan[i]}</p></section>)}
+        <MarketLink path={"/builds/"+build.slug} />
         <AdPlacement path={"/builds/"+build.slug} />
       <section><h2 className="text-xl font-bold">Upgrade priorities</h2>
         <ol className="mt-3 list-decimal space-y-3 pl-6 leading-7 text-zinc-300 marker:text-amber-200">{route.upgrades.map(x=><li key={x}>{x}</li>)}</ol></section>

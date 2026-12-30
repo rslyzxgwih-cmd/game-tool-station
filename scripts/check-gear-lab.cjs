@@ -1,0 +1,33 @@
+const assert=require("node:assert/strict"),ts=require("typescript");
+require.extensions[".ts"]=(m,file)=>m._compile(ts.transpileModule(require("node:fs").readFileSync(file,"utf8"),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}
+}).outputText,file);
+const {tiers,evidence,craft,compareRoutes,stash,upgradeSet}=require("../src/lib/gearLab.ts");
+const stats={count:15,median:10,low:8,high:12};
+assert.equal(evidence(null,"exact"),null);
+assert.equal(evidence(stats,"exact").strength,"Stronger");
+assert.equal(evidence(stats,"family").strength,"Limited");
+assert.equal(evidence(stats,"similar").strength,"Moderate");
+assert.equal(evidence({...stats,high:50},"exact").strength,"Limited");
+const info=tiers('Item Level: 81\n{ Prefix Modifier (Tier: 3) }\n+95(90-100) to maximum Life\n--------\n+10 to Spirit');
+assert.equal(info.length,1);assert.equal(info[0].tier,"3");assert.equal(info[0].position,50);
+assert.equal(tiers('+90 to maximum Life').length,0);
+const a=craft(10,2,50,2,20);
+assert.equal(a.success,0.75);assert.equal(a.spend,13);assert.equal(a.profit,2);assert.equal(a.max,14);
+assert.equal(craft(1,2,100,10,3).profit,0);
+for(const p of [0,-1,101,NaN])assert.equal(craft(0,1,p,2,3),null);
+assert.equal(compareRoutes(10,[[1,2],[1,0],[2,3]]),null);
+const route=compareRoutes(11,[[3,2],[2,3],[4,2]]);
+assert.deepEqual(route,{direct:{out:6,left:2},first:{out:15,left:1},second:{out:6,left:3},difference:0});
+const text=(type,v)=>"Item Class: "+type+"\nRarity: Rare\nIron Loop\nTest Base\n--------\n+"+v+" to maximum Life\n+10 to Strength";
+const raw=[text("Rings",80),"Item Class: Wrong",text("Belts",40)].join("\n");
+const parsed=stash(raw,"Life","");
+assert.equal(parsed.length,3);assert(parsed[1].error);assert.equal(parsed[2].item.values.Life,40);
+assert.throws(()=>stash((raw+"\n").repeat(18),"Life",""));
+const row=(slot,v,c)=>({candidate:text(slot,v),current:text(slot,20),cost:c});
+const rows=[row("Rings",50,"7"),row("Rings",40,"4"),row("Belts",45,"5")];
+assert.deepEqual(upgradeSet(rows,"Life","9").picks.map(r=>r.i),[1,2]);
+assert.equal(upgradeSet(rows,"Life","30").gain,55);
+assert.equal(upgradeSet(rows,"Life","3"),null);
+assert.equal(upgradeSet([{...rows[0],current:rows[0].current.replace("+10","+11")}],"Life","8"),null);
+console.log("Gear lab PASS");

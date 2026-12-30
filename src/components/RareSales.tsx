@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react";
 import {previewSales,type ImportRow} from "@/lib/saleImport";
 import {matchGroups} from "@/lib/rareSales";
+import {evidence} from "@/lib/gearLab";
 import {eligible,linkSale,track,type Tracked} from "@/lib/gearHub";
 const tierLabels={
   exact:"Exact group · same base and tracked roll bands. Other modifiers may differ.",
@@ -47,6 +48,8 @@ function Entry({item,save,text,tracked}:{item:Rare;save:(s:Sale)=>void;text:stri
   const [notice,notify]=useState("");
   const [amount,P]=useState(""),[date,D]=useState(dayNow),[ocr,O]=useState(""),[busy,B]=useState(false);
   const [note,N]=useState(""),[market,M]=useState(""),[stats,S]=useState<Stats>(null);
+  const [tier,setTier]=useState("");
+  const quality=evidence(stats,tier);
   const [copy,C]=useState("");
   const [defaults,F]=useState("");
   useEffect(()=>{
@@ -70,7 +73,7 @@ function Entry({item,save,text,tracked}:{item:Rare;save:(s:Sale)=>void;text:stri
       const groups=await matchGroups(target);
       const legacy=expand&&!item.special.length&&!item.other.some(l=>/^corrupted$/i.test(l))?await groupDigest(target):undefined;
       const response=await community({action:"lookup",...(expand?groups:{bucket:groups.bucket}),legacy});
-      S(response.stats);
+      S(response.stats);setTier(response.tier??"");
       window.rareEvent?.(response.stats?"rare_lookup_match":"rare_lookup_empty");
       M(response.stats?tierLabels[response.tier as keyof typeof tierLabels]:"Not enough recent reports. No sale estimate.");
     }catch(e){M(msg(e))}finally{B(false)}
@@ -93,6 +96,16 @@ function Entry({item,save,text,tracked}:{item:Rare;save:(s:Sale)=>void;text:stri
         <label>Currency<select disabled={busy} className={input} value={unit} onChange={e=>{U(e.target.value as Unit);reset()}}>{units.map(u=><option key={u}>{u}</option>)}</select></label>
       </div>
       <p>Changing league or currency clears prices. Keep realms separate by including the realm in the league name.</p>
+      <div className="space-y-2 rounded-lg border border-cyan-200/30 bg-black/25 p-3">
+        <button id="estimate" className={btn+" scroll-mt-24 text-cyan-200"} disabled={!ready||busy} onClick={()=>lookup(true)}>{busy?"Working…":"Estimate from reported sales"}</button>
+        <p>Uses anonymous group fingerprints to check unverified community sales from the last 30 UTC days. No listing prices are mixed in.</p>
+        <p role="status">{market}</p><StatsLine stats={stats} unit={unit}/>
+        {quality&&stats&&<div className="space-y-1">
+          <p>Evidence · {quality.strength} · Range width {quality.spread}% of median</p>
+          <p>Stronger requires the exact group, at least 15 samples and width ≤ 50%. Moderate requires an exact or similar group, at least 8 and width ≤ 100%. Otherwise limited. This is a heuristic, not a probability.</p>
+          {listings&&<p>Asking median vs reported median · {Number((listings.median-stats.median).toFixed(4))} {unit} difference</p>}
+        </div>}
+      </div>
       {!tracked&&<div className="rounded-lg border border-amber-300/30 p-3">
         <button className={btn+" text-amber-200"} disabled={!ready||busy} onClick={()=>{
           try{track(localStorage,text,league);notify("Saved for review.");window.rareEvent?.("rare_gear_saved")}
@@ -155,7 +168,7 @@ function Entry({item,save,text,tracked}:{item:Rare;save:(s:Sale)=>void;text:stri
         <button className={btn} disabled={!ready||busy} onClick={()=>lookup(false)}>Exact group only</button>
       </div>
       <p>Only group fingerprints are sent for lookup. Older basic reports are a last resort for items without special rolls. Refresh after sharing or withdrawing.</p>
-      <p role="status">{market}</p><StatsLine stats={stats} unit={unit}/>
+      <a className="inline-block text-cyan-200 underline" href="#estimate">View result by the league selector ↑</a>
     </section>
   </>
 }

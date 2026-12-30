@@ -3,6 +3,8 @@ import {useEffect,useRef,useState} from "react";
 import {profiles,type Profile} from "./RareGuideLink";
 import {RareSales} from "./RareSales";
 import {RareHistory} from "./RareHistory";
+import {Craft,Stash,TierLines} from "./GearLab";
+import {upgradeSet} from "@/lib/gearLab";
 import {hubKey,readHub,resumeKey,type Tracked} from "@/lib/gearHub";
 import {affixText} from "@/lib/rareAffixes";
 import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
@@ -86,10 +88,17 @@ export function RareAdvisor(){
     return ()=>window.clearTimeout(timer);
   },[analyzed,compared]);
   const best=recommend(checks.flatMap(c=>c.result?[c.result]:[]));
+  const plan=upgradeSet(rows,focus,budget);
   const update=(i:number,patch:Partial<Input>)=>setRows(rows.map((row,j)=>i===j?{...row,...patch}:row));
   return <div className="my-6 space-y-5 text-sm text-zinc-300">
     {resumeError&&<p role="alert">{resumeError}</p>}
     {resume&&rows[0].candidate===resume.text&&<p className="text-amber-200">Reopened from My gear · {resume.league}. Paste your equipped item to compare.</p>}
+    <Stash focus={focus} minimum={minimum} load={texts=>{
+      if(rows.some(r=>r.candidate||r.current||r.cost)&&!confirm("Replace the current comparison rows?"))return;
+      setResume(undefined);setRows(texts.map(candidate=>({...blank,candidate})));
+      requestAnimationFrame(()=>document.getElementById("swaps")?.scrollIntoView());
+    }}/>
+    <Craft/>
     <RareHistory source={tooltips.length?JSON.stringify(tooltips):""} restore={(text,current)=>{
       const k=current?"current":"candidate";
       if(rows[0][k]&&rows[0][k]!==text&&!confirm("Replace the "+(current?"equipped":"new")+" item in comparison #1?"))return;
@@ -101,7 +110,7 @@ export function RareAdvisor(){
     <div className="grid gap-4 rounded-xl border border-zinc-700 bg-zinc-900 p-5 sm:grid-cols-3">
       <label>Upgrade priority<select className={field} value={focus} onChange={e=>{setFocus(e.target.value as Key);setMinimum("")}}>
         {keys.map(k=><option key={k} value={k}>{labels[k]}</option>)}</select></label>
-      <label>Budget for one swap (ex)<input className={field} inputMode="decimal" placeholder="e.g. 30" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
+      <label>Budget for swaps (ex)<input className={field} inputMode="decimal" placeholder="e.g. 30" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
       <label>Keep minimum · {labels[focus]}<input className={field} inputMode="decimal" placeholder="Optional item roll" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
       <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
         <p className="mr-auto max-w-md">The minimum applies to the new item alone. It does not change the budget ranking. A low priority never means safe to discard.</p>
@@ -110,11 +119,16 @@ export function RareAdvisor(){
       </div>
     </div>
     <section className="rounded-xl border border-amber-300/30 bg-amber-300/5 p-5" aria-live="polite">
-      <h2 className="text-xs font-bold uppercase tracking-widest text-amber-200">Next upgrade</h2>
+      <h2 id="swaps" className="scroll-mt-24 text-xs font-bold uppercase tracking-widest text-amber-200">Next upgrade</h2>
       <p className="my-2 break-words text-xl font-bold text-white">{best?.comparison?
         "#"+(checks.findIndex(c=>c.result===best)+1)+" · "+best.item.name+" · "+format(focus,best.comparison.gain)+" "+labels[focus]+" for "+best.comparison.price+" ex":
         checks.some(c=>c.result?.comparison)?"No clear upgrade yet. Check losses, prices and budget.":"Paste a drop to start. Add your equipped rare and price to compare."}</p>
       <p>Largest gain in your priority within budget, then lowest price. Any loss in tracked stats excludes a swap. Check unscored lines and requirements before buying.</p>
+      {plan&&<div className="mt-3 break-words border-t border-amber-200/30 pt-3">
+        <strong className="text-cyan-200">Best set · {format(focus,plan.gain)} {labels[focus]} · {plan.cost/100} ex</strong>
+        {plan.picks.map(p=><p key={p.i}>#{p.i+1} · {p.name} · {format(focus,p.gain)} for {p.cost/100} ex</p>)}
+        <p>Remaining budget {((Math.round(+budget*100)-plan.cost)/100)} ex. One swap per item class. Check slot conflicts, caps and untracked mods manually.</p>
+      </div>}
     </section>
     {rows.map((row,i)=>{
       const {result,error}=checks[i],item=result?.item,cmp=result?.comparison;
@@ -130,6 +144,7 @@ export function RareAdvisor(){
         {error&&<p role="alert" className="mt-4 text-rose-300">{error}</p>}
         {item&&<div className="mt-5 space-y-3 break-words border-t border-zinc-700 pt-4">
           <h3 className="text-xl font-bold text-amber-200">{item.name} · {item.base}</h3>
+          <TierLines text={row.candidate}/>
           {item.itemLevel&&<p>Item level {item.itemLevel} · modifier tiers not inferred</p>}
           {item.special.length>0&&<div className="rounded-lg border border-amber-300/20 bg-amber-200/5 p-3">
             <h4 className="font-bold text-amber-100">Rolls to price-check</h4>

@@ -5,6 +5,7 @@ import { History, Movers } from "./MarketTrends";
 import { gearKey,readGear } from "@/lib/marketGear";
 import { GearEditor,OwnedGroup,useGear } from "./MarketGear";
 import { Converter } from "./MarketBudget";
+import { Routes } from "./GearLab";
 import { positive, targetState } from "@/lib/marketBudget";
 import { useEffect, useState } from "react";
 import { categories, compareOffer, lookup, watchKey, type Snapshot } from "@/lib/market";
@@ -39,6 +40,7 @@ export function Market(){
   function reset(){setData(undefined);setFailed(false)}
   const active=league || data?.league || leagues[0];
   return <section className="my-8">
+    <Routes key={active||"current"}/>
     <div className="mb-4 flex flex-wrap gap-2">{["Browse prices","My watchlist · All groups","My gear"].map((label,i)=><button type="button" className={button+" aria-pressed:bg-amber-200/15"} aria-pressed={view===i} key={label} onClick={()=>setView(i)}>{label}</button>)}</div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>League<select className={field} value={league || data?.league || leagues[0] || ""} onChange={e=>{reset();setLeague(e.target.value)}}>

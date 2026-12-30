@@ -23,6 +23,9 @@ export default function Page(){
       <a href="#sales" className="mt-4 inline-block text-cyan-200 underline">Compare listings &amp; track sales ↓</a>
       <a href="#import-sales" className="ml-4 inline-block text-cyan-200 underline">Import sales history ↓</a>
       <Link href="/tools/my-gear" className="ml-4 inline-block text-amber-200 underline">My gear →</Link>
+      <div className="mt-3 flex flex-wrap gap-4 text-cyan-200 underline">
+        <a href="#stash">Batch analyzer</a><a href="#craft">Crafting costs</a><a href="/tools/market#routes">Currency routes</a>
+      </div>
       <RareAdvisor/>
       <h2 className="text-xl font-bold">What the comparison covers</h2>
       <p className="my-3 max-w-3xl leading-7 text-zinc-300">Tracks life, attributes, resistances before caps, movement speed, weapon DPS and selected rolls for skill levels, Spirit, energy shield, attack and cast speed and critical hits. A loss in a tracked roll flags a swap for review. It does not calculate skill damage, conditional effects, defence ratings or your character’s final stats. A rare with no matches can still be valuable. Compare actual listings before selling.</p>

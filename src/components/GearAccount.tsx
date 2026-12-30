@@ -36,6 +36,7 @@ export function GearAccount({refresh}:{refresh:()=>void}){
       }
       if(data.url){location.assign(data.url);return}
       set(data);approve(data.awaiting===true);
+      if(["logout","delete","capture"].includes(action))window.dispatchEvent(new Event("gear-membership"));
       if(action==="capture"){approve(false);note("Sandbox access activated. No real payment.")}
       if(action==="save"||action==="clear")note("Cloud slot updated.");
       if(action==="delete"||action==="logout")note("Signed out. Local gear remains.");
@@ -103,7 +104,7 @@ export function GearAccount({refresh}:{refresh:()=>void}){
         {account.sandbox&&<div className="space-y-2 border-t border-zinc-700 pt-3">
           <strong>Gear Plus · PayPal sandbox only</strong>
           <p>Two extra cloud slots for 30 days. Test amount USD 1.00 once. No real charge or automatic renewal. Existing slots remain readable after expiry.</p>
-          {plus?<p>Sandbox access until {new Date(account.until).toISOString().slice(0,10)} UTC</p>:
+          {plus?<p>Sandbox access · Ad-free guides until {new Date(account.until).toISOString().slice(0,10)} UTC</p>:
             <button className={btn} onClick={()=>run(approved?"capture":"checkout")}>{approved?"Confirm sandbox payment":"Open PayPal sandbox"}</button>}
         </div>}
         <button className="text-rose-200 underline" onClick={()=>run("delete")}>Delete cloud account</button>

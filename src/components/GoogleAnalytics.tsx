@@ -163,11 +163,17 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     const seen = new WeakSet<Element>();
     const checkedBoxes=new WeakSet<Element>();
     const frames = new WeakSet<Element>();
+    const pages = new WeakSet<Element>();
+    const stages=new WeakMap<Element,Set<string>>();
+    const events=new Map([["ready","guide_slot_ready"],["narrow","guide_slot_narrow"],["loaded","guide_script_loaded"],
+      ["error","guide_script_error"],["empty","guide_slot_empty"],["timeout","guide_script_timeout"]]);
     function bannerEvent(name:string, element:Element){
       const placement=(element as HTMLElement).dataset.placement;
       if(!active || location.origin!=="https://poe2startertools.com" || document.hidden ||
         !["home","skill_middle","build_middle","tool_result"].includes(placement??""))return;
-      window.gtag?.("event",name,{send_to:measurementId,source_path:location.pathname,placement});
+      const size=(element as HTMLElement).dataset.size;
+      const banner_size=["300x250","728x90","160x600","320x50"].includes(size??"")?size:"default";
+      window.gtag?.("event",name,{send_to:measurementId,source_path:location.pathname,placement,banner_size});
     }
     const observer = typeof IntersectionObserver === "undefined" ? null :
       new IntersectionObserver(entries => {
@@ -178,7 +184,8 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
               !entry.boundingClientRect.width || !entry.boundingClientRect.height) continue;
           seen.add(link);
           observer?.unobserve(link);
-          if(link.dataset.pilotFrame==="banner")bannerEvent("guide_banner_visible",link);
+          if(link.dataset.adSlot?.startsWith("adsterra-"))bannerEvent("guide_slot_reached",link);
+          else if(link.dataset.pilotFrame==="banner")bannerEvent("guide_banner_visible",link);
           else track(link, true);
         }
       }, { threshold: 0.5 });
@@ -186,9 +193,16 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     function scan() {
       observer?.disconnect();
       if (!observer || document.hidden) return;
-      document.querySelectorAll(selector+', [data-ad-slot="adsterra-300x250"], iframe[data-pilot-frame="banner"]').forEach(link => {
-        if(link.getAttribute?.("data-ad-slot")==="adsterra-300x250"){
-          if(!seen.has(link)){seen.add(link);bannerEvent("guide_banner_page",link);}
+      document.querySelectorAll(selector+', [data-ad-slot^="adsterra-"], iframe[data-pilot-frame="banner"]').forEach(link => {
+        if(link.getAttribute?.("data-ad-slot")?.startsWith("adsterra-")){
+          if(!pages.has(link)){pages.add(link);bannerEvent("guide_banner_page",link);}
+          const stage=events.get((link as HTMLElement).dataset.delivery??"");
+          if(stage){
+            const recorded=stages.get(link)??new Set<string>();
+            if(!recorded.has(stage)){recorded.add(stage);bannerEvent(stage,link);}
+            stages.set(link,recorded);
+          }
+          if(!seen.has(link))observer.observe(link);
           return;
         }
         const box=(link as HTMLElement).dataset.bannerBox;
@@ -208,7 +222,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
     }
     // Next.js 导航和首页选项会动态插入或替换链接。
     const changes = observer && new MutationObserver(scan);
-    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href","data-frame-loaded","data-banner-box"] });
+    changes?.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href","data-frame-loaded","data-banner-box","data-delivery"] });
     if (observer) document.addEventListener("visibilitychange", scan);
     scan();
     return () => {

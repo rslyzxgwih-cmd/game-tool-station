@@ -91,11 +91,15 @@ global.fetch=async url=>{
   await post("checkout",{},409);
   const paid=await post("capture");
   assert(paid.until>Date.now()&&!paid.awaiting);
+  const membership=await post("adFree");
+  assert.deepEqual(Object.keys(membership),["until"]);
+  assert.equal(membership.until,paid.until);
   assert(!jar.has("gear_order")&&!jar.has("gear_returned"));
   await post("capture",{},409);
   await post("checkout",{},409);
   assert.equal(captures,1);
   await post("delete");
   assert(!jar.size);
+  assert.equal((await post("adFree")).until,0);
   console.log("Account callback and sandbox lifecycle PASS");
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -71,12 +71,14 @@ export async function POST(req:NextRequest){
   try{
     const {action,slot=0,version,items,binding}=await req.json();
     const session=req.cookies.get(name)?.value??"";
+    if(action==="adFree"&&(!sandbox||!session))return reply({until:0});
     if(action==="login"){
       const nonce=token(),res=reply({url:authorize(origin!,nonce)});
       res.cookies.set(state,nonce,cookie(600));return res;
     }
     const db=await database(),now=Date.now();
     const owner=await identify(db,session,now);
+    if(action==="adFree")return reply({until:owner?await expiry(db,owner):0});
     if(!owner)return action==="status"?reply({available:true,signed:false}):fail(401);
     const current=hash("gear-tab:"+session);
     if(action!=="status"&&binding!==current)return reply({error:"Account changed. Refresh before continuing."},401);

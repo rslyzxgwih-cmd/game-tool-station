@@ -1,4 +1,5 @@
 import { SkillChecklistLink } from "./SkillChecklistLink";
+import { AdPlacement } from "./AdPlacement";
 import { RareGuideLink } from "./RareGuideLink";
 import { CombatCheck } from "./CombatCheck";
 import { GuideDecisions } from "./GuideDecisions";
@@ -25,6 +26,7 @@ export function GemGuide({ skill }: { skill: Skill }) {
           <RareGuideLink slug={skill.slug} weapon={gem.weapon} tags={skill.tags}/>
         </SkillChecklistLink>
       </header>
+      <AdPlacement path={"/skills/"+skill.slug} />
       <div className="grid gap-6 md:grid-cols-2">
         {[["Campaign setup",gem.campaign],["Boss timing",gem.boss]].map(([title,text])=>
           <section key={title}><h2 className="text-xl font-bold">{title}</h2><p className="mt-3 leading-7 text-zinc-300">{text}</p></section>)}

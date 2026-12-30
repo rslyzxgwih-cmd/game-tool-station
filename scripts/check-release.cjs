@@ -292,6 +292,17 @@ for(const [route,placement] of [["/","home"],["/skills/ice-nova","skill_middle"]
   ad.dataset.bannerBox="found";changed();changed();
   assert.deepEqual(Array.from(ctx.window.dataLayer).slice(before+3).map(e=>e[1]),["guide_box_found"]);
 }
+const mobile={dataset:{placement:"skill_middle",adSlot:"adsterra-320x50",size:"320x50",delivery:"ready"},
+  getAttribute:()=> "adsterra-320x50",isConnected:true};
+const offset=ctx.window.dataLayer.length;
+links=[mobile];changed();changed();show(mobile,1);show(mobile,1);
+for(const stage of ["loaded","empty","error","timeout","narrow","context"]){
+  mobile.dataset.delivery=stage;changed();changed();
+}
+const outcomes=Array.from(ctx.window.dataLayer).slice(offset);
+assert.deepEqual(outcomes.map(e=>e[1]),["guide_banner_page","guide_slot_ready","guide_slot_reached","guide_script_loaded",
+  "guide_slot_empty","guide_script_error","guide_script_timeout","guide_slot_narrow"]);
+assert(outcomes.every(e=>e[2].banner_size==="320x50"));
 ctx.location=oldLocation;
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();

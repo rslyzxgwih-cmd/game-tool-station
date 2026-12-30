@@ -1,5 +1,6 @@
 import { AdPlacement } from "@/components/AdPlacement";
 import { HomeResume } from "@/components/HomeResume";
+import { BriefLink } from "@/components/BriefReminder";
 import { WebsiteData } from "@/components/GuideData";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -166,7 +167,7 @@ export default function HomePage() {
                 Weapon DPS
               </Link>
               <Link href="/tools/rare-gear" className="inline-flex min-h-12 items-center rounded-lg border border-amber-300/50 px-5 py-3 font-bold text-amber-200 hover:bg-amber-300/10">Analyze rare gear →</Link>
-              <Link href="/tools/my-gear" className="inline-flex min-h-12 items-center rounded-lg border border-zinc-600 px-5 py-3 font-bold text-cyan-200 hover:border-cyan-300">My gear →</Link>
+              <BriefLink/>
               <Link href="/tools/market" className="inline-flex min-h-14 items-center justify-center border border-cyan-200/50 bg-black/60 px-6 py-4 text-xs font-black uppercase tracking-[0.16em] text-cyan-100 hover:bg-cyan-100 hover:text-black">
                 Unique prices
               </Link>

@@ -6,13 +6,14 @@ export const hubKey="poe2-gear-hub-v1";
 export const resumeKey="poe2-gear-resume-v1";
 export const statuses=["Review","Keep","Listed"] as const;
 export type Stage=typeof statuses[number];
-export type Tracked={id:string;text:string;league:string;stage:Stage;since:string};
+export type Tracked={id:string;text:string;league:string;stage:Stage;since:string;checked?:string};
 const normalize=(s:string)=>s.trim().replace(/\r\n/g,"\n");
 export function readHub(raw:string|null):Tracked[]{
   const list=JSON.parse(raw??"[]");
   if(!Array.isArray(list)||list.length>100||!list.every(r=>r&&typeof r.id==="string"&&/^[a-f0-9-]{36}$/.test(r.id)&&
     typeof r.text==="string"&&r.text.length<=12000&&!!analyze(r.text)&&
     typeof r.league==="string"&&r.league.trim()&&r.league.length<=64&&statuses.includes(r.stage)&&
+    (r.checked===undefined||typeof r.checked==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.checked))&&
     typeof r.since==="string"&&/^\d{4}-\d\d-\d\d$/.test(r.since)&&Number.isFinite(Date.parse(r.since)))||
     new Set(list.map(r=>r.id)).size!==list.length)throw Error("Invalid saved gear. Check browser storage.");
   return list;

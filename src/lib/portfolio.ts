@@ -34,7 +34,7 @@ export function savedMarkets(store:Storage){
   return {markets,incomplete};
 }
 export function portfolio(groups:Group[],quotes:Record<string,Quote[]|null>,now:number){
-  const alerts:{name:string;side:"Buy"|"Sell";target:number;price:number;time:number}[]=[];
+  const alerts:{name:string;side:"Buy"|"Sell";target:number;price:number;time:number;crossed:boolean}[]=[];
   const waiting:{name:string;side:"Buy"|"Sell";target:number;price?:number;time?:number}[]=[];
   let units=0,priced=0,compared=0,value=0,difference=0,change=0,paired=0,targets=0,missing=0;
   const holdings=groups.flatMap(({category,gear,buys})=>{
@@ -48,8 +48,9 @@ export function portfolio(groups:Group[],quotes:Record<string,Quote[]|null>,now:
       if(!row||!p||!Number.isFinite(p.time)||stale(p.time,now)||!Number.isFinite(p.price)||p.price<=0){
         missing++;waiting.push({name,side,target});return
       }
+      const prior=row.points.find(q=>q.time===p.time-86400000&&Number.isFinite(q.price)&&q.price>0);
       if(side==="Buy"?p.price<=target:p.price>=target)
-        alerts.push({side,target,name:row.name,price:p.price,time:p.time});
+        alerts.push({side,target,name:row.name,price:p.price,time:p.time,crossed:!!prior&&(side==="Buy"?prior.price>target:prior.price<target)});
       else waiting.push({side,target,name,price:p.price,time:p.time});
     }
     for(const b of buys){

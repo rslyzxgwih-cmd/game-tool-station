@@ -11,6 +11,7 @@ export default function Page() {
   return <InfoPage title="Privacy and cookies">
     <p>Updated 30 December 2026 · Applies to poe2startertools.com.</p>
     <h2>Rare gear sales</h2>
+    <p>Daily gear briefs use the selected league and existing local records. Still listed saves a UTC check date with the item. The optional homepage reminder stores only the last dismissal or activation date in poe2-brief-reminder-v1. Switch it off in the brief to clear it. With analytics enabled we count reminder actions and listing checks without item details.</p>
     <p>With analytics enabled, we count portfolio opens, later-day visits and manual price refreshes without portfolio details. Turning analytics off clears the last UTC visit date stored under poe2-portfolio-visit-v1.</p>
     <p>My gear checks daily reference prices for the selected saved market league and categories on opening and while visible. Buy targets, optional sell targets on owned items, quantities and costs stay in this browser. Edit owned gear to remove a sell target. Clear a sale’s cost in the ledger to remove it. Costs are never included in community reports.</p>
     <p>Compare again passes a random saved item ID through session storage (poe2-gear-resume-v1). The analyzer clears it on opening.</p>

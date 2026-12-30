@@ -57,13 +57,24 @@ export function GearHub(){
   const rows=list.map(g=>({g,sale:sold.get(g.id),item:analyze(g.text),status:sold.has(g.id)?"Sold":g.stage}));
   const visible=rows.filter(r=>(stage==="All"||stage===r.status)&&
     [r.g.league,r.item.name,r.item.base,r.item.slot].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  const due=rows.filter(r=>r.status==="Listed"&&r.g.since<dayNow()).length;
+  function openSale(id:string){
+    select(id);notify("");window.rareEvent?.("rare_gear_resumed");
+    requestAnimationFrame(()=>document.getElementById("sales")?.scrollIntoView());
+  }
+  function stillListed(g:Tracked){
+    changeGear(localStorage,prior=>{
+      if(!prior.some(r=>r.id===g.id&&r.stage==="Listed"&&r.since===g.since)||
+        readSales(localStorage.getItem(ledgerKey)).some(s=>s.gearId===g.id))throw Error();
+      return prior.map(r=>r.id===g.id?{...r,checked:dayNow()}:r);
+    });
+    refresh();
+  }
   function update(g:Tracked,next?:Stage){
     if(!next&&!confirm("Remove "+analyze(g.text).name+" from My gear? Sales and reports will stay."))return;
     try{
       changeGear(localStorage,prior=>{
         if(!prior.some(r=>r.id===g.id&&r.stage===g.stage))throw Error();
-        return next?prior.map(r=>r.id===g.id?{...r,stage:next,since:dayNow()}:r):prior.filter(r=>r.id!==g.id);
+        return next?prior.map(r=>r.id===g.id?{...r,stage:next,since:dayNow(),checked:undefined}:r):prior.filter(r=>r.id!==g.id);
       });
       if(next==="Listed")window.rareEvent?.("rare_gear_listed");
       refresh();notify(next?"Updated on this device.":"Removed from My gear.");
@@ -73,13 +84,12 @@ export function GearHub(){
     <nav className="grid gap-2 sm:grid-cols-3">{links.map(([title,path,detail])=>
       <a key={path} className={card+" hover:border-cyan-300"} href={"/tools/"+path}>
         <strong className="mb-1 block text-base text-cyan-200">{title} ↗</strong>{detail}</a>)}</nav>
-    <Portfolio sales={sales}/>
+    <Portfolio sales={sales} gear={list} stillListed={stillListed} openSale={openSale}/>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-bold text-white">Saved rares · {list.length}/100</h2>
       <a href="#ledger" className="text-cyan-200 underline">Sales ledger ({sales.length}) · {sales.filter(s=>eligible(s)).length} ready to share ↓</a>
     </div>
     {error&&<p role="alert">{error}</p>}
-    {due>0&&<button className="text-amber-200 underline" onClick={()=>{filter("Listed");search("")}}>Check {due} listings from previous days · still available or sold?</button>}
     {list.length>0?<div className="flex flex-wrap gap-2">
       {["All",...statuses,"Sold"].map(s=><button key={s} aria-pressed={stage===s} className={button+" aria-pressed:bg-amber-200 aria-pressed:text-black"} onClick={()=>filter(s)}>
         {s} {s==="All"?rows.length:rows.filter(r=>r.status===s).length}</button>)}
@@ -105,10 +115,7 @@ export function GearHub(){
               location.assign("/tools/rare-gear#resume");
             }catch{notify("Cannot reopen saved gear. Check browser storage.")}
           }}>Compare again</button>
-          <button className={button+" text-cyan-200"} onClick={()=>{
-            select(g.id);notify("");window.rareEvent?.("rare_gear_resumed");
-            requestAnimationFrame(()=>document.getElementById("sales")?.scrollIntoView());
-          }}>Price / record sale</button></>}
+          <button className={button+" text-cyan-200"} onClick={()=>openSale(g.id)}>Price / record sale</button></>}
         <button className={button} onClick={()=>update(g)}>Remove</button>
       </div>
     </article>)}

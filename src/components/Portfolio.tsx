@@ -3,6 +3,9 @@ import {useEffect,useState} from "react";
 import {portfolio,proceeds,savedMarkets,type Group} from "@/lib/portfolio";
 import type {Quote,Snapshot} from "@/lib/market";
 import type {Sale} from "@/lib/rareSales";
+import {DailyBrief,type BriefProps} from "./DailyBrief";
+import {BriefReminder} from "./BriefReminder";
+import type {Report} from "@/lib/dailyBrief";
 
 const field="max-w-full rounded-lg border border-zinc-600 bg-zinc-950 p-2 text-white";
 const fmt=new Intl.NumberFormat("en-US",{maximumFractionDigits:4});
@@ -11,7 +14,8 @@ const tone=(n:number|null)=>n&&n<0?"text-rose-200":n?"text-emerald-200":"text-wh
 const empty:Group[]=[];
 const interval=15*60*1000;
 
-export function Portfolio({sales}:{sales:Sale[]}){
+export function Portfolio(props:BriefProps){
+  const {sales,gear}=props;
   const [saved,setSaved]=useState<ReturnType<typeof savedMarkets>>({markets:new Map(),incomplete:false});
   const [chosen,choose]=useState(""),[days,period]=useState(30);
   const [clock,tick]=useState(0);
@@ -38,19 +42,21 @@ export function Portfolio({sales}:{sales:Sale[]}){
     document.addEventListener("visibilitychange",resume);
     return ()=>{clearInterval(timer);window.removeEventListener("rare-analytics-ready",visit);window.removeEventListener("storage",changed);window.removeEventListener("pageshow",read);document.removeEventListener("visibilitychange",resume)};
   },[]);
-  const leagues=Array.from(new Set([...saved.markets.keys(),...sales.map(s=>s.league)]));
+  const leagues=Array.from(new Set([...saved.markets.keys(),...sales.map(s=>s.league),...gear.map(g=>g.league)]));
   const league=leagues.includes(chosen)?chosen:leagues[0];
   const income=league?proceeds(sales,league,days,clock||Date.now()):[];
   const groups=saved.markets.get(league)??empty;
+  const brief=(report?:Report)=><DailyBrief key={league} {...props} league={league} now={clock||Date.now()} report={report}/>;
   return <section id="portfolio" className="scroll-mt-24 space-y-4 rounded-xl border border-zinc-700 bg-zinc-900/50 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    <div id="brief" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-bold text-white">Price alerts &amp; portfolio</h2>
       {league&&<select aria-label="Portfolio league" className={field} value={league} onChange={e=>choose(e.target.value)}>
         {leagues.map(l=><option key={l}>{l}</option>)}</select>}
     </div>
     {saved.incomplete&&<p role="alert">Some saved market data could not be read. Totals may be incomplete.</p>}
-    {groups.length>0?<MarketSummary key={JSON.stringify([league,groups.map(g=>g.category)])} groups={groups} league={league} now={clock}/>:
-      <p>Watch a unique and set a buy target, or record an owned item to track its value and set a sell alert.</p>}
+    {groups.length>0?<MarketSummary key={JSON.stringify([league,groups.map(g=>g.category)])} groups={groups} league={league} now={clock} brief={brief}/>:
+      <>{league?brief():<><h3 className="text-lg font-bold text-amber-200">Start your daily gear brief</h3><BriefReminder/></>}
+      <p>Watch a unique and set a buy target, record an owned item or <a className="text-cyan-200 underline" href="/tools/rare-gear">save a rare</a> to build your daily brief.</p></>}
     <a className="inline-block text-cyan-200 underline" href="/tools/market">Manage unique gear &amp; targets →</a>
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-700 pt-3">
       <h3 className="font-bold text-white">Rare sales · UTC</h3>
@@ -67,7 +73,7 @@ export function Portfolio({sales}:{sales:Sale[]}){
   </section>
 }
 
-function MarketSummary({groups,league,now}:{groups:Group[];league:string;now:number}){
+function MarketSummary({groups,league,now,brief}:{groups:Group[];league:string;now:number;brief:(report?:Report)=>React.ReactNode}){
   const [attempt,retry]=useState(0);
   const [result,setResult]=useState<{at:number;data:Record<string,Quote[]|null>}>();
   const [loading,load]=useState(true);
@@ -91,11 +97,12 @@ function MarketSummary({groups,league,now}:{groups:Group[];league:string;now:num
   useEffect(()=>{
     if(result&&!loading&&now-result.at>=interval)retry(n=>n+1);
   },[now,loading,result]);
-  if(!result)return <p role="status">Checking saved targets…</p>;
+  if(!result)return <>{brief()}<p role="status">Checking saved targets…</p></>;
   const report=portfolio(groups,result.data,Math.max(now,result.at));
   const failed=Object.values(result.data).filter(r=>!r).length;
   return <>
-    <div className="flex flex-wrap items-center justify-between gap-2">
+    {brief(report)}
+    <div id="targets" className="flex scroll-mt-24 flex-wrap items-center justify-between gap-2">
       <strong role="status" className="text-amber-200">{report.alerts.length} targets met · {report.targets-report.missing}/{report.targets} checked</strong>
       <button className={field} disabled={loading} onClick={()=>{retry(n=>n+1);window.rareEvent?.("portfolio_refresh")}}>{loading?"Checking…":"Refresh prices"}</button>
     </div>

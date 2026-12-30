@@ -9,7 +9,10 @@ export const metadata = {
 
 export default function Page() {
   return <InfoPage title="Privacy and cookies">
-    <p>Updated 29 December 2026 · Applies to poe2startertools.com.</p>
+    <p>Updated 30 December 2026 · Applies to poe2startertools.com.</p>
+    <h2>Rare gear sales</h2>
+    <p>Asking prices and screenshots stay in your browser. English OCR runs locally. Saving a sale stores the item, modifiers, league, price and date under poe2-rare-sales-v1 on this device. Delete records in the ledger. A lookup sends a group fingerprint derived from league, base, class, currency and rounded stat bands.</p>
+    <p>Only Share sends a sale. It adds the UTC date, amount and a random withdrawal receipt to the group fingerprint. No item name, raw modifiers or screenshot is submitted. The service keeps a hash of the random receipt and a keyed hash of the network address for duplicate and abuse controls. Reports are excluded after 30 UTC days and purged on the next accepted write cycle. Groups with fewer than five qualifying sources are hidden. Withdraw from the original browser before clearing site data, which removes the receipt. Hosting providers may process request metadata.</p>
     <h2>Site delivery</h2>
     <p>Our hosting provider, Vercel, processes network information such as your IP address, browser and requested URL to deliver and protect the site. See the <a href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</a>.</p>
     <h2>Unique price watchlist</h2>

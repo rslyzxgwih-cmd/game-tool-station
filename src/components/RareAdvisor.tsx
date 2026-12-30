@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import {RareSales} from "./RareSales";
 import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
 
 const blank:Input={candidate:"",current:"",cost:""};
@@ -75,5 +76,6 @@ export function RareAdvisor(){
       </section>
     })}
     {rows.length<5&&<button className={button} onClick={()=>setRows([...rows,blank])}>+ Compare another swap</button>}
+    <RareSales items={checks.map((c,i)=>samples.some(s=>s.candidate===rows[i].candidate)?undefined:c.result?.item)}/>
   </div>
 }

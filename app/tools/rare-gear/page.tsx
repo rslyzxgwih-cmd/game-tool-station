@@ -6,7 +6,7 @@ import {absoluteUrl} from "@/lib/seo";
 const path="/tools/rare-gear";
 export const metadata={
   title:"POE2 Rare Gear Analyzer",
-  description:"Paste a rare item to inspect modifiers, identify trade comparisons and rank up to five gear swaps by budget and stat gains.",
+  description:"Compare POE2 rare listings, check upgrade value, scan English sales screenshots and track your own completed trades by league and currency.",
   alternates:{canonical:path}
 };
 
@@ -20,6 +20,7 @@ export default function Page(){
       <Link href="/" className="text-sm text-amber-200">← POE2 Starter Tools</Link>
       <h1 className="mt-5 text-3xl font-black sm:text-5xl">POE2 Rare Gear Analyzer</h1>
       <p className="mt-4 max-w-3xl leading-7 text-zinc-300">Worth keeping? Hover an identified rare in the English client and press Ctrl+C. Paste below for a keep or price-check suggestion. No price or budget needed. Compare up to five swaps. Inputs clear on refresh.</p>
+      <a href="#sales" className="mt-4 inline-block text-cyan-200 underline">Compare listings &amp; track sales ↓</a>
       <RareAdvisor/>
       <h2 className="text-xl font-bold">What the comparison covers</h2>
       <p className="my-3 max-w-3xl leading-7 text-zinc-300">Uses flat life, attributes, resistance points before caps, increased movement speed and displayed weapon DPS. It does not calculate skill damage, conditional effects, defence ratings or your character’s final stats. A rare with no matches can still be valuable. Compare actual listings before selling.</p>

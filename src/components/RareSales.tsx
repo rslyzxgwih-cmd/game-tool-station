@@ -1,0 +1,189 @@
+"use client";
+import {useEffect,useState} from "react";
+import {asks,daily,dayNow,duplicate,filters,groupDigest,ledgerKey,price,readSales,rolls,saleHint,units,validDay,type Rare,type Unit,type Sale,type summary} from "@/lib/rareSales";
+
+const box="rounded-xl border border-zinc-700 bg-zinc-900/70 p-4 sm:p-5 space-y-3 min-w-0";
+const input="block mt-1 w-full min-w-0 rounded-lg border border-zinc-600 bg-black/50 p-2 text-base text-white";
+const btn="inline-block rounded-lg border border-zinc-600 px-3 py-2 font-semibold hover:border-amber-200 disabled:opacity-50";
+type Stats=ReturnType<typeof summary>;
+function StatsLine({stats,unit}:{stats:Stats;unit:Unit}){
+  return stats&&<p className="font-semibold text-cyan-200">{stats.count} samples · Median {stats.median.toFixed(4).replace(/\.?0+$/,"")} {unit} · Range {stats.low}–{stats.high}</p>
+}
+async function community(data:Record<string,unknown>){
+  const r=await fetch("/api/rare-sales",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
+  const result=await r.json();
+  if(!r.ok)throw Object.assign(Error(result.error||"Community request failed."),{rejected:r.status===400||r.status===409||r.status===403||result.error?.includes("database offline")});
+  return result;
+}
+const msg=(e:unknown)=>e instanceof Error?e.message:"Check your inputs.";
+async function scan(file:File){
+  if(file.size>6000000||!["image/png","image/jpeg","image/webp"].includes(file.type))throw Error("Use a cropped PNG, JPEG or WebP under 6 MB.");
+  const bmp=await createImageBitmap(file);
+  const size=bmp.width*bmp.height;
+  bmp.close();
+  if(size>8000000)throw Error("Crop to the sale rows first.");
+  const {createWorker}=await import("tesseract.js");
+  const root=location.origin+"/rare-ocr/";
+  const w=await createWorker("eng",1,{workerPath:root+"worker.min.js",corePath:root+"core.wasm.js",langPath:root.slice(0,-1),workerBlobURL:false,cacheMethod:"none"});
+  try{return (await w.recognize(file)).data.text}finally{await w.terminate()}
+}
+
+function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
+  const [league,L]=useState(""),[unit,U]=useState<Unit>("Exalted"),[list,A]=useState("");
+  const [amount,P]=useState(""),[date,D]=useState(dayNow),[ocr,O]=useState(""),[busy,B]=useState(false);
+  const [note,N]=useState(""),[market,M]=useState(""),[stats,S]=useState<Stats>(null);
+  const [copy,C]=useState("");
+  const filtersText=[item.slot,item.base,"Rare",...filters(item)].join("\n");
+  const ready=!!league.trim();
+  const hints=saleHint(ocr);
+  let listings:Stats=null,error="";
+  try{listings=asks(list,unit)}catch(e){error=msg(e)}
+  function reset(){A("");S(null);P("");M("");N("")}
+  async function lookup(){
+    B(true);M("");S(null);
+    try{
+      const bucket=await groupDigest({...item,league,unit});
+      const response=await community({action:"lookup",bucket});
+      S(response.stats);
+      if(!response.stats)M("Not enough recent reports. No sale estimate.");
+    }catch(e){M(msg(e))}finally{B(false)}
+  }
+  function record(){
+    try{
+      const value=price(amount);
+      if(!ready||!value||!validDay(date))throw Error("Enter a league, a positive sale price and a valid UTC date.");
+      if(!confirm("Confirm your own completed sale of "+item.name+" for "+amount+" "+unit+" in "+league+" on "+date+" UTC? Do not record samples or asking prices."))return;
+      save({id:crypto.randomUUID(),name:item.name,base:item.base,slot:item.slot,league:league.trim(),amount:value,unit,day:date,values:item.values,mods:[...item.counted,...item.other]});
+      P("");O("");N("Saved on this device. Nothing shared.");
+    }catch(e){N(msg(e))}
+  }
+  return <>
+    <div className={box}>
+      <h3 className="text-xl font-bold text-amber-200 break-words">{item.name} · {item.base}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label>League name<input disabled={busy} className={input} maxLength={64} value={league} onChange={e=>{L(e.target.value);reset()}} placeholder="Exact league, e.g. Standard"/></label>
+        <label>Currency<select disabled={busy} className={input} value={unit} onChange={e=>{U(e.target.value as Unit);reset()}}>{units.map(u=><option key={u}>{u}</option>)}</select></label>
+      </div>
+      <p>Changing league or currency clears prices. Keep realms separate by including the realm in the league name.</p>
+    </div>
+    <div className="grid gap-4 md:grid-cols-2">
+      <section className={box}>
+        <h3 className="text-lg font-bold text-white">1 · Compare asking prices</h3>
+        <p>Match this base and rarity. Start with two key stats at 90% of these rolls. Check sockets and untracked mods yourself.</p>
+        <pre className="whitespace-pre-wrap break-words rounded-lg bg-black/40 p-3 text-cyan-100">{filtersText}</pre>
+        <div className="flex flex-wrap gap-2"><button className={btn} onClick={async()=>{
+          try{await navigator.clipboard.writeText(filtersText);C("Copied. Apply the filters manually on official trade.")}
+          catch{C("Select and copy the filters above.")}
+        }}>Copy filters</button>
+        <a className={btn} href="https://www.pathofexile.com/trade2" target="_blank" rel="noopener noreferrer">Open official trade ↗</a></div>
+        <p role="status">{copy}</p>
+        <label className="block">Comparable asks · {unit}<textarea disabled={!ready} className={input} rows={4} value={list} placeholder={ready?"One price per line from separate listings":"Enter a league above first"} onChange={e=>A(e.target.value)} maxLength={5000}/></label>
+        <p>Entered listings only. No automatic market feed or confirmed sales.</p>
+        {error&&<p className="text-rose-200">{error}</p>}
+        <StatsLine stats={listings} unit={unit}/>
+        {listings&&listings.count<5&&<p>Small sample. Check more listings before pricing.</p>}
+      </section>
+      <section className={box}>
+        <h3 className="text-lg font-bold text-white">2 · Record a completed sale</h3>
+        <p>Optional local OCR. Crop to English rows with item name, amount and written currency. Icons alone cannot identify currency. Check every field against the game.</p>
+        <label className="block">Read screenshot<input className="mt-2 block w-full" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{
+          const file=e.target.files?.[0];e.target.value="";if(!file)return;
+          B(true);N("Reading on this device…");O("");P("");
+          try{O(await scan(file));N("Check the text and select a matching row, or enter the price manually.")}
+          catch(e){N("Could not read image. "+msg(e))}finally{B(false)}
+        }}/></label>
+        {ocr&&<label className="block">Recognized text<textarea className={input} value={ocr} onChange={e=>O(e.target.value)}/></label>}
+        {hints.map((h,i)=><button key={i} className={btn+" break-words text-left"} disabled={busy||h.name.toLowerCase()!==item.name.toLowerCase()} onClick={()=>{if(unit!==h.unit){reset();U(h.unit)}P(h.amount);N("Check the price and date before saving.")}}>Use {h.name} · {h.amount} {h.unit}</button>)}
+        <label className="block">Sold for · {unit}<input disabled={busy} className={input} value={amount} inputMode="decimal" onChange={e=>P(e.target.value)}/></label>
+        <label className="block">Sale date (UTC)<input disabled={busy} className={input} type="date" max={dayNow()} value={date} onChange={e=>D(e.target.value)}/></label>
+        <button className={btn} disabled={busy||!ready||!amount} onClick={record}>Save private sale</button>
+        <p role="status" className="break-words text-amber-200">{note}</p>
+      </section>
+    </div>
+    <section className={box}>
+      <h3 className="text-lg font-bold text-white">3 · Community sales</h3>
+      <p>Unverified player reports · last 30 UTC days. Same league, base, class, currency and tracked roll bands. At least five network groups after filtering. Untracked mods can affect value.</p>
+      <button className={btn} disabled={!ready||busy} onClick={lookup}>Check reported sales</button>
+      <p>Lookup sends a group fingerprint only. Repeat after sharing or withdrawing to refresh.</p>
+      <p role="status">{market}</p><StatsLine stats={stats} unit={unit}/>
+    </section>
+  </>
+}
+export function RareSales({items}:{items:(Rare|undefined)[]}){
+  const [rows,R]=useState<Sale[]>([]),[selected,I]=useState(0),[error,E]=useState(""),[busy,B]=useState(false);
+  const index=items[selected]?selected:items.findIndex(Boolean);
+  const item=items[index];
+  useEffect(()=>{
+    const load=()=>{try{R(readSales(localStorage.getItem(ledgerKey)))}catch(e){E(msg(e))}};
+    load();window.addEventListener("storage",load);
+    return ()=>window.removeEventListener("storage",load);
+  },[]);
+  function write(transform:(a:Sale[])=>Sale[]){
+    const current=readSales(localStorage.getItem(ledgerKey));
+    const next=transform(current);
+    const data=JSON.stringify(next);
+    readSales(data);
+    localStorage.setItem(ledgerKey,data);R(next);E("");
+  }
+  function save(s:Sale){
+    write(a=>{
+      if(a.length>=500)throw Error("Ledger full. Remove an old record.");
+      if(duplicate(a,s))throw Error("This sale is already saved.");
+      return [s,...a];
+    });
+  }
+  function update(r:Sale,patch:Partial<Sale>){
+    write(a=>{
+      if(!a.some(x=>x.id===r.id&&x.receipt===r.receipt))throw Error("Ledger changed. Refresh first.");
+      return a.map(x=>x.id===r.id?{...x,...patch}:x);
+    });
+  }
+  async function share(r:Sale,withdraw=false){
+    if(!confirm(withdraw?"Withdraw this report? Your local record will remain.":
+      "Share this real sale for 30 UTC days? Sends a group fingerprint, date, price and random receipt. A network hash limits duplicates. Only share completed sales you can confirm."))return;
+    B(true);E("");
+    try{
+      const receipt=r.receipt??crypto.randomUUID();
+      if(withdraw){
+        await community({action:"withdraw",receipt});
+        update(r,{receipt:undefined,shared:false});
+      }else{
+        const bucket=await groupDigest(r);
+        if(!r.receipt)update(r,{receipt,shared:false});
+        try{await community({action:"share",bucket,amount:r.amount,day:r.day,receipt,consent:true})}
+        catch(e){
+          if(!r.receipt&&e instanceof Error&&"rejected" in e&&e.rejected)update({...r,receipt},{receipt:undefined});
+          throw e;
+        }
+        update({...r,receipt},{shared:true});
+      }
+    }catch(e){E(msg(e))}finally{B(false)}
+  }
+  return <section id="sales" className="space-y-4 scroll-mt-24 border-t border-zinc-700 pt-7">
+    <h2 className="text-2xl font-black text-white">Rare gear · prices &amp; sales</h2>
+    {item?<><label className="block">Analyze candidate<select className={input} value={index} onChange={e=>I(Number(e.target.value))}>
+      {items.map((it,i)=>it&&<option key={i} value={i}>#{i+1} · {it.name}</option>)}</select></label>
+      <Entry key={JSON.stringify([index,item])} item={item} save={save}/></>:
+      <p>Paste your own identified rare in New rare above. Demo items cannot be recorded. Your ledger is available below.</p>}
+    <section className={box}>
+      <h3 className="text-lg font-bold text-white">Private sales ledger · {rows.length}/500</h3>
+      <p>Saved on this device only unless you share a report. Withdraw before clearing browser data. <a className="underline" href="/privacy">Privacy</a></p>
+      {error&&<p role="alert" className="text-amber-200">{error}</p>}
+      {rows.length>0&&<details><summary className="cursor-pointer text-cyan-200">Daily proceeds (UTC)</summary>
+        {daily(rows).map(([k,v])=><p key={k} className="break-words">{k} · {v}</p>)}</details>}
+      {rows.map(r=><article key={r.id} className="space-y-2 border-t border-zinc-700 pt-3 break-words">
+        <h4 className="font-bold text-white">{r.name} · {r.amount} {r.unit}</h4>
+        <p>{r.day} · {r.league} · {r.base} · {r.shared?"Shared":r.receipt?"Share unconfirmed":"Private"}</p>
+        <details><summary className="cursor-pointer">{rolls(r)||"Item lines"}</summary>{r.mods.map((m,i)=><p key={i}>{m}</p>)}</details>
+        <div className="flex flex-wrap gap-2">
+          {!r.shared&&<button className={btn} disabled={busy} onClick={()=>share(r)}>{r.receipt?"Retry share":"Share report"}</button>}
+          {r.receipt&&<button className={btn} disabled={busy} onClick={()=>share(r,true)}>Withdraw</button>}
+          {!r.shared&&<button className={btn} disabled={busy} onClick={()=>{
+            if(!confirm(r.receipt?"This loses the receipt for an unconfirmed report. Withdraw first if the request may have reached the server. Delete locally?":"Delete this private record?"))return;
+            try{write(a=>a.filter(x=>x.id!==r.id||x.receipt!==r.receipt||x.shared))}catch(e){E(msg(e))}
+          }}>Delete locally</button>}
+        </div>
+      </article>)}
+    </section>
+  </section>
+}

@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
+import {copyFileSync,mkdirSync} from "node:fs";
+
+// OCR 资源随站点发布，只有选择截图后才由浏览器加载。
+function prepareOcr(){
+  mkdirSync("public/rare-ocr",{recursive:true});
+  for(const [from,to] of [
+    ["tesseract.js/dist/worker.min.js","worker.min.js"],
+    ["tesseract.js-core/tesseract-core-lstm.wasm.js","core.wasm.js"],
+    ["@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz","eng.traineddata.gz"],
+    ["tesseract.js/LICENSE.md","LICENSE.txt"],
+    ["tesseract.js-core/LICENSE","CORE-LICENSE.txt"]
+  ])copyFileSync("node_modules/"+from,"public/rare-ocr/"+to);
+}
 
 const nextConfig: NextConfig = {
+  serverExternalPackages:["@libsql/client","libsql"],
   reactStrictMode: true,
   // 仅在 Vercel 生产构建中默认使用本站公开编号，显式空值可关闭验证。
   env: {
@@ -56,4 +70,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase:string){
+  if(phase==="phase-production-build"||phase==="phase-development-server")prepareOcr();
+  return nextConfig;
+}

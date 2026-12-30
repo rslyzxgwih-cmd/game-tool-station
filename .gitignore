@@ -41,6 +41,8 @@ web_modules/
 .yarn-integrity
 
 # Environment variables
+/public/rare-ocr/
+/.rare-data/
 .env
 .env.*
 !.env.example

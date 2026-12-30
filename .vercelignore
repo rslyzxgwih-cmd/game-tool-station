@@ -1,5 +1,6 @@
 .next
 node_modules
+.rare-data
 *.log
 .env*
 PROJECT_STATE.md

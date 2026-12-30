@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {profiles,type Profile} from "./RareGuideLink";
 import {RareSales} from "./RareSales";
 import {RareHistory} from "./RareHistory";
+import {affixText} from "@/lib/rareAffixes";
 import {keys,labels,format,review,recommend,keepVerdict,type Key,type Input} from "@/lib/rareAdvisor";
 
 const blank:Input={candidate:"",current:"",cost:""};
@@ -114,6 +115,11 @@ export function RareAdvisor(){
         {error&&<p role="alert" className="mt-4 text-rose-300">{error}</p>}
         {item&&<div className="mt-5 space-y-3 break-words border-t border-zinc-700 pt-4">
           <h3 className="text-xl font-bold text-amber-200">{item.name} · {item.base}</h3>
+          {item.itemLevel&&<p>Item level {item.itemLevel} · modifier tiers not inferred</p>}
+          {item.special.length>0&&<div className="rounded-lg border border-amber-300/20 bg-amber-200/5 p-3">
+            <h4 className="font-bold text-amber-100">Rolls to price-check</h4>
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2">{item.special.map(a=><li key={a.name}>{affixText(a)}</li>)}</ul>
+          </div>}
           <div className="flex flex-wrap gap-2">{keys.filter(k=>item.values[k]).map(k=><span key={k} className="rounded bg-zinc-800 px-3 py-2">{labels[k]} {format(k,item.values[k])}</span>)}</div>
           {verdict&&<div className="space-y-2 rounded-lg border border-cyan-200/25 bg-cyan-200/5 p-4" aria-live="polite">
             <h4 className="text-lg font-bold text-cyan-200">{verdict.title}</h4>
@@ -126,7 +132,8 @@ export function RareAdvisor(){
           {[item,...(cmp?[cmp.current]:[])].map((it,j)=><details key={j}><summary className="cursor-pointer py-2">{j?"Equipped":"New"} · outside the model ({it.other.length})</summary>{it.other.map((l,n)=><p key={n}>{l}</p>)}</details>)}
           {cmp&&<div className="rounded-lg bg-black/40 p-4"><h4 className="font-bold text-white">{cmp.status} · replacing {cmp.current.name}</h4>
             {cmp.changes.map(({k,n})=><p className={n<0?"text-rose-300":"text-emerald-300"} key={k}>{labels[k]} {format(k,n)}</p>)}
-            {!cmp.changes.length&&<p>No tracked changes.</p>}</div>}
+            {cmp.specialChanges.map(c=><p key={c.name} className={c.delta<0?"text-rose-300":"text-emerald-300"}>{c.text}</p>)}
+            {!cmp.changes.length&&!cmp.specialChanges.length&&<p>No tracked changes.</p>}</div>}
         </div>}
       </section>
     })}

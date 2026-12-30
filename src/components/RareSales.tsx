@@ -1,6 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
 import {previewSales,type ImportRow} from "@/lib/saleImport";
+import {matchGroups} from "@/lib/rareSales";
+const tierLabels={
+  exact:"Exact group · same base and tracked roll bands. Other modifiers may differ.",
+  similar:"Similar rolls · same base, wider bands and minor stats may differ.",
+  family:"Broad comparison · same item class, different bases possible. Check listings before pricing.",
+  legacy:"Older reports · basic rolls only. Special modifiers were not recorded."
+};
 import {asks,daily,dayNow,duplicate,filters,groupDigest,ledgerKey,price,readSales,rolls,saleHint,units,validDay,type Rare,type Unit,type Sale,type summary} from "@/lib/rareSales";
 
 const box="rounded-xl border border-zinc-700 bg-zinc-900/70 p-4 sm:p-5 space-y-3 min-w-0";
@@ -54,14 +61,16 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
   let listings:Stats=null,error="";
   try{listings=asks(list,unit)}catch(e){error=msg(e)}
   function reset(){A("");S(null);P("");M("");N("")}
-  async function lookup(){
+  async function lookup(expand:boolean){
     B(true);M("");S(null);
     try{
-      const bucket=await groupDigest({...item,league,unit});
-      const response=await community({action:"lookup",bucket});
+      const target={...item,league,unit,mods:[...item.counted,...item.other]};
+      const groups=await matchGroups(target);
+      const legacy=expand&&!item.special.length&&!item.other.some(l=>/^corrupted$/i.test(l))?await groupDigest(target):undefined;
+      const response=await community({action:"lookup",...(expand?groups:{bucket:groups.bucket}),legacy});
       S(response.stats);
       window.rareEvent?.(response.stats?"rare_lookup_match":"rare_lookup_empty");
-      if(!response.stats)M("Not enough recent reports. No sale estimate.");
+      M(response.stats?tierLabels[response.tier as keyof typeof tierLabels]:"Not enough recent reports. No sale estimate.");
     }catch(e){M(msg(e))}finally{B(false)}
   }
   function record(){
@@ -130,9 +139,12 @@ function Entry({item,save}:{item:Rare;save:(s:Sale)=>void}){
     </div>
     <section className={box}>
       <h3 className="text-lg font-bold text-white">3 · Community sales</h3>
-      <p>Unverified player reports · last 30 UTC days. Same league, base, class, currency and tracked roll bands. At least five network groups after filtering. Untracked mods can affect value.</p>
-      <button className={btn} disabled={!ready||busy} onClick={lookup}>Check reported sales</button>
-      <p>Lookup sends a group fingerprint only. Repeat after sharing or withdrawing to refresh.</p>
+      <p>Unverified reports from the last 30 UTC days. We try the same base and roll bands first, then wider bands on that base, then the same item class. League, currency and tracked skill bonuses stay fixed. Each result needs five network groups after filtering.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className={btn} disabled={!ready||busy} onClick={()=>lookup(true)}>Check reported sales</button>
+        <button className={btn} disabled={!ready||busy} onClick={()=>lookup(false)}>Exact group only</button>
+      </div>
+      <p>Only group fingerprints are sent for lookup. Older basic reports are a last resort for items without special rolls. Refresh after sharing or withdrawing.</p>
       <p role="status">{market}</p><StatsLine stats={stats} unit={unit}/>
     </section>
   </>
@@ -168,7 +180,7 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
   }
   async function share(r:Sale,withdraw=false){
     if(!confirm(withdraw?"Withdraw this report? Your local record will remain.":
-      "Share this real sale for 30 UTC days? Sends a group fingerprint, date, price and random receipt. A network hash limits duplicates. Only share completed sales you can confirm."))return;
+      "Share this real sale for 30 UTC days? Sends group fingerprints for exact and similar comparisons, date, price and random receipt. A network hash limits duplicates. Only share completed sales you can confirm."))return;
     B(true);E("");
     try{
       const receipt=r.receipt??crypto.randomUUID();
@@ -176,9 +188,9 @@ export function RareSales({items}:{items:(Rare|undefined)[]}){
         await community({action:"withdraw",receipt});
         update(r,{receipt:undefined,shared:false});
       }else{
-        const bucket=await groupDigest(r);
+        const groups=await matchGroups(r);
         if(!r.receipt)update(r,{receipt,shared:false});
-        try{await community({action:"share",bucket,amount:r.amount,day:r.day,receipt,consent:true})}
+        try{await community({action:"share",...groups,amount:r.amount,day:r.day,receipt,consent:true})}
         catch(e){
           if(!r.receipt&&e instanceof Error&&"rejected" in e&&e.rejected)update({...r,receipt},{receipt:undefined});
           throw e;

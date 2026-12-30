@@ -1,4 +1,5 @@
 import {analyze,keys,labels,format,type Key} from "./rareAdvisor";
+import {affixes,affixText} from "./rareAffixes";
 
 export type Rare=ReturnType<typeof analyze>;
 export const units=["Exalted","Divine","Chaos"] as const;
@@ -33,9 +34,12 @@ export function asks(raw:string,unit:Unit){
     return Number(m[1]);
   }));
 }
-export const filters=(item:Rare)=>item.positive.map(k=>labels[k]+" ≥ "+format(k,Math.floor(item.values[k]*0.9*100)/100).replace(/^\+/,""));
-export function rolls(item:Pick<Sale,"values">){
-  return keys.filter(k=>item.values[k]).map(k=>format(k,item.values[k])+" "+labels[k]).join(" · ");
+export const filters=(item:Rare)=>[
+  ...item.special.map(a=>a.name+" ≥ "+(a.kind==="level"?a.value:Math.floor(a.value*90)/100)+(a.percent?"%":"")),
+  ...item.positive.map(k=>labels[k]+" ≥ "+format(k,Math.floor(item.values[k]*0.9*100)/100).replace(/^\+/,""))
+];
+export function rolls(item:Pick<Sale,"values">&{mods?:string[]}){
+  return [...affixes(item.mods??[]).map(affixText),...keys.filter(k=>item.values[k]).map(k=>format(k,item.values[k])+" "+labels[k])].join(" · ");
 }
 export function saleHint(text:string){
   const hints:{name:string;amount:string;unit:Unit}[]=[];
@@ -74,6 +78,27 @@ export function groupKey(s:Pick<Sale,"slot"|"base"|"league"|"unit"|"values">){
   return JSON.stringify(["v1",s.league.trim().toLowerCase(),s.slot.toLowerCase(),s.base.toLowerCase(),s.unit,bands]);
 }
 export async function groupDigest(s:Parameters<typeof groupKey>[0]){
-  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(groupKey(s)));
+  return digest(groupKey(s));
+}
+async function digest(key:string){
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key));
   return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+// 新报告只上传摘要。精细档、同底材宽档、跨底材同类档都锁定赛季、币种、装备类别和技能等级。
+export async function matchGroups(s:Parameters<typeof groupKey>[0]&{mods:string[]}){
+  const mods=affixes(s.mods), present=keys.filter(k=>s.values[k]!==0);
+  if(!mods.length&&!present.length)throw Error("No tracked rolls to match.");
+  const scope=[s.league.trim().toLowerCase(),s.slot.toLowerCase(),s.unit,s.mods.some(x=>/^corrupted$/i.test(x))];
+  const steps={Life:20,Fire:10,Cold:10,Lightning:10,Chaos:10,Speed:5,Str:10,Dex:10,Int:10,DPS:50};
+  function group(mode:"exact"|"similar"|"class"){
+    const wide=mode!=="exact";
+    const extra=mods.map(a=>[a.name,a.kind==="level"?a.value:Math.floor(a.value/(a.step*(wide?2:1)))]);
+    // 保留关键属性及全部负面数值，放宽少量附带属性差异。
+    const core=present.filter(k=>!wide||s.values[k]<0||s.values[k]>=steps[k]||k==="Speed"||k==="DPS");
+    const band=(core.length||extra.length?core:present).map(k=>[k,Math.floor(s.values[k]/(steps[k]*(wide?2:1)))]);
+    return digest(JSON.stringify(["v2",mode,scope,mode==="class"?null:s.base.toLowerCase(),band,extra]));
+  }
+  const [bucket,similar,family]=await Promise.all([group("exact"),group("similar"),group("class")]);
+  return {bucket,similar,family};
 }

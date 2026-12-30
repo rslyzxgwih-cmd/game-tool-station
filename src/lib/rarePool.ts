@@ -17,7 +17,11 @@ export async function initPool(db:Client){
   await db.batch([
     "CREATE TABLE IF NOT EXISTS rare_sales_v1 (receipt TEXT PRIMARY KEY, bucket TEXT NOT NULL, source TEXT NOT NULL, sold TEXT NOT NULL, amount REAL NOT NULL, recorded INTEGER NOT NULL, UNIQUE(bucket,source))",
     "CREATE INDEX IF NOT EXISTS rare_limit ON rare_sales_v1(source,recorded)",
-    "CREATE INDEX IF NOT EXISTS rare_expiry ON rare_sales_v1(sold)"
+    "CREATE INDEX IF NOT EXISTS rare_expiry ON rare_sales_v1(sold)",
+    "CREATE TABLE IF NOT EXISTS rare_groups_v2 (receipt TEXT PRIMARY KEY, similar TEXT NOT NULL, family TEXT NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS rare_similar_v2 ON rare_groups_v2(similar)",
+    "CREATE INDEX IF NOT EXISTS rare_family_v2 ON rare_groups_v2(family)",
+    "CREATE TRIGGER IF NOT EXISTS rare_group_cleanup AFTER DELETE ON rare_sales_v1 BEGIN DELETE FROM rare_groups_v2 WHERE receipt=OLD.receipt; END"
   ],"write");
 }
 export function aggregate(values:number[]){
@@ -27,16 +31,32 @@ export function aggregate(values:number[]){
   return kept.length<5?null:summary(kept);
 }
 export async function pool(db:Client,secret:string,address:string,body:Record<string,unknown>){
-  const {action,bucket,receipt,amount,day,consent}=body;
+  const {action,bucket,receipt,amount,day,consent,similar,family,legacy}=body;
   const reject=(error:string,status=400)=>({status,data:{error}});
   const hash=(s:string)=>createHmac("sha256",secret).update(s).digest("hex");
   const source=hash("source:"+address);
   const now=Date.now(), cutoff=new Date(now-29*86400000).toISOString().slice(0,10);
   if(action!=="lookup"&&action!=="share"&&action!=="withdraw")return reject("Unknown request.");
   if(action!=="withdraw"&&(typeof bucket!=="string"||!/^[0-9a-f]{64}$/.test(bucket)))return reject("Invalid group.");
+  const wide=similar!==undefined||family!==undefined;
+  const valid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{64}$/.test(v);
+  if(wide&&(!valid(similar)||!valid(family)||new Set([bucket,similar,family]).size!==3))return reject("Invalid matching groups.");
+  if(legacy!==undefined&&(!valid(legacy)||action!=="lookup"))return reject("Invalid legacy request.");
   if(action==="lookup"){
-    const result=await db.execute({sql:"SELECT amount FROM rare_sales_v1 WHERE bucket=? AND sold>=? ORDER BY recorded DESC LIMIT 500",args:[String(bucket),cutoff]});
-    return {status:200,data:{stats:aggregate(result.rows.map(r=>Number(r.amount)))}};
+    const tiers=[["exact",bucket],["similar",similar],["family",family],["legacy",legacy]] as const;
+    for(const [tier,key] of tiers){
+      if(!key)continue;
+      // 先在每一层按网络来源去重，再过滤离群值和检查人数。各层绝不拼接。
+      const sql=tier==="exact"||tier==="legacy"?
+        "SELECT amount FROM rare_sales_v1 WHERE bucket=? AND sold>=? ORDER BY recorded DESC LIMIT 500":
+        `SELECT amount FROM (SELECT s.amount,s.recorded,ROW_NUMBER() OVER(PARTITION BY s.source ORDER BY s.recorded DESC,s.receipt) AS rank
+          FROM rare_groups_v2 g JOIN rare_sales_v1 s ON s.receipt=g.receipt
+          WHERE g.${tier}=? AND s.sold>=?) WHERE rank=1 ORDER BY recorded DESC LIMIT 500`;
+      const result=await db.execute({sql,args:[String(key),cutoff]});
+      const stats=aggregate(result.rows.map(r=>Number(r.amount)));
+      if(stats)return {status:200,data:{stats,tier}};
+    }
+    return {status:200,data:{stats:null,tier:null}};
   }
   if(typeof receipt!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(receipt))return reject("Invalid receipt.");
   // 回执使用浏览器随机 UUID，不能随数据库凭据轮换而失去撤回能力。
@@ -51,7 +71,9 @@ export async function pool(db:Client,secret:string,address:string,body:Record<st
     {sql:"DELETE FROM rare_sales_v1 WHERE sold<?",args:[cutoff]},
     {sql:"INSERT OR IGNORE INTO rare_sales_v1 SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM rare_sales_v1 WHERE source=? AND recorded>?)<12",
       args:[token,String(bucket),source,day,amount,now,source,now-86400000]},
-    {sql:"SELECT 1 FROM rare_sales_v1 WHERE receipt=? AND bucket=? AND sold=? AND amount=?",args:[token,String(bucket),day,amount]}
+    {sql:"SELECT 1 FROM rare_sales_v1 WHERE receipt=? AND bucket=? AND sold=? AND amount=?",args:[token,String(bucket),day,amount]},
+    ...(wide?[{sql:"INSERT OR IGNORE INTO rare_groups_v2 SELECT receipt,?,? FROM rare_sales_v1 WHERE receipt=? AND bucket=? AND sold=? AND amount=?",
+      args:[String(similar),String(family),token,String(bucket),day,amount]}]:[])
   ],"write");
   return existing.rows.length?{status:200,data:{ok:true}}:reject("Already contributed to this group or daily limit reached.",409);
 }

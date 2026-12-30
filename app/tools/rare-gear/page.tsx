@@ -24,7 +24,7 @@ export default function Page(){
       <a href="#import-sales" className="ml-4 inline-block text-cyan-200 underline">Import sales history ↓</a>
       <RareAdvisor/>
       <h2 className="text-xl font-bold">What the comparison covers</h2>
-      <p className="my-3 max-w-3xl leading-7 text-zinc-300">Uses flat life, attributes, resistance points before caps, increased movement speed and displayed weapon DPS. It does not calculate skill damage, conditional effects, defence ratings or your character’s final stats. A rare with no matches can still be valuable. Compare actual listings before selling.</p>
+      <p className="my-3 max-w-3xl leading-7 text-zinc-300">Tracks life, attributes, resistances before caps, movement speed, weapon DPS and selected rolls for skill levels, Spirit, energy shield, attack and cast speed and critical hits. A loss in a tracked roll flags a swap for review. It does not calculate skill damage, conditional effects, defence ratings or your character’s final stats. A rare with no matches can still be valuable. Compare actual listings before selling.</p>
       <div className="flex flex-wrap gap-6 text-cyan-200 underline">
         <Link href="/tools/support-gems">Check character requirements</Link>
         <Link href="/tools/weapon-dps">Compare weapon damage</Link>

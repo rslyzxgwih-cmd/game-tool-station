@@ -125,7 +125,8 @@ for(const [,route] of pages){
     if(route!=="/")assert(body.includes("data-feature-slot="),route);
     if(route.startsWith("/skills/"))assert(body.includes("/tools/support-gems#"+route.slice(8)),route);
   }
-  if(["/builds/poe2-warrior-shield-wall-build","/builds/poe2-monk-flicker-strike-build","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-monk-lightning-staff-build"].includes(route))assert(body.includes('href="/tools/market" data-feature-slot="build_middle"'),route);
+  if(["/builds/poe2-warrior-shield-wall-build","/builds/poe2-monk-flicker-strike-build","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-monk-lightning-staff-build"].includes(route))
+    assert.equal((body.match(/<a\s(?=[^>]*\bhref="\/tools\/market")(?=[^>]*\bdata-feature-slot="build_middle")[^>]*>/g)||[]).length,1,route);
   if(enabled)slots++;
   total++;
 }

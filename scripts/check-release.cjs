@@ -303,10 +303,35 @@ const outcomes=Array.from(ctx.window.dataLayer).slice(offset);
 assert.deepEqual(outcomes.map(e=>e[1]),["guide_banner_page","guide_slot_ready","guide_slot_reached","guide_script_loaded",
   "guide_slot_empty","guide_script_error","guide_script_timeout","guide_slot_narrow"]);
 assert(outcomes.every(e=>e[2].banner_size==="320x50"));
+function marketVisit(options={},delay=0){
+  ctx.location=new URL("https://example.org/builds/poe2-warrior-shield-wall-build?private=1");
+  const link=makeLink("/tools/market");
+  link.dataset.featureSlot="build_middle";
+  const target=Object.assign(new ctx.Element(),{link});
+  for(const fn of listeners)fn({target,...options});
+  clock+=delay;
+  ctx.location=new URL("https://example.org/tools/market");
+  return ctx.window.claimMarketGuide();
+}
+const marketEvents=()=>Array.from(ctx.window.dataLayer).filter(e=>e[0]==="event"&&e[1].startsWith("guide_market_"));
+assert.equal(marketVisit({ctrlKey:true}),undefined);
+assert.equal(marketVisit({},15001),undefined);
+const useMarket=marketVisit();
+assert.equal(ctx.window.claimMarketGuide(),undefined);
+useMarket("search");useMarket("search");useMarket("target");useMarket("target");useMarket("private");
+assert.deepEqual(marketEvents().map(e=>e[1]),["guide_market_arrive","guide_market_search","guide_market_target"]);
+assert(!JSON.stringify(marketEvents()).includes("private"));
+const expiredMarket=marketVisit();clock+=1800001;expiredMarket("search");
+const withdrawn=marketVisit();
 ctx.location=oldLocation;
 followWeapon();
 const revoked=ctx.window.claimWeaponGuide();
 ctx.cleanup();
+ctx.location=new URL("https://example.org/tools/market");
+withdrawn("target");
+assert.equal(marketEvents().length,5);
+assert.equal(ctx.window.claimMarketGuide,undefined);
+ctx.location=oldLocation;
 revoked();
 assert.equal(guideEvents().length,4);
 assert.equal(ctx.window.claimWeaponGuide,undefined);

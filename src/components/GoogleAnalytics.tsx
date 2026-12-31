@@ -13,6 +13,7 @@ declare global {
     dataLayer?: unknown[];
     claimSkillGuide?:(slug:string)=>undefined|(()=>void);
     claimWeaponGuide?:()=>undefined|(()=>void);
+    claimMarketGuide?:()=>undefined|((action:"search"|"target")=>void);
     rareEvent?:(event:typeof rareEvents[number])=>void;
     lagEntry?: { placement:string; until:number; guide?:string };
     lagGuide?:string;
@@ -125,6 +126,20 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         window.gtag?.("event",skill?"guide_skill_use":"guide_weapon_compare",context);
       };
     }
+    let marketEntry:{path:string;until:number}|undefined;
+    window.claimMarketGuide=()=>{
+      const entry=marketEntry;
+      marketEntry=undefined;
+      if(!entry||entry.until<Date.now()||location.pathname!=="/tools/market")return;
+      const context={send_to:measurementId,source_path:entry.path,tool:"market",placement:"build_middle"};
+      window.gtag?.("event","guide_market_arrive",context);
+      const until=Date.now()+1800000;
+      const actions=new Set(["search","target"]);
+      return action=>{
+        if(active&&location.pathname==="/tools/market"&&Date.now()<=until&&actions.delete(action))
+          window.gtag?.("event","guide_market_"+action,context);
+      };
+    };
     window.claimWeaponGuide=()=>claim();
     window.claimSkillGuide=slug=>claim(slug);
     function click(event: MouseEvent) {
@@ -136,6 +151,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         return;
       }
       if (event.button) return;
+      marketEntry=undefined;
       rareEntry=undefined;
       pending=undefined;
       delete window.lagEntry;
@@ -144,6 +160,9 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
         (!link.target || link.target==="_self");
       if(link.origin===location.origin && sameTab){
         const path=location.pathname,until=Date.now()+15000;
+        if(link.dataset.featureSlot==="build_middle"&&link.pathname==="/tools/market"&&
+          /^\/builds\/poe2-(warrior-shield-wall|monk-flicker-strike|mercenary-rapid-shot|monk-lightning-staff)-build$/.test(path))
+          marketEntry={path,until};
         if(link.dataset.guideTool==="weapon" && link.pathname==="/tools/weapon-dps" &&
           ["/skills/rapid-shot","/skills/rain-of-arrows","/builds/poe2-mercenary-rapid-shot-build","/builds/poe2-ranger-rain-of-arrows-build"].includes(path)){
           pending={path,until};
@@ -231,6 +250,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
       delete window.rareEvent;
       delete window.claimSkillGuide;
       delete window.claimWeaponGuide;
+      delete window.claimMarketGuide;
       delete window.lagGuide;
       delete window.lagPlacement;
       document.removeEventListener("click", click, true);

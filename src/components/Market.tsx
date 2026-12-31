@@ -7,7 +7,7 @@ import { GearEditor,OwnedGroup,useGear } from "./MarketGear";
 import { Converter } from "./MarketBudget";
 import { Routes } from "./GearLab";
 import { positive, targetState } from "@/lib/marketBudget";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { categories, compareOffer, lookup, watchKey, type Snapshot } from "@/lib/market";
 
 const field="block w-full mt-2 rounded border border-zinc-600 bg-zinc-950 px-3 py-3 text-white";
@@ -15,7 +15,11 @@ const button="rounded border border-amber-300/50 px-4 py-3 text-sm font-bold tex
 const price=new Intl.NumberFormat("en-US",{maximumSignificantDigits:5});
 const date=(time:number)=>new Date(time).toISOString().slice(0,10);
 
+type MarketReport=(action:"search"|"target")=>void;
+const MarketAction=createContext<MarketReport>(()=>{});
 export function Market(){
+  const report=useRef<MarketReport|undefined>(undefined);
+  useEffect(()=>{report.current??=window.claimMarketGuide?.()},[]);
   const [view,setView]=useState(0);
   const center=view!==0;
   const [category,setCategory]=useState("weapon");
@@ -39,7 +43,7 @@ export function Market(){
   },[category,league,attempt]);
   function reset(){setData(undefined);setFailed(false)}
   const active=league || data?.league || leagues[0];
-  return <section className="my-8">
+  return <MarketAction.Provider value={action=>report.current?.(action)}><section className="my-8">
     <Routes key={active||"current"}/>
     <div className="mb-4 flex flex-wrap gap-2">{["Browse prices","My watchlist · All groups","My gear"].map((label,i)=><button type="button" className={button+" aria-pressed:bg-amber-200/15"} aria-pressed={view===i} key={label} onClick={()=>setView(i)}>{label}</button>)}</div>
     <div className="grid gap-4 sm:grid-cols-2">
@@ -55,7 +59,7 @@ export function Market(){
     {center && active ? <WatchCenter key={active+":"+view} owned={view===2} league={active} current={data}/> : failed ? <div role="alert" className="my-6">Prices unavailable for this selection. <button className={button} onClick={()=>{reset();setLeague("");retry(n=>n+1)}}>Retry current league</button> or <a className="underline" href="https://poe2scout.com/">visit POE2 Scout</a>.</div>
       : data && !data.rows.length ? <p role="status" className="py-8">POE2 Scout has no items for this league and group. Try another selection.</p>
       : data ? <Results key={watchKey(data.league,data.category)} data={data}/> : <p role="status" className="py-8">Loading dated prices…</p>}
-  </section>
+  </section></MarketAction.Provider>
 }
 
 function WatchCenter({league,current,owned}:{owned:boolean;league:string;current?:Snapshot}){
@@ -100,6 +104,7 @@ function WatchCenter({league,current,owned}:{owned:boolean;league:string;current
 }
 
 function Results({data,center=false}:{data:Snapshot;center?:boolean}){
+  const report=useContext(MarketAction);
   const key=watchKey(data.league,data.category);
   const inventory=useGear(gearKey(data.league,data.category));
   const [query,search]=useState("");
@@ -129,6 +134,7 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
       if(Object.keys(valid).length)localStorage.setItem(targetKey,JSON.stringify(valid));
       else localStorage.removeItem(targetKey);
       setTargetError(false);
+      if(value)report("target");
     }catch{setTargetError(true)}
   }
   const hits=data.rows.filter(r=>saved.includes(r.id) && targetState(targets[r.id],r.points.at(-1))==="met");
@@ -140,13 +146,19 @@ function Results({data,center=false}:{data:Snapshot;center?:boolean}){
   }
   const subtotal=center?watchSubtotal(data.rows.filter(row=>saved.includes(row.id)),targets,Date.now()):null;
   const term=lookup(query);
+  function findItem(value:string){
+    search(value);
+    const text=lookup(value);
+    if(text.length>=2&&data.rows.some(r=>(!only||saved.includes(r.id))&&(r.name+" "+r.base).toLowerCase().includes(text)&&r.points.length))
+      report("search");
+  }
   const rows=data.rows.filter(r=>((!center && !only) || saved.includes(r.id)) && (r.name+" "+r.base).toLowerCase().includes(term))
     .sort((a,b)=>Number(saved.includes(b.id))-Number(saved.includes(a.id)) || a.name.localeCompare(b.name));
   return <>
     {!center && <>
-    <Movers rows={data.rows} pick={name=>{search(name);setOnly(false);setOffer("")}}/>
+    <Movers rows={data.rows} pick={name=>{search(name);setOnly(false);setOffer("");report("search")}}/>
     <div className="my-5 grid gap-4 md:grid-cols-[2fr_1fr]">
-      <label>Unique name or base type<textarea rows={1} className={field} placeholder="Search or paste an English unique tooltip" value={query} onChange={e=>search(e.target.value)}/></label>
+      <label>Unique name or base type<textarea rows={1} className={field} placeholder="Search or paste an English unique tooltip" value={query} onChange={e=>findItem(e.target.value)}/></label>
       <label>Seller’s price in Exalted Orbs<input type="number" min="0" step="any" className={field} placeholder="Optional" value={offer} onChange={e=>setOffer(e.target.value)}/></label>
     </div>
     {offer && compareOffer(offer,1)===null && <p role="alert">Enter a positive price.</p>}

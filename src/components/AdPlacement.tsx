@@ -1,4 +1,5 @@
 import { GuideBanner } from "./GuideBanner";
+import Link from "next/link";
 import { AdSurface } from "./AdSurface";
 
 // 仅含平台公开的网页嵌入编号，单个页面按可用空间选择一次。
@@ -56,6 +57,6 @@ export function MarketLink({path}:{path:string}){
   return <aside className="my-5 rounded-lg border border-cyan-200/25 bg-cyan-950/20 p-5">
     <h2 className="text-lg font-bold text-cyan-100">Before you buy an upgrade</h2>
     <p className="mt-2 text-sm leading-6 text-zinc-300">Check the unique item’s price history in your league, then compare the seller’s offer. Save a target to review on your next visit.</p>
-    <a href="/tools/market" data-feature-slot="build_middle" className="mt-2 inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Compare prices and set a target →</a>
+    <Link href="/tools/market" data-feature-slot="build_middle" prefetch={false} className="mt-2 inline-flex min-h-11 items-center font-bold text-cyan-200 underline">Compare prices and set a target →</Link>
   </aside>;
 }
